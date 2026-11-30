@@ -1,7 +1,8 @@
 // ============================================================================
 // MODULE: World / Models / Structures / Dragon Realm Assets
 // DESIGN: Async GLB + Draco asset loader & template cache for the Dragon Mirror
-//         Statue, Skeleton Dragon, and Hydra Dragon models (SRP)
+//         Statue, Skeleton Dragon, and Hydra Dragon models (SRP). Clip playback
+//         for the rigged guardians lives in dragonRealmAnimation.ts.
 // SUMMARY: Downloads and decodes user-provided GLBs (with local WASM Draco support),
 //          measures bounds, caches templates, and instantiates grounded clones.
 // ============================================================================
@@ -11,6 +12,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { clone as cloneSkinnedHierarchy } from 'three/addons/utils/SkeletonUtils.js';
 import { InfrastructureCorruptedException } from '../../../core/AppException';
 import { fetchAssetBytes } from '../fetchAssetBytes';
 // #endregion
@@ -21,7 +23,7 @@ export type DragonRealmModelId = 'dragon_mirror_statue' | 'skeleton_dragon' | 'h
 
 export const DRAGON_REALM_MODEL_PATHS: Readonly<Record<DragonRealmModelId, string>> = {
   dragon_mirror_statue: 'models/structures/fantasy dragon 3d model lowpoly.glb',
-  skeleton_dragon: 'models/animals/dragon skeletal 3d model lowpoly.glb',
+  skeleton_dragon: 'models/animals/skeleton-dragon.glb',
   hydra_dragon: 'models/animals/hydra dragon 3d model.glb',
 };
 
@@ -42,16 +44,27 @@ export interface IDragonRealmModelAsset {
   readonly id: DragonRealmModelId;
   readonly scene: THREE.Group;
   readonly bounds: IDragonRealmModelBounds;
+  /** Clips baked into the GLB; empty for the static Tripo meshes. */
+  readonly animations: readonly THREE.AnimationClip[];
 }
 
 export interface IDragonRealmInstanceOptions {
   readonly scale?: number;
+  /**
+   * Target world height, in world units, for the grounded instance. When set it overrides
+   * `scale`: the factor is derived from the asset's measured bounds, so a re-export at
+   * different modelling units keeps the same in-game size with no call-site change.
+   */
+  readonly targetHeight?: number;
   readonly castShadow?: boolean;
   readonly receiveShadow?: boolean;
   readonly yawOffset?: number;
 }
 
 export type DragonRealmModelFetcher = (id: DragonRealmModelId) => Promise<ArrayBuffer>;
+
+/** Bounds shorter than this are treated as unmeasurable, so `targetHeight` is ignored. */
+const MIN_MEASURABLE_HEIGHT = 1e-6;
 // #endregion
 
 // ======================== DRACO LOADER SETUP ======================== \\
@@ -89,6 +102,9 @@ export async function parseDragonRealmModelGlb(
     throw new InfrastructureCorruptedException(`Dragon realm model '${id}' contains no meshes.`);
   }
 
+  // Measured at the bind pose. For skeleton-dragon.glb the bind pose is also the resting
+  // ground contact (idle_1 and idle_2 share its lowest point), so grounding off this box
+  // seats every looping clip correctly.
   gltf.scene.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(gltf.scene);
   const size = new THREE.Vector3();
@@ -99,6 +115,7 @@ export async function parseDragonRealmModelGlb(
   return {
     id,
     scene: gltf.scene,
+    animations: gltf.animations,
     bounds: {
       min: box.min.clone(),
       max: box.max.clone(),
@@ -109,13 +126,30 @@ export async function parseDragonRealmModelGlb(
 }
 
 /**
+ * Summary: Resolves the uniform scale factor for an instance, preferring `targetHeight` over `scale`.
+ */
+function resolveInstanceScale(
+  asset: IDragonRealmModelAsset,
+  options: IDragonRealmInstanceOptions
+): number {
+  const { targetHeight } = options;
+  if (targetHeight !== undefined && asset.bounds.size.y > MIN_MEASURABLE_HEIGHT) {
+    return targetHeight / asset.bounds.size.y;
+  }
+  return options.scale ?? 1;
+}
+
+/**
  * Summary: Creates a grounded clone centered at (X=0, Z=0) with its base resting cleanly at Y=0.
+ * Design: Clones through SkeletonUtils so a skinned asset's SkinnedMesh is rebound to the cloned
+ *         bones. THREE.Object3D.clone() leaves the copy pointing at the source skeleton, which
+ *         silently freezes every instance after the first.
  */
 export function createDragonRealmModelInstance(
   asset: IDragonRealmModelAsset,
   options: IDragonRealmInstanceOptions = {}
 ): THREE.Group {
-  const scale = options.scale ?? 1;
+  const scale = resolveInstanceScale(asset, options);
   const castShadow = options.castShadow ?? false;
   const receiveShadow = options.receiveShadow ?? false;
   const yawOffset = options.yawOffset ?? 0;
@@ -128,7 +162,7 @@ export function createDragonRealmModelInstance(
     pivot.rotation.y = yawOffset;
   }
 
-  const clone = asset.scene.clone(true);
+  const clone = cloneSkinnedHierarchy(asset.scene);
   clone.position.set(
     -asset.bounds.center.x,
     -asset.bounds.min.y,

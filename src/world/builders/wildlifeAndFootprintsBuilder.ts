@@ -51,6 +51,13 @@ import {
   loadDragonRealmModel,
   type IDragonRealmModelAsset,
 } from '../models/structures/dragonRealmAssets';
+import {
+  clipEmitsDragonBreath,
+  createRealmDragonAnimator,
+  resolveSkeletonDragonClip,
+  SKELETON_DRAGON_ATTACK_CYCLE,
+  type IRealmDragonAnimator,
+} from '../models/structures/dragonRealmAnimation';
 import { getInterpolatedShipPassengerPose } from '../systems/sailableShipSystem';
 import { SAVED_LAB_OVERRIDES } from '../../config/savedLabOverrides';
 import { LAB_POSE_OVERRIDES_STORAGE_KEY, mergeStoredLabOverrides } from '../../lab/labOverridesStorage';
@@ -89,6 +96,30 @@ export interface IWildlifeAndFootprintsHandles {
   /** Removes the window listeners this layer registered; call when the world is torn down. */
   readonly dispose: () => void;
 }
+
+/**
+ * Skeleton Dragon seating. Its GLB is a rigged Blender export measuring ~103 modelling units
+ * tall, so the size is pinned by target height instead of a raw factor. The bind pose faces
+ * 43.9 degrees off +Z (body axis fitted over tail_3 -> head_2), which a quarter turn corrects
+ * so the baked clips travel along the heading the AI gives the root.
+ */
+const SKELETON_DRAGON_TARGET_HEIGHT = 8.95;
+const SKELETON_DRAGON_YAW_OFFSET = Math.PI / 4;
+
+/** Astral Hydra GLB is a unit-normalised static mesh, so it keeps a plain scale factor. */
+const HYDRA_DRAGON_SCALE = 15.5;
+
+/**
+ * Fixed lift for an animated guardian, replacing the procedural hover bob. Kept just under the
+ * walk cycle's dip below the bind-pose floor (0.128 world units at this target height) so the
+ * idle clips, which rest exactly on that floor, read as planted. Clearing the deepest clip
+ * instead (attack_ground_slam, 0.354) would leave the dragon visibly hovering the rest of the
+ * time; a claw or slam sinking a few centimetres into the ground reads as impact weight.
+ */
+const SKELETON_DRAGON_GROUND_CLEARANCE = 0.12;
+
+/** Seconds a guardian idles before swapping between idle_1 and idle_2. */
+const SKELETON_DRAGON_IDLE_VARIANT_SECONDS = 12.0;
 // #endregion
 
 // ======================== BUILDER IMPLEMENTATION ======================== \\
@@ -268,6 +299,9 @@ export function buildWildlifeAndFootprintsLayer(
     realmDragonBreathCone?: THREE.Mesh;
     realmDragonAuraRing?: THREE.Mesh;
     realmDragonCoreGlow?: THREE.Mesh;
+    realmDragonAnimator?: IRealmDragonAnimator;
+    realmDragonAttackIndex?: number;
+    realmDragonWasAttacking?: boolean;
   }
   const animalMeshes: IAnimalMeshRig[] = [];
   const tmpPawWorldPos = new THREE.Vector3();
@@ -679,12 +713,23 @@ export function buildWildlifeAndFootprintsLayer(
       breathCone.visible = false;
       posePivot.add(breathCone);
 
+      const realmDragonRig: IAnimalMeshRig = {
+        root,
+        posePivot,
+        smoothHeadDip: 0,
+        smoothLegAmp: 0,
+        realmDragonBreathCone: breathCone,
+        realmDragonAuraRing: auraRing,
+        realmDragonCoreGlow: coreGlow,
+      };
+
       const attachRealmDragonModel = (asset: IDragonRealmModelAsset) => {
         const modelInstance = createDragonRealmModelInstance(asset, {
-          scale: isSkeleton ? 9.2 : 15.5,
+          ...(isSkeleton
+            ? { targetHeight: SKELETON_DRAGON_TARGET_HEIGHT, yawOffset: SKELETON_DRAGON_YAW_OFFSET }
+            : { scale: HYDRA_DRAGON_SCALE, yawOffset: 0 }),
           castShadow: true,
           receiveShadow: true,
-          yawOffset: 0,
         });
         modelInstance.traverse((obj) => {
           const m = obj as THREE.Mesh;
@@ -700,6 +745,12 @@ export function buildWildlifeAndFootprintsLayer(
           }
         });
         posePivot.add(modelInstance);
+
+        const animator = createRealmDragonAnimator(modelInstance, asset.animations);
+        if (animator !== null) {
+          realmDragonRig.realmDragonAnimator = animator;
+          realmDragonRig.realmDragonAttackIndex = 0;
+        }
       };
 
       const modelId = isSkeleton ? 'skeleton_dragon' : 'hydra_dragon';
@@ -719,15 +770,7 @@ export function buildWildlifeAndFootprintsLayer(
       root.rotation.y = a.yaw;
       root.visible = false;
       layerGroup.add(root);
-      animalMeshes.push({
-        root,
-        posePivot,
-        smoothHeadDip: 0,
-        smoothLegAmp: 0,
-        realmDragonBreathCone: breathCone,
-        realmDragonAuraRing: auraRing,
-        realmDragonCoreGlow: coreGlow,
-      });
+      animalMeshes.push(realmDragonRig);
     } else {
       const mat = a.species === 'rabbit' ? rabbitFurMat : squirrelFurMat;
       const body = new THREE.Mesh(critterBodyGeo, mat);
@@ -1018,8 +1061,11 @@ export function buildWildlifeAndFootprintsLayer(
           rig.root.rotation.set(0, a.yaw, 0, 'YXZ');
 
           if (a.isDead) {
+            // No death clip is baked, so the pose freezes on its last animated frame and the
+            // procedural collapse supplies the fall.
             rig.posePivot.position.set(0, 1.0, 0);
             rig.posePivot.rotation.set(0, 0, Math.PI * 0.42);
+            rig.posePivot.scale.set(1, 1, 1);
             if (rig.realmDragonBreathCone) rig.realmDragonBreathCone.visible = false;
             if (rig.realmDragonAuraRing) rig.realmDragonAuraRing.visible = false;
             if (rig.realmDragonCoreGlow) rig.realmDragonCoreGlow.visible = false;
@@ -1029,32 +1075,70 @@ export function buildWildlifeAndFootprintsLayer(
           const rawSpd = Math.hypot(a.vx, a.vz);
           const aiState = a.aiBehavior ?? 'grazing';
           const isSkeleton = a.species === 'skeleton_dragon';
+          const animator = rig.realmDragonAnimator;
           const floatPhase = elapsedTime * (isSkeleton ? 2.35 : 1.95) + i * 1.4;
-          const hoverY =
-            aiState === 'roaring'
-              ? 0.95 + Math.sin(floatPhase * 2.0) * 0.16
-              : aiState === 'charging'
-                ? 0.55 + Math.sin(floatPhase * 1.6) * 0.22
-                : 0.25 + Math.sin(floatPhase) * 0.14;
           const bankRoll = Math.max(-0.18, Math.min(0.18, (a.yaw - (rig.prevYaw ?? a.yaw)) * -2.0));
           rig.prevYaw = a.yaw;
-          const pitchTilt =
-            aiState === 'roaring'
-              ? -0.20
-              : aiState === 'attacking'
-                ? 0.14
-                : rawSpd > 0.3
-                  ? 0.06
-                  : Math.sin(floatPhase * 0.6) * 0.03;
 
-          rig.posePivot.position.set(0, hoverY, 0);
-          rig.posePivot.rotation.set(
-            pitchTilt,
-            Math.sin(floatPhase * 0.5) * 0.05,
-            bankRoll + Math.sin(floatPhase * 0.7) * 0.03
-          );
-          const breathe = 1 + Math.sin(floatPhase * 1.3) * 0.024;
-          rig.posePivot.scale.set(1, breathe, 1);
+          if (animator !== undefined) {
+            // The attack cycle advances on whichever comes first: the bout ending, or the
+            // one-shot playing out inside a long bout. The realm AI holds 'attacking' for about
+            // 2.4 seconds, shorter than some clips, so waiting only on the clip would pin the
+            // dragon to a single strike for the whole fight.
+            const isAttacking = aiState === 'attacking';
+            const playingName = animator.activeClipName();
+            const oneShotPlayedOut =
+              playingName !== null &&
+              SKELETON_DRAGON_ATTACK_CYCLE.includes(playingName) &&
+              animator.isActiveClipFinished();
+            if (oneShotPlayedOut || (rig.realmDragonWasAttacking === true && !isAttacking)) {
+              rig.realmDragonAttackIndex = (rig.realmDragonAttackIndex ?? 0) + 1;
+            }
+            rig.realmDragonWasAttacking = isAttacking;
+
+            const clipRequest = resolveSkeletonDragonClip({
+              aiState,
+              speed: rawSpd,
+              attackIndex: rig.realmDragonAttackIndex ?? 0,
+              idleIndex: Math.floor(elapsedTime / SKELETON_DRAGON_IDLE_VARIANT_SECONDS) + i,
+            });
+            animator.play(clipRequest.clipName, {
+              loop: clipRequest.loop,
+              timeScale: clipRequest.timeScale,
+            });
+            animator.update(dt);
+
+            // The baked clips carry their own bob, lean and breathing, so the procedural pose
+            // keeps only a fixed ground clearance plus the turn banking no clip can know about.
+            rig.posePivot.position.set(0, SKELETON_DRAGON_GROUND_CLEARANCE, 0);
+            rig.posePivot.rotation.set(0, 0, bankRoll);
+            rig.posePivot.scale.set(1, 1, 1);
+          } else {
+            // Static GLB guardians have no baked motion, so the whole performance is procedural.
+            const hoverY =
+              aiState === 'roaring'
+                ? 0.95 + Math.sin(floatPhase * 2.0) * 0.16
+                : aiState === 'charging'
+                  ? 0.55 + Math.sin(floatPhase * 1.6) * 0.22
+                  : 0.25 + Math.sin(floatPhase) * 0.14;
+            const pitchTilt =
+              aiState === 'roaring'
+                ? -0.20
+                : aiState === 'attacking'
+                  ? 0.14
+                  : rawSpd > 0.3
+                    ? 0.06
+                    : Math.sin(floatPhase * 0.6) * 0.03;
+
+            rig.posePivot.position.set(0, hoverY, 0);
+            rig.posePivot.rotation.set(
+              pitchTilt,
+              Math.sin(floatPhase * 0.5) * 0.05,
+              bankRoll + Math.sin(floatPhase * 0.7) * 0.03
+            );
+            const breathe = 1 + Math.sin(floatPhase * 1.3) * 0.024;
+            rig.posePivot.scale.set(1, breathe, 1);
+          }
 
           if (rig.realmDragonCoreGlow) {
             rig.realmDragonCoreGlow.visible = true;
@@ -1072,7 +1156,12 @@ export function buildWildlifeAndFootprintsLayer(
             rig.realmDragonAuraRing.scale.set(ringScale, ringScale, 1);
           }
           if (rig.realmDragonBreathCone) {
-            const breathing = aiState === 'attacking';
+            // An animated guardian keys the cone to its breath clip, so a claw swipe or a
+            // ground slam no longer emits fire the animation does not show.
+            const breathing =
+              animator !== undefined
+                ? clipEmitsDragonBreath(animator.activeClipName())
+                : aiState === 'attacking';
             rig.realmDragonBreathCone.visible = breathing;
             if (breathing) {
               const pulse = 0.88 + Math.sin(elapsedTime * 22) * 0.14;
