@@ -75,10 +75,13 @@ import {
   sacredCloudMountainWaterSurfaceAt,
   sacredMountainTerrainHeightAt,
   teardropPoolSignedDist,
+  DRAGON_PORTAL_SHRINE_POS,
   DRAGON_REALM_BOUNDS,
   isInsideDragonRealm,
   dragonRealmWalkableHeightAt,
   surfaceDragonShrineHeightAt,
+  surfaceDragonShrineTerrainHeightAt,
+  dragonShrineCraterWaterSurfaceAt,
 } from '../domain/landmarksRegistry';
 import {
   southernMineCeilingHeightAt,
@@ -1721,6 +1724,16 @@ export function groundHeightAt(x: number, z: number): number {
     h = sacredMountainTerrainHeightAt(x, z, h);
   }
 
+  // Northern Dragon Mirror Shrine: towering snowy mountain massif surrounding a deep glacial crater (-240, -760)
+  const dsDx = x - DRAGON_PORTAL_SHRINE_POS.x;
+  const dsDz = z - DRAGON_PORTAL_SHRINE_POS.z;
+  if (
+    Math.abs(dsDx) < DRAGON_PORTAL_SHRINE_POS.mountainRingOuterRadius &&
+    Math.abs(dsDz) < DRAGON_PORTAL_SHRINE_POS.mountainRingOuterRadius
+  ) {
+    h = surfaceDragonShrineTerrainHeightAt(x, z, h);
+  }
+
   return h;
 }
 
@@ -1787,6 +1800,10 @@ export function getWaterSurfaceHeightAt(x: number, z: number, currentY?: number)
   const sacredPoolWaterY = sacredCloudMountainWaterSurfaceAt(x, z, currentY);
   if (sacredPoolWaterY !== null) {
     return sacredPoolWaterY;
+  }
+  const shrineCraterWaterY = dragonShrineCraterWaterSurfaceAt(x, z, currentY);
+  if (shrineCraterWaterY !== null) {
+    return shrineCraterWaterY;
   }
   const skyHarborPondWaterY = skyHarborPondWaterSurfaceAt(x, z, currentY);
   if (skyHarborPondWaterY !== null) {
@@ -1866,6 +1883,18 @@ export function northernSnowZoneFactorAt(x: number, z: number): number {
     ridgeWave1 * 0.55 + ridgeWave2 * 0.65
   );
   peakProminence = Math.max(peakProminence, alpinePeakCluster);
+
+  const dsSnowDist = Math.hypot(x - DRAGON_PORTAL_SHRINE_POS.x, z - DRAGON_PORTAL_SHRINE_POS.z);
+  if (dsSnowDist >= 72.0 && dsSnowDist <= DRAGON_PORTAL_SHRINE_POS.mountainRingOuterRadius) {
+    const ringSnowFade =
+      1.0 -
+      smoothstep(
+        DRAGON_PORTAL_SHRINE_POS.mountainRingPeakRadius + 15.0,
+        DRAGON_PORTAL_SHRINE_POS.mountainRingOuterRadius,
+        dsSnowDist
+      );
+    peakProminence = Math.max(peakProminence, 0.95 * ringSnowFade);
+  }
 
   const localSnowLine = SNOW_LINE_ALTITUDE + (1.0 - peakProminence) * 18.5;
   if (h < localSnowLine) {
@@ -2894,12 +2923,21 @@ export function sampleMinimapColorAt(x: number, z: number): [number, number, num
   }
 
   const surfaceGroundH = groundHeightAt(x, z);
-  const walk = walkableHeightAt(x, z, surfaceGroundH);
+  const shrineDxMap = x - DRAGON_PORTAL_SHRINE_POS.x;
+  const shrineDzMap = z - DRAGON_PORTAL_SHRINE_POS.z;
+  const inShrineCraterMap =
+    Math.abs(shrineDxMap) < 105.0 &&
+    Math.abs(shrineDzMap) < 105.0 &&
+    shrineDxMap * shrineDxMap + shrineDzMap * shrineDzMap < 102.0 * 102.0;
+  const walk = walkableHeightAt(x, z, inShrineCraterMap ? undefined : surfaceGroundH);
   if (walk.surface === 'pier' || walk.surface === 'cabin') {
     return [192, 138, 82];
   }
   if (walk.surface === 'bridge' || walk.surface === 'tower') {
     return [214, 202, 182];
+  }
+  if (inShrineCraterMap && dragonShrineCraterWaterSurfaceAt(x, z, surfaceGroundH) !== null) {
+    return [46, 138, 184];
   }
 
   const h = walk.height;

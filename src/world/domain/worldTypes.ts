@@ -74,6 +74,7 @@ export type InventoryItemId =
   | 'dwarven_pickaxe'
   | 'dragonbone_bow'
   | 'celestial_jin_sword'
+  | 'godslayer_blade'
   | 'torch'
   | 'wind_glider'
   | 'unarmed'
@@ -226,6 +227,9 @@ function createCatalogItem(
   };
 }
 
+/** Summary: One-shot damage dealt by the God Mode exclusive Godslayer Blade. */
+export const GODSLAYER_BLADE_DAMAGE = 99_999_999;
+
 /** Summary: Static registry of all available inventory items in the game world. */
 export const INVENTORY_ITEMS: readonly IInventoryItemDef[] = [
   createCatalogItem('bow', 'weapons', 3, 145, 1, { weaponRole: 'bow', starterOwned: true, rarity: 'refined' }),
@@ -239,6 +243,7 @@ export const INVENTORY_ITEMS: readonly IInventoryItemDef[] = [
   createCatalogItem('mithril_pickaxe', 'weapons', 4.2, 480, 1, { weaponRole: 'sword', rarity: 'legendary' }),
   createCatalogItem('dragonbone_bow', 'weapons', 3.2, 980, 4, { weaponRole: 'bow', rarity: 'legendary' }),
   createCatalogItem('celestial_jin_sword', 'weapons', 3.8, 1450, 5, { weaponRole: 'sword', rarity: 'legendary' }),
+  createCatalogItem('godslayer_blade', 'weapons', 1.5, 0, 1, { weaponRole: 'sword', rarity: 'legendary', lootOnly: true }),
   createCatalogItem('dwarven_shield', 'gear', 4.8, 290, 1, { rarity: 'epic' }),
   createCatalogItem('dwarven_helmet', 'gear', 2.8, 260, 1, { rarity: 'epic' }),
   createCatalogItem('dwarven_chisel_set', 'gear', 2.4, 150, 1, { rarity: 'refined' }),

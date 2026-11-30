@@ -4270,6 +4270,106 @@ test('shipModelAndInterpolationAndDolphins_ShouldKeepDolphinsSubmergedClearHelmS
 
   resetSailableShipState();
 });
+
+test('godslayerBlade_InGodMode_ShouldDeal99999999DamageAndOneShotAnyCreature', async () => {
+  const {
+    GODSLAYER_BLADE_DAMAGE,
+    INVENTORY_ITEM_MAP,
+    createInitialPlayerState,
+    applyGameModeToPlayerState,
+    equipInventoryItem,
+    getSwordWeaponDamage,
+    damageGroundAnimal,
+    evaluateSwordStrikeWindowHit,
+    getActiveWorldAnimals,
+  } = await import('./terrainMath');
+
+  assert.equal(GODSLAYER_BLADE_DAMAGE, 99_999_999);
+  assert.ok(INVENTORY_ITEM_MAP.has('godslayer_blade'));
+
+  // 1) Survival Mode never owns or carries godslayer_blade; God Mode grants it in slot 4
+  const survivalState = createInitialPlayerState({ survivalMode: true, godMode: false });
+  assert.equal(survivalState.ownedItemIds?.includes('godslayer_blade'), false);
+  assert.equal(survivalState.hotbarSlots?.includes('godslayer_blade'), false);
+
+  const godState = createInitialPlayerState({ survivalMode: false, godMode: true });
+  assert.equal(godState.ownedItemIds?.includes('godslayer_blade'), true);
+  assert.equal(godState.hotbarSlots?.[3], 'godslayer_blade');
+
+  // Switching to Survival strips it; switching back to God Mode restores it
+  applyGameModeToPlayerState(godState, true);
+  assert.equal(godState.ownedItemIds?.includes('godslayer_blade'), false);
+  applyGameModeToPlayerState(godState, false);
+  assert.equal(godState.ownedItemIds?.includes('godslayer_blade'), true);
+  assert.equal(godState.hotbarSlots?.[3], 'godslayer_blade');
+
+  // 2) Equipping godslayer_blade sets damage to 99,999,999
+  equipInventoryItem(godState, 'godslayer_blade');
+  assert.equal(godState.equippedTool, 'sword');
+  assert.equal(godState.activeWeaponId, 'godslayer_blade');
+  assert.equal(getSwordWeaponDamage(godState, false), 99_999_999);
+  assert.equal(getSwordWeaponDamage(godState, true), 99_999_999);
+
+  // 3) One-shots every creature class including armored beasts, dragons, and Volcano Boss CatLion
+  const testTargets = [
+    { id: 91001, species: 'bear' as const, hp: 320, maxHp: 320, level: 8 },
+    { id: 91002, species: 'dragon' as const, hp: 2500, maxHp: 2500, level: 25 },
+    { id: 91003, species: 'skeleton_dragon' as const, hp: 3200, maxHp: 3200, level: 30 },
+    { id: 91004, species: 'hydra_dragon' as const, hp: 4500, maxHp: 4500, level: 35 },
+    { id: 91005, species: 'lion' as const, hp: 360, maxHp: 360, level: 12, isBoss: true },
+  ];
+  for (const cfg of testTargets) {
+    const mob = {
+      ...cfg,
+      x: 100,
+      y: 12,
+      z: 100,
+      yaw: 0,
+      vx: 0,
+      vz: 0,
+      homeX: 100,
+      homeZ: 100,
+      isDead: false,
+      isTamed: false,
+      isSubdued: false,
+    } as Parameters<typeof damageGroundAnimal>[0];
+    const res = damageGroundAnimal(mob, getSwordWeaponDamage(godState, false), 1000, 1000, [mob]);
+    assert.equal(res.killed, true, `Expected ${cfg.species} to die in one hit`);
+    assert.equal(res.remainingHp, 0, `Expected ${cfg.species} HP to drop to 0`);
+    assert.equal(mob.isDead, true);
+  }
+
+  // 4) evaluateSwordStrikeWindowHit delivers 99,999,999 damage cleanly against live animal registry
+  const liveAnimals = getActiveWorldAnimals();
+  const sampleBeast = {
+    id: 91009,
+    species: 'rhino' as const,
+    x: godState.x,
+    y: godState.y,
+    z: godState.z - 1.5,
+    yaw: 0,
+    vx: 0,
+    vz: 0,
+    homeX: godState.x,
+    homeZ: godState.z - 1.5,
+    hp: 950,
+    maxHp: 950,
+    level: 10,
+    isDead: false,
+  } as (typeof liveAnimals)[number];
+  godState.yaw = 0;
+  godState.pitch = 0;
+  (liveAnimals as unknown[]).push(sampleBeast);
+  try {
+    const strike = evaluateSwordStrikeWindowHit(godState, []);
+    assert.equal(strike.hitKind, 'target');
+    assert.equal(strike.killedAnimal, true);
+    assert.equal(sampleBeast.isDead, true);
+  } finally {
+    const idx = liveAnimals.indexOf(sampleBeast);
+    if (idx !== -1) (liveAnimals as unknown[]).splice(idx, 1);
+  }
+});
 // #endregion
 
 

@@ -256,12 +256,21 @@ export function getDefaultWorldBaseline(mode: GameWorldMode): IWorldSaveSnapshot
         isMounted: false,
         gold: 280,
         arrows: 999,
-        ownedItemIds: [...DEFAULT_STARTER_OWNED_ITEM_IDS],
+        ownedItemIds: [...DEFAULT_STARTER_OWNED_ITEM_IDS, 'godslayer_blade'],
         activeWeaponId: 'bow',
         equippedClothingId: 'ranger_garb',
         equippedTool: 'bow',
-        hotbarSlots: ['bow', 'torch', 'sword', 'unarmed'],
-        favoriteIds: ['bow', 'torch', 'sword', 'arrow_normal', 'arrow_fire', 'arrow_wind', 'unarmed'],
+        hotbarSlots: ['bow', 'torch', 'sword', 'godslayer_blade'],
+        favoriteIds: [
+          'bow',
+          'torch',
+          'sword',
+          'godslayer_blade',
+          'arrow_normal',
+          'arrow_fire',
+          'arrow_wind',
+          'unarmed',
+        ],
         chestContentsById: {}
       },
       ship: {
@@ -494,6 +503,41 @@ export function applyWorldSnapshotToLiveSystems(
   }
   if (snapshot.player.skills) {
     player.skills = { ...snapshot.player.skills };
+  }
+
+  if (snapshot.mode === 'creative') {
+    if (player.ownedItemIds && !player.ownedItemIds.includes('godslayer_blade')) {
+      player.ownedItemIds.push('godslayer_blade');
+    }
+    if (player.favoriteIds && !player.favoriteIds.includes('godslayer_blade')) {
+      player.favoriteIds.push('godslayer_blade');
+    }
+    if (
+      player.hotbarSlots &&
+      !player.hotbarSlots.includes('godslayer_blade') &&
+      (player.hotbarSlots[3] === 'unarmed' || player.hotbarSlots[3] === null || player.hotbarSlots[3] === undefined)
+    ) {
+      player.hotbarSlots[3] = 'godslayer_blade';
+    }
+  } else {
+    if (player.ownedItemIds) {
+      player.ownedItemIds = player.ownedItemIds.filter((id) => id !== 'godslayer_blade');
+    }
+    if (player.favoriteIds) {
+      player.favoriteIds = player.favoriteIds.filter((id) => id !== 'godslayer_blade');
+    }
+    if (player.hotbarSlots) {
+      player.hotbarSlots = [
+        player.hotbarSlots[0] === 'godslayer_blade' ? 'unarmed' : (player.hotbarSlots[0] ?? null),
+        player.hotbarSlots[1] === 'godslayer_blade' ? 'unarmed' : (player.hotbarSlots[1] ?? null),
+        player.hotbarSlots[2] === 'godslayer_blade' ? 'unarmed' : (player.hotbarSlots[2] ?? null),
+        player.hotbarSlots[3] === 'godslayer_blade' ? 'unarmed' : (player.hotbarSlots[3] ?? null),
+      ];
+    }
+    if (player.activeWeaponId === 'godslayer_blade') {
+      player.activeWeaponId = 'unarmed';
+      player.equippedTool = 'unarmed';
+    }
   }
 
   // 2. Restore Sailable Ships Fleet & Active Ship Transform

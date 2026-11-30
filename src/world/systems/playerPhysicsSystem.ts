@@ -60,11 +60,9 @@ import {
   findLookedAtWatchtowerLadder,
   isInsideSacredCloudMountainZone,
   getObstacleColliderMetrics,
-  DRAGON_PORTAL_SHRINE_POS,
   DRAGON_REALM_BOUNDS,
   DRAGON_REALM_SPAWN_POS,
   isInsideDragonRealm,
-  isInsideNorthernShrineGliderThermal,
   clampInsideDragonRealmBounds,
   dragonRealmWalkableHeightAt,
 } from '../domain/landmarksRegistry';
@@ -214,9 +212,18 @@ export function applyGameModeToPlayerState(state: IPlayerState, survivalMode: bo
     state.activeWeaponId = 'bow';
     state.equippedClothingId = 'ranger_garb';
     state.goldCoins = 280;
-    state.ownedItemIds = [...DEFAULT_STARTER_OWNED_ITEM_IDS];
-    state.hotbarSlots = ['bow', 'torch', 'sword', 'unarmed'];
-    state.favoriteIds = ['bow', 'torch', 'sword', 'arrow_normal', 'arrow_fire', 'arrow_wind', 'unarmed'];
+    state.ownedItemIds = [...DEFAULT_STARTER_OWNED_ITEM_IDS, 'godslayer_blade'];
+    state.hotbarSlots = ['bow', 'torch', 'sword', 'godslayer_blade'];
+    state.favoriteIds = [
+      'bow',
+      'torch',
+      'sword',
+      'godslayer_blade',
+      'arrow_normal',
+      'arrow_fire',
+      'arrow_wind',
+      'unarmed',
+    ];
   }
   return state;
 }
@@ -467,7 +474,10 @@ export function stepSurvivalVitals(
  * (or inside the starting cabin when options.survivalMode is true).
  * @returns A fresh player state.
  */
-export function createInitialPlayerState(options?: { survivalMode?: boolean }): IPlayerState {
+export function createInitialPlayerState(options?: {
+  survivalMode?: boolean;
+  godMode?: boolean;
+}): IPlayerState {
   const ground = walkableHeightAt(WORLD_SPAWN.x, WORLD_SPAWN.z);
   const state: IPlayerState = {
     x: WORLD_SPAWN.x,
@@ -571,6 +581,14 @@ export function createInitialPlayerState(options?: { survivalMode?: boolean }): 
   };
   if (options?.survivalMode) {
     applyGameModeToPlayerState(state, true);
+  } else if (options?.godMode) {
+    if (state.ownedItemIds && !state.ownedItemIds.includes('godslayer_blade')) {
+      state.ownedItemIds.push('godslayer_blade');
+    }
+    state.hotbarSlots = ['bow', 'torch', 'sword', 'godslayer_blade'];
+    if (state.favoriteIds && !state.favoriteIds.includes('godslayer_blade')) {
+      state.favoriteIds.push('godslayer_blade');
+    }
   }
   activePlayerStateRegistry = state;
   return state;
@@ -1624,60 +1642,29 @@ export function stepPlayerPhysics(
     skyWindLiftingLastFrame = false;
   }
 
-  // Northern Dragon Mirror Shrine: Astral Wind Thermal lifts players ONLY if they own the Wind Glider
-  // (earned from the Floating Sky Islands quest) and hold Jump to deploy their glider.
   const hasWindGlider = Boolean(state.ownedItemIds?.includes('wind_glider'));
-  const inShrineGliderThermal =
+  // Wind Glider: holding jump while falling, with the glider in the inventory, brakes the fall
+  // to a slow glide (no fall damage on landing) and adds forward speed while forward is held.
+  const canGlide =
     !state.isFlying &&
     !state.isSwimming &&
     !state.mountedHorseId &&
     !state.climbingLadderId &&
-    hasWindGlider &&
-    (input.jumpHeld || input.jumpPressed) &&
-    isInsideNorthernShrineGliderThermal(state.x, state.y, state.z);
-
-  if (inShrineGliderThermal) {
-    const mirrorHoverY =
-      DRAGON_PORTAL_SHRINE_POS.targetH +
-      DRAGON_PORTAL_SHRINE_POS.plinthHeight +
-      DRAGON_PORTAL_SHRINE_POS.mirrorCenterLocal.y -
-      1.0;
-    const targetVy =
-      state.y < mirrorHoverY - 2.0
-        ? 11.8
-        : Math.max(-0.5, Math.min(4.5, (mirrorHoverY - state.y) * 2.2));
-    state.vy += (targetVy - state.vy) * (1 - Math.exp(-7.5 * dt));
-    state.onGround = false;
-    state.coyoteTimer = 0;
-    state.isGliding = true;
+    !state.onGround &&
+    input.jumpHeld &&
+    state.vy < 0 &&
+    hasWindGlider;
+  // Only written once the glider has been used, so players who never glide keep the same state shape.
+  if (canGlide || state.isGliding !== undefined) state.isGliding = canGlide;
+  if (canGlide) {
+    if (state.vy < -WIND_GLIDER_FALL_SPEED_MPS) {
+      state.vy += (-WIND_GLIDER_FALL_SPEED_MPS - state.vy) * (1 - Math.exp(-WIND_GLIDER_BRAKE_PER_SEC * dt));
+      // Snap the last bit so gravity cannot hold the glide just under the cap.
+      if (state.vy > -WIND_GLIDER_FALL_SPEED_MPS - 0.6) state.vy = -WIND_GLIDER_FALL_SPEED_MPS;
+    }
     if (input.forward > 0.1) {
       state.x += -Math.sin(state.yaw) * WIND_GLIDER_FORWARD_BOOST_MPS * input.forward * dt;
       state.z += -Math.cos(state.yaw) * WIND_GLIDER_FORWARD_BOOST_MPS * input.forward * dt;
-    }
-  } else {
-    // Wind Glider: holding jump while falling, with the glider in the inventory, brakes the fall
-    // to a slow glide (no fall damage on landing) and adds forward speed while forward is held.
-    const canGlide =
-      !state.isFlying &&
-      !state.isSwimming &&
-      !state.mountedHorseId &&
-      !state.climbingLadderId &&
-      !state.onGround &&
-      input.jumpHeld &&
-      state.vy < 0 &&
-      hasWindGlider;
-    // Only written once the glider has been used, so players who never glide keep the same state shape.
-    if (canGlide || state.isGliding !== undefined) state.isGliding = canGlide;
-    if (canGlide) {
-      if (state.vy < -WIND_GLIDER_FALL_SPEED_MPS) {
-        state.vy += (-WIND_GLIDER_FALL_SPEED_MPS - state.vy) * (1 - Math.exp(-WIND_GLIDER_BRAKE_PER_SEC * dt));
-        // Snap the last bit so gravity cannot hold the glide just under the cap.
-        if (state.vy > -WIND_GLIDER_FALL_SPEED_MPS - 0.6) state.vy = -WIND_GLIDER_FALL_SPEED_MPS;
-      }
-      if (input.forward > 0.1) {
-        state.x += -Math.sin(state.yaw) * WIND_GLIDER_FORWARD_BOOST_MPS * input.forward * dt;
-        state.z += -Math.cos(state.yaw) * WIND_GLIDER_FORWARD_BOOST_MPS * input.forward * dt;
-      }
     }
   }
 

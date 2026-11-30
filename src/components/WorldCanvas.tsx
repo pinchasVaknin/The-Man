@@ -330,6 +330,7 @@ export const WorldCanvas = React.memo<IWorldCanvasProps>(({
     const initialSurvivalMode = gameSettingsRef.current.godMode === false;
     const playerState = createInitialPlayerState({
       survivalMode: initialSurvivalMode,
+      godMode: !initialSurvivalMode,
     });
     configureSailableShipsForGameMode(initialSurvivalMode);
     playerState.cameraPerspective = gameSettingsRef.current.defaultCameraPerspective;

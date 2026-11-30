@@ -435,6 +435,8 @@ export {
 // #region Dragon Mirror Shrine & Realm
 export {
   DRAGON_PORTAL_SHRINE_POS,
+  DRAGON_SHRINE_BRIDGES,
+  type IDragonShrineBridgeDef,
   DRAGON_SURFACE_RETURN_POS,
   DRAGON_REALM_ORIGIN,
   DRAGON_REALM_BOUNDS,
@@ -458,7 +460,9 @@ export {
   isGreenDragonDefeated,
   isSurfaceDragonPortalActive,
   toggleDragonPortalDebug,
-  isInsideNorthernShrineGliderThermal,
+  toSurfaceShrineLocal,
+  surfaceDragonShrineTerrainHeightAt,
+  dragonShrineCraterWaterSurfaceAt,
   isInsideDragonRealm,
   dragonRealmWalkableHeightAt,
   surfaceDragonShrineHeightAt,

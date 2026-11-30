@@ -1906,13 +1906,6 @@ export const FLAT_BUILDING_TERRACES = [
   { x: -322.0, z: -294.0, innerR: 22.0, outerR: 33.0, targetH: NORDIC_FROST_SHRINE_POS.floorY },
   { x: -296.0, z: -294.0, innerR: 22.0, outerR: 33.0, targetH: NORDIC_FROST_SHRINE_POS.floorY },
   { x: DESERT_PYRAMID_SANCTUARY_POS.x + 8.0, z: DESERT_PYRAMID_SANCTUARY_POS.z, innerR: 42.0, outerR: 58.0, targetH: DESERT_PYRAMID_SANCTUARY_POS.baseY },
-  {
-    x: DRAGON_PORTAL_SHRINE_POS.x,
-    z: DRAGON_PORTAL_SHRINE_POS.z,
-    innerR: DRAGON_PORTAL_SHRINE_POS.innerRadius,
-    outerR: DRAGON_PORTAL_SHRINE_POS.outerRadius,
-    targetH: DRAGON_PORTAL_SHRINE_POS.targetH,
-  },
 ] as const;
 // #endregion
 

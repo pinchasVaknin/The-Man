@@ -79,6 +79,14 @@ export const en = {
       "description": "Jin sword.",
       "lore": "Jin sword."
     },
+    "godslayer_blade": {
+      "name": "Godslayer Blade",
+      "short": "Godslayer",
+      "category": "Weapons",
+      "stat": "Damage 99999999 · God Mode One-Shot",
+      "description": "Celestial God Mode blade that slays any creature in a single strike.",
+      "lore": "Forged beyond mortal realms for omnipotent wanderers."
+    },
     "storm_fruit": {
       "name": "Storm Fruit",
       "short": "Storm Fruit",

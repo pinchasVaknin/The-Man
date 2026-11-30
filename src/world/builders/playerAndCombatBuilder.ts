@@ -1480,12 +1480,18 @@ export function buildPlayerAndCombatSystems(
 
     applyArrowElementStyle(nockedArrowGroup, arrowKind);
     applyArrowElementStyle(fpNockedArrowGroup, arrowKind);
+    const isGodslayerEquipped = playerState.activeWeaponId === 'godslayer_blade';
+    swordSteelMat.color.setHex(isGodslayerEquipped ? 0xfef08a : 0xdbe4ee);
+    swordSteelMat.emissive.setHex(isGodslayerEquipped ? 0x0ea5e9 : 0x000000);
+    swordSteelMat.emissiveIntensity = isGodslayerEquipped ? 0.42 : 0;
     swordRuneMat.color.setHex(
-      arrowKind === 'fire'
-        ? 0xfb923c
-        : arrowKind === 'wind'
-          ? 0x38bdf8
-          : 0xc084fc
+      isGodslayerEquipped
+        ? 0x38bdf8
+        : arrowKind === 'fire'
+          ? 0xfb923c
+          : arrowKind === 'wind'
+            ? 0x38bdf8
+            : 0xc084fc
     );
 
     const hitPt = playerState.lastSwordHitPoint;
@@ -1531,11 +1537,13 @@ export function buildPlayerAndCombatSystems(
       swordAirWaveMesh.scale.setScalar(0.85 + airWave.age * 2.4);
       swordAirWaveMat.opacity = waveLife * 0.78;
       swordAirWaveMat.color.setHex(
-        arrowKind === 'fire'
-          ? 0xfb923c
-          : arrowKind === 'wind'
-            ? 0x38bdf8
-            : 0xc084fc
+        isGodslayerEquipped
+          ? 0xfacc15
+          : arrowKind === 'fire'
+            ? 0xfb923c
+            : arrowKind === 'wind'
+              ? 0x38bdf8
+              : 0xc084fc
       );
     } else {
       swordAirWaveMesh.visible = false;
@@ -1584,7 +1592,8 @@ export function buildPlayerAndCombatSystems(
         ownedIds.includes('woodcutter_axe') ||
         ownedIds.includes('katana_imperial') ||
         ownedIds.includes('dwarven_warhammer') ||
-        ownedIds.includes('celestial_jin_sword');
+        ownedIds.includes('celestial_jin_sword') ||
+        ownedIds.includes('godslayer_blade');
     const isAxeEquipped = playerState.activeWeaponId === 'woodcutter_axe';
     const bowActive = ownsBow && !isSwim && (isAimingBow || equippedTool === 'bow');
     const swordActiveWithOwnership = ownsSword && swordActive;
@@ -1916,13 +1925,15 @@ export function buildPlayerAndCombatSystems(
         fpSlashArcMesh.visible = poseResult.slashRibbon.visible;
         fpSlashArcMat.opacity = poseResult.slashRibbon.opacity;
         fpSlashArcMat.color.setHex(
-          arrowKind === 'fire'
-            ? 0xfb923c
-            : arrowKind === 'wind'
-              ? 0x38bdf8
-              : isHeavySwing
-                ? 0xc084fc
-                : 0xe2e8f0
+          isGodslayerEquipped
+            ? 0xfacc15
+            : arrowKind === 'fire'
+              ? 0xfb923c
+              : arrowKind === 'wind'
+                ? 0x38bdf8
+                : isHeavySwing
+                  ? 0xc084fc
+                  : 0xe2e8f0
         );
         if (poseResult.slashRibbon.visible) {
           fpSlashArcMesh.position.set(

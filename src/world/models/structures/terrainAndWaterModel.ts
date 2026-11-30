@@ -23,6 +23,7 @@ import {
   isInsideSacredCloudMountainNoSnowZone,
   sacredMountainApproachDistanceAt,
   SACRED_CLOUD_MOUNTAIN_POS,
+  DRAGON_PORTAL_SHRINE_POS,
   fbm2D,
 } from '../../terrainMath';
 import {
@@ -322,6 +323,7 @@ export function buildTerrainAndWaterModel(ctx: IWorldModelBuildContext): ITerrai
   const cSnowTrail = new THREE.Color(0xeaf2fa);
   const cRock = new THREE.Color(0x706c66);
   const cPeak = new THREE.Color(0x9b9790);
+  const cAlpineCliff = new THREE.Color(0x2d3544);
   const cSnow = new THREE.Color(0xeef5fc);
   const cVolcanoBasalt = new THREE.Color(0x1d1716);
   const cVolcanoAsh = new THREE.Color(0x382e2b);
@@ -438,6 +440,22 @@ export function buildTerrainAndWaterModel(ctx: IWorldModelBuildContext): ITerrai
       // Blend alpine snow frost onto high northern mountains & ridges
       if (snowFactor > 0.15 && ny > 0.62) {
         tmpColor.lerp(cSnow, Math.min(0.92, (snowFactor - 0.15) * 1.1));
+      }
+
+      // Dramatic dark granite cliffs & wet crater floor inside the Dragon Shrine alpine massif
+      const dsCraterDist = Math.hypot(wx - DRAGON_PORTAL_SHRINE_POS.x, wz - DRAGON_PORTAL_SHRINE_POS.z);
+      if (dsCraterDist < DRAGON_PORTAL_SHRINE_POS.mountainRingOuterRadius) {
+        if (ny < 0.76) {
+          const cliffSteep = smoothstepLocal(0.76, 0.42, ny);
+          tmpColor.lerp(cAlpineCliff, cliffSteep * 0.88);
+        }
+        if (dsCraterDist < DRAGON_PORTAL_SHRINE_POS.craterOuterRadius + 6.0 && y < DRAGON_PORTAL_SHRINE_POS.targetH - 2.0) {
+          const basinRockW = 1.0 - smoothstepLocal(DRAGON_PORTAL_SHRINE_POS.targetH - 14.0, DRAGON_PORTAL_SHRINE_POS.targetH - 2.0, y);
+          tmpColor.lerp(cAlpineCliff, basinRockW * 0.85);
+          if (y < DRAGON_PORTAL_SHRINE_POS.craterWaterY + 1.6) {
+            tmpColor.lerp(cLakebed, basinRockW * 0.65);
+          }
+        }
       }
 
       // Bright snow-colored approach trail leading from the Fortress corridor to Sacred Cloud Mountain

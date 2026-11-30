@@ -43,6 +43,7 @@ ICON_STRATEGIES.set('sword', swordIcon);
 ICON_STRATEGIES.set('katana_imperial', swordIcon);
 ICON_STRATEGIES.set('dwarven_warhammer', swordIcon);
 ICON_STRATEGIES.set('celestial_jin_sword', swordIcon);
+ICON_STRATEGIES.set('godslayer_blade', swordIcon);
 
 const axeIcon: IconRenderStrategy = (className) => (
   <svg viewBox="0 0 24 24" className={`${className} fill-none stroke-current stroke-2 shrink-0`}>
@@ -215,6 +216,7 @@ ARTWORK_STRATEGIES.set('sword', createSwordArtwork('#e2e8f0', '#c084fc'));
 ARTWORK_STRATEGIES.set('katana_imperial', createSwordArtwork('#f1f5f9', '#fb7185'));
 ARTWORK_STRATEGIES.set('dwarven_warhammer', createSwordArtwork('#fde68a', '#f59e0b'));
 ARTWORK_STRATEGIES.set('celestial_jin_sword', createSwordArtwork('#a5f3fc', '#38bdf8'));
+ARTWORK_STRATEGIES.set('godslayer_blade', createSwordArtwork('#fef08a', '#38bdf8'));
 ARTWORK_STRATEGIES.set('woodcutter_axe', (sizeClass) => (
   <svg viewBox="0 0 160 160" className={`${sizeClass} fill-none drop-shadow-2xl`}>
     <circle cx="80" cy="80" r="64" fill="#f59e0b" fillOpacity="0.18" />

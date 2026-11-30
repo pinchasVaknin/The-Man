@@ -14,12 +14,12 @@ import {
   DRAGON_REALM_COLLIDER_BOXES,
   clampInsideDragonRealmBounds,
   dragonRealmWalkableHeightAt,
+  dragonShrineCraterWaterSurfaceAt,
   getDragonPortalDebugOverride,
   getRealmReturnMirrorPortalWorldPos,
   getSurfaceDragonMirrorPortalWorldPos,
   isGreenDragonDefeated,
   isInsideDragonRealm,
-  isInsideNorthernShrineGliderThermal,
   isPlayerInsideRealmReturnThreshold,
   isPlayerInsideSurfacePortalThreshold,
   isPlayerNearRealmReturnPortal,
@@ -28,8 +28,10 @@ import {
   resetDragonPortalDebugOverride,
   setDragonPortalDebugOverride,
   surfaceDragonShrineHeightAt,
+  surfaceDragonShrineTerrainHeightAt,
   toggleDragonPortalDebug,
 } from './dragonRealmWorld';
+import { DRAGON_SHRINE_BRIDGES } from './dragonRealmLayout';
 
 import {
   createInitialWildlifeState,
@@ -42,6 +44,7 @@ import {
   createInitialRideableHorses,
   stepPlayerPhysics,
 } from '../../../systems/playerPhysicsSystem';
+import { resolveHorizontalBoxCollision } from '../../collisionWorld';
 import { getEffectiveEntityHitbox, WILDLIFE_SPECIES_TO_ENTITY_ID } from '../../hitboxOverrides';
 
 describe('dragonRealmWorld', () => {
@@ -93,7 +96,7 @@ describe('dragonRealmWorld', () => {
     );
   });
 
-  it('places massive 80m northern monument with NO surface stairs and glider-only thermal access', () => {
+  it('places massive 80m northern monument on stepped crater plaza with 3 bridges, high snowy peaks, and NO wind thermal', () => {
     assert.ok(DRAGON_PORTAL_SHRINE_POS.z <= -650);
     assert.ok(DRAGON_PORTAL_SHRINE_POS.statueScale >= 75);
 
@@ -103,66 +106,81 @@ describe('dragonRealmWorld', () => {
       wz: DRAGON_PORTAL_SHRINE_POS.z - lx * Math.sin(yaw) + lz * Math.cos(yaw),
     });
 
-    // Plinth center returns only ground-level plinth height (targetH + plinthHeight)
+    // Plinth center returns top plinth height (targetH + plinthHeight = 32.0m)
     const plinthH = surfaceDragonShrineHeightAt(DRAGON_PORTAL_SHRINE_POS.x, DRAGON_PORTAL_SHRINE_POS.z);
     assert.ok(
       plinthH !== null &&
         Math.abs(plinthH - (DRAGON_PORTAL_SHRINE_POS.targetH + DRAGON_PORTAL_SHRINE_POS.plinthHeight)) < 0.01
     );
 
-    // No stairs or sky-deck anywhere in front of plinth or in mid-air
-    const outsideFront = atLocal(0, DRAGON_PORTAL_SHRINE_POS.plinthRadius + 8);
-    assert.equal(surfaceDragonShrineHeightAt(outsideFront.wx, outsideFront.wz, DRAGON_PORTAL_SHRINE_POS.targetH + 40), null);
-    const frontPlinth = atLocal(0, 12);
-    const frontH = surfaceDragonShrineHeightAt(frontPlinth.wx, frontPlinth.wz, DRAGON_PORTAL_SHRINE_POS.targetH + 49);
+    // Mid-plaza & outer plaza tiers step down smoothly to targetH (29.5m)
+    const midPlazaPt = atLocal(0, 23);
+    const midPlazaH = surfaceDragonShrineHeightAt(midPlazaPt.wx, midPlazaPt.wz);
     assert.ok(
-      frontH !== null &&
-        Math.abs(frontH - (DRAGON_PORTAL_SHRINE_POS.targetH + DRAGON_PORTAL_SHRINE_POS.plinthHeight)) < 0.01
+      midPlazaH !== null &&
+        Math.abs(midPlazaH - (DRAGON_PORTAL_SHRINE_POS.targetH + DRAGON_PORTAL_SHRINE_POS.plazaMidHeight)) < 0.01
+    );
+    const outerPlazaPt = atLocal(0, 31.5);
+    const outerPlazaH = surfaceDragonShrineHeightAt(outerPlazaPt.wx, outerPlazaPt.wz);
+    assert.ok(
+      outerPlazaH !== null &&
+        Math.abs(outerPlazaH - DRAGON_PORTAL_SHRINE_POS.targetH) < 0.01
     );
 
-    // Astral Wind Thermal covers its column and requires wind_glider in physics to ascend
-    const thermalPos = atLocal(DRAGON_PORTAL_SHRINE_POS.thermalLocal.lx, DRAGON_PORTAL_SHRINE_POS.thermalLocal.lz);
-    const basePlinthY = DRAGON_PORTAL_SHRINE_POS.targetH + DRAGON_PORTAL_SHRINE_POS.plinthHeight;
-    assert.equal(isInsideNorthernShrineGliderThermal(thermalPos.wx, basePlinthY, thermalPos.wz), true);
-    assert.equal(isInsideNorthernShrineGliderThermal(0, basePlinthY, 32), false);
+    // Deep crater chasm beneath bridges + glacial water surface
+    const chasmPt = atLocal(28, 56);
+    const craterGroundH = surfaceDragonShrineTerrainHeightAt(chasmPt.wx, chasmPt.wz, 24.0);
+    assert.ok(craterGroundH < 6.0);
+    assert.equal(
+      dragonShrineCraterWaterSurfaceAt(chasmPt.wx, chasmPt.wz, craterGroundH),
+      DRAGON_PORTAL_SHRINE_POS.craterWaterY
+    );
+    assert.equal(dragonShrineCraterWaterSurfaceAt(chasmPt.wx, chasmPt.wz, DRAGON_PORTAL_SHRINE_POS.targetH), null);
 
-    // Player WITHOUT wind_glider cannot ascend inside thermal
-    const noGliderPlayer = createInitialPlayerState();
-    noGliderPlayer.x = thermalPos.wx;
-    noGliderPlayer.y = basePlinthY;
-    noGliderPlayer.z = thermalPos.wz;
-    noGliderPlayer.ownedItemIds = ['bow', 'sword'];
-    const horses = createInitialRideableHorses();
-    for (let i = 0; i < 120; i++) {
-      stepPlayerPhysics(
-        noGliderPlayer,
-        {
-          forward: 0,
-          right: 0,
-          sprint: false,
-          relaxed: false,
-          jumpPressed: i === 0,
-          jumpHeld: true,
-          toggleFlyRequested: false,
-          toggleMountHorseRequested: false,
-          lookYawDelta: 0,
-          lookPitchDelta: 0,
-        },
-        [],
-        1 / 60,
-        new Set(),
-        horses
+    // Towering snowy mountain ring surrounds the crater (> 68m high)
+    let peakSamplesHigh = 0;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const peakPt = atLocal(
+        Math.cos(a) * DRAGON_PORTAL_SHRINE_POS.mountainRingPeakRadius,
+        Math.sin(a) * DRAGON_PORTAL_SHRINE_POS.mountainRingPeakRadius
+      );
+      if (surfaceDragonShrineTerrainHeightAt(peakPt.wx, peakPt.wz, 28.0) > 68.0) {
+        peakSamplesHigh++;
+      }
+    }
+    assert.ok(peakSamplesHigh >= 6, 'Mountain ring should form towering alpine peaks around the crater');
+
+    // All 3 arched bridges are walkable across the deep crater, while walking far below passes beneath
+    assert.equal(DRAGON_SHRINE_BRIDGES.length, 3);
+    for (const br of DRAGON_SHRINE_BRIDGES) {
+      const midDist = (br.startDist + br.endDist) * 0.5;
+      const bridgeMid = atLocal(br.dirX * midDist, br.dirZ * midDist);
+      const bridgeDeckH = surfaceDragonShrineHeightAt(
+        bridgeMid.wx,
+        bridgeMid.wz,
+        DRAGON_PORTAL_SHRINE_POS.targetH + 0.5
+      );
+      assert.ok(
+        bridgeDeckH !== null &&
+          Math.abs(bridgeDeckH - (DRAGON_PORTAL_SHRINE_POS.targetH + br.archHeight)) < 0.1
+      );
+      assert.equal(
+        surfaceDragonShrineHeightAt(bridgeMid.wx, bridgeMid.wz, DRAGON_PORTAL_SHRINE_POS.craterFloorY),
+        null
       );
     }
-    assert.ok(noGliderPlayer.y < basePlinthY + 6.0);
 
-    // Player WITH wind_glider holding jump smoothly rides the thermal up toward mirror aperture
+    // Old wind-thermal spot in front of the statue has NO upward thermal lift even with wind_glider
+    const oldThermalPt = atLocal(0, 14);
+    const basePlinthY = DRAGON_PORTAL_SHRINE_POS.targetH + DRAGON_PORTAL_SHRINE_POS.plinthHeight;
+    const horses = createInitialRideableHorses();
     const gliderPlayer = createInitialPlayerState();
-    gliderPlayer.x = thermalPos.wx;
+    gliderPlayer.x = oldThermalPt.wx;
     gliderPlayer.y = basePlinthY;
-    gliderPlayer.z = thermalPos.wz;
+    gliderPlayer.z = oldThermalPt.wz;
     gliderPlayer.ownedItemIds = ['bow', 'sword', 'wind_glider'];
-    for (let i = 0; i < 360; i++) {
+    for (let i = 0; i < 180; i++) {
       stepPlayerPhysics(
         gliderPlayer,
         {
@@ -183,8 +201,7 @@ describe('dragonRealmWorld', () => {
         horses
       );
     }
-    assert.equal(gliderPlayer.isGliding, true);
-    assert.ok(gliderPlayer.y > DRAGON_PORTAL_SHRINE_POS.targetH + 38.0);
+    assert.ok(gliderPlayer.y < basePlinthY + 6.0);
 
     // Dragon Realm Return Ramp climbs cleanly to elevated Return Mirror Gate
     const returnMidH = dragonRealmWalkableHeightAt(DRAGON_REALM_ORIGIN.x, DRAGON_REALM_ORIGIN.z + 45.15, DRAGON_REALM_ORIGIN.y + 4.1);
@@ -301,12 +318,49 @@ describe('dragonRealmWorld', () => {
     assert.equal(isPlayerNearRealmReturnPortal(realmGate.x, realmGate.y - 1.05, realmGate.z), true);
   });
 
-  it('provides valid surface clearing and non-empty collider list', () => {
+  it('provides valid surface clearing, statue OBB hitboxes, and non-empty collider list', () => {
     assert.equal(surfaceDragonShrineHeightAt(0, 32), null);
-    assert.ok(DRAGON_REALM_COLLIDER_BOXES.length >= 16);
+    assert.ok(DRAGON_REALM_COLLIDER_BOXES.length >= 30);
     assert.equal(
       DRAGON_REALM_COLLIDER_BOXES.some((b) => b.id.startsWith('dragon-shrine-rail-')),
       false
+    );
+
+    const statueColliders = DRAGON_REALM_COLLIDER_BOXES.filter((b) =>
+      b.id.startsWith('dragon-shrine-statue-')
+    );
+    assert.ok(statueColliders.length >= 6);
+
+    // Statue pedestal core blocks horizontal movement at shrine origin
+    const testY = DRAGON_PORTAL_SHRINE_POS.targetH + DRAGON_PORTAL_SHRINE_POS.plinthHeight + 1.0;
+    let pushedX: number = DRAGON_PORTAL_SHRINE_POS.x;
+    let pushedZ: number = DRAGON_PORTAL_SHRINE_POS.z;
+    for (const box of statueColliders) {
+      if (testY + 1.8 > (box.minY ?? -Infinity) && testY < (box.maxY ?? Infinity)) {
+        const res = resolveHorizontalBoxCollision(pushedX, pushedZ, 0.45, box);
+        pushedX = res.x;
+        pushedZ = res.z;
+      }
+    }
+    assert.ok(
+      Math.hypot(pushedX - DRAGON_PORTAL_SHRINE_POS.x, pushedZ - DRAGON_PORTAL_SHRINE_POS.z) > 1.0
+    );
+
+    // Return landing position on the front plinth stays clear of statue colliders
+    let retX: number = DRAGON_SURFACE_RETURN_POS.x;
+    let retZ: number = DRAGON_SURFACE_RETURN_POS.z;
+    for (const box of statueColliders) {
+      if (
+        DRAGON_SURFACE_RETURN_POS.y + 1.8 > (box.minY ?? -Infinity) &&
+        DRAGON_SURFACE_RETURN_POS.y < (box.maxY ?? Infinity)
+      ) {
+        const res = resolveHorizontalBoxCollision(retX, retZ, 0.45, box);
+        retX = res.x;
+        retZ = res.z;
+      }
+    }
+    assert.ok(
+      Math.hypot(retX - DRAGON_SURFACE_RETURN_POS.x, retZ - DRAGON_SURFACE_RETURN_POS.z) < 0.01
     );
 
     const clamped = clampInsideDragonRealmBounds(DRAGON_REALM_ORIGIN.x + 250, DRAGON_REALM_ORIGIN.z);

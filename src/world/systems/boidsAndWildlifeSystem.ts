@@ -59,11 +59,12 @@ import {
   getTrapRandomGenerator,
   TRAP_RANDOM_APPROACH_PROBABILITY,
 } from './animalTrapsSystem';
-import type {
-  IArrowProjectile,
-  InventoryItemId,
-  IPlayerState,
-  IRideableHorseState,
+import {
+  GODSLAYER_BLADE_DAMAGE,
+  type IArrowProjectile,
+  type InventoryItemId,
+  type IPlayerState,
+  type IRideableHorseState,
 } from '../domain/worldTypes';
 
 export type GroundAnimalSpecies =
@@ -815,16 +816,19 @@ export function damageGroundAnimal(
     return { killed: true, remainingHp: 0, maxHp };
   }
   const currentHp = animal.hp ?? maxHp;
+  const isOneShotGodWeapon = damage >= GODSLAYER_BLADE_DAMAGE;
   const { defenseReduction } = getAnimalStrengthAndLevel(animal);
-  const effectiveDamage = Math.max(1, Math.round(damage * (1 - defenseReduction)));
-  let remainingHp = Math.max(0, currentHp - effectiveDamage);
+  const effectiveDamage = isOneShotGodWeapon
+    ? damage
+    : Math.max(1, Math.round(damage * (1 - defenseReduction)));
+  let remainingHp = isOneShotGodWeapon ? 0 : Math.max(0, currentHp - effectiveDamage);
 
   // Giant Volcano Boss CatLion:
   // 1) Invulnerable to long-range cheese shots fired from outside the Volcano Sanctum!
   //    The hunter must enter the Volcano Sanctum corridors/chamber to damage the King CatLion.
   // 2) When reduced to <= 25% HP (<= 90 HP), enters subdued state so the player can choose
   //    to either tame it with meat [F]/[E] OR keep attacking to kill it!
-  if (animal.species === 'lion' && animal.isBoss && !animal.isTamed) {
+  if (!isOneShotGodWeapon && animal.species === 'lion' && animal.isBoss && !animal.isTamed) {
     if (
       attackerX !== undefined &&
       attackerZ !== undefined &&

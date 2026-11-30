@@ -15,6 +15,7 @@ import { hitButterflyNear } from './butterflyWildlifeSystem';
 import {
   INVENTORY_ITEM_MAP,
   DEFAULT_STARTER_OWNED_ITEM_IDS,
+  GODSLAYER_BLADE_DAMAGE,
   type IPlayerState,
   type ISolidBuildingBox,
   type EquippedToolSlot,
@@ -518,6 +519,7 @@ export const EQUIPMENT_STRATEGY_MAP: ReadonlyMap<InventoryItemId, IEquipmentSlot
   ['dwarven_pickaxe', swordStrategy],
   ['mithril_pickaxe', swordStrategy],
   ['celestial_jin_sword', swordStrategy],
+  ['godslayer_blade', swordStrategy],
 
   ['torch', torchStrategy],
   ['unarmed', unarmedStrategy],
@@ -1298,12 +1300,23 @@ export interface ISwordSlashHitResult {
  * @param obstacles Static collision cylinders.
  * @returns What the strike hit, if anything (target, obstacle, wall or animal).
  */
+/**
+ * Summary: Computes the melee hit damage for the currently active sword-slot weapon.
+ */
+export function getSwordWeaponDamage(state: IPlayerState, isHeavy = false): number {
+  if (state.activeWeaponId === 'godslayer_blade') {
+    return GODSLAYER_BLADE_DAMAGE;
+  }
+  return isHeavy ? BASE_ARROW_HIT_DAMAGE * 2 : BASE_ARROW_HIT_DAMAGE;
+}
+
 export function evaluateSwordStrikeWindowHit(
   state: IPlayerState,
   obstacles: readonly IObstacleCylinder[] = []
 ): ISwordSlashHitResult {
   const isHeavy = Boolean(state.swordHeavyAttack);
   const comboIndex = state.swordComboIndex ?? 0;
+  const strikeDamage = getSwordWeaponDamage(state, isHeavy);
 
   const cosP = Math.cos(state.pitch);
   const sinP = Math.sin(state.pitch);
@@ -1423,7 +1436,7 @@ export function evaluateSwordStrikeWindowHit(
       sx,
       sy,
       sz,
-      isHeavy ? BASE_ARROW_HIT_DAMAGE * 2 : BASE_ARROW_HIT_DAMAGE
+      strikeDamage
     );
     if (hitDwarf) {
       state.lastSwordHitPoint = { x: sx, y: sy, z: sz, age: 0, kind: 'target' };
@@ -1510,7 +1523,7 @@ export function evaluateSwordStrikeWindowHit(
       ) {
         const dmgRes = damageGroundAnimal(
           anim,
-          isHeavy ? BASE_ARROW_HIT_DAMAGE * 2 : BASE_ARROW_HIT_DAMAGE,
+          strikeDamage,
           state.x,
           state.z
         );

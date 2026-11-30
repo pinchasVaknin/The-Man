@@ -8,20 +8,43 @@
 
 // ======================== SURFACE DRAGON MIRROR SHRINE ======================== \\
 // #region Surface Dragon Mirror Shrine
+export interface IDragonShrineBridgeDef {
+  readonly id: 'south' | 'west' | 'east';
+  /** Unit direction vector in shrine local XZ plane from center plaza outward to mountain rim. */
+  readonly dirX: number;
+  readonly dirZ: number;
+  readonly startDist: number;
+  readonly endDist: number;
+  readonly halfWidth: number;
+  readonly archHeight: number;
+  readonly parapetWidth: number;
+}
+
 /**
- * Summary: World position and terrace profile for the colossal Dragon Mirror Gate
- *          on a distant snowy northern plateau (-240, -760), facing south-southeast.
+ * Summary: World position and basin profile for the colossal Dragon Mirror Gate
+ *          crowned atop a multi-tiered plaza inside a deep snowy mountain crater (-240, -760).
  */
 export const DRAGON_PORTAL_SHRINE_POS = {
   x: -240.0,
   z: -760.0,
   targetH: 29.5,
-  innerRadius: 42.0,
-  outerRadius: 76.0,
-  clearRadius: 76.0,
-  plinthRadius: 26.0,
-  plinthTopRadius: 19.5,
+  innerRadius: 18.0,
+  outerRadius: 34.0,
+  clearRadius: 96.0,
+  plazaOuterRadius: 34.0,
+  plazaMidRadius: 26.5,
+  plazaMidHeight: 1.2,
+  plinthRadius: 20.5,
+  plinthTopRadius: 16.5,
   plinthHeight: 2.5,
+  craterInnerRadius: 33.5,
+  craterOuterRadius: 94.0,
+  craterFloorY: 2.0,
+  craterWaterY: 3.4,
+  mountainRingInnerRadius: 94.0,
+  mountainRingPeakRadius: 136.0,
+  mountainRingOuterRadius: 206.0,
+  mountainMaxPeakHeight: 108.0,
   /** Colossal 80-meter statue towering across the northern snow plains. */
   statueScale: 80.0,
   /** Yaw angle facing SSE toward central valley & spawn (0, 32) from (-240, -760). */
@@ -36,17 +59,47 @@ export const DRAGON_PORTAL_SHRINE_POS = {
   mirrorRadius: 4.68,
   mirrorOvalScaleY: 1.045,
   mirrorYawOffset: 0.16,
-  /** Astral Wind Thermal rising in front of the mirror ONLY when Wind Glider is owned. */
-  thermalLocal: {
-    lx: 1.56,
-    lz: 18.5,
-    radius: 7.5,
-    maxHeightAboveTarget: 62.0,
-  },
   interactRadius: 11.5,
   portalPlaneDepthTol: 2.6,
   portalApertureTolerance: 0.96,
 } as const;
+
+/**
+ * Summary: Three monumental arched stone bridges spanning across the deep crater
+ *          from the surrounding snowy mountain ledges to the central Dragon Shrine plaza.
+ */
+export const DRAGON_SHRINE_BRIDGES: readonly IDragonShrineBridgeDef[] = [
+  {
+    id: 'south',
+    dirX: 0,
+    dirZ: 1,
+    startDist: 33.2,
+    endDist: 98.0,
+    halfWidth: 4.8,
+    archHeight: 1.65,
+    parapetWidth: 0.72,
+  },
+  {
+    id: 'west',
+    dirX: -1,
+    dirZ: 0,
+    startDist: 33.2,
+    endDist: 95.0,
+    halfWidth: 3.8,
+    archHeight: 1.45,
+    parapetWidth: 0.65,
+  },
+  {
+    id: 'east',
+    dirX: 1,
+    dirZ: 0,
+    startDist: 33.2,
+    endDist: 95.0,
+    halfWidth: 3.8,
+    archHeight: 1.45,
+    parapetWidth: 0.65,
+  },
+] as const;
 
 /**
  * Summary: Landing point on the obsidian plinth when returning from the Dragon Realm.

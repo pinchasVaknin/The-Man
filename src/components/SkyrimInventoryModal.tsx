@@ -141,6 +141,7 @@ export const ITEM_SHORT_NAMES: Record<InventoryItemId, string> = {
   dwarven_pickaxe: t('items.dwarven_pickaxe.short'),
   dragonbone_bow: t('items.dragonbone_bow.short'),
   celestial_jin_sword: t('items.celestial_jin_sword.short'),
+  godslayer_blade: t('items.godslayer_blade.short'),
   raw_game_meat: t('items.raw_game_meat.short'),
   roasted_meat: t('items.roasted_meat.short'),
   fresh_bread_loaf: t('items.fresh_bread_loaf.short'),
@@ -188,7 +189,7 @@ export const ITEM_SHORT_NAMES: Record<InventoryItemId, string> = {
   prospector_lantern: t('items.prospector_lantern.short'),
 };
 
-const NON_SELLABLE_STARTER_IDS: InventoryItemId[] = ['unarmed'];
+const NON_SELLABLE_STARTER_IDS: InventoryItemId[] = ['unarmed', 'godslayer_blade'];
 // #endregion
 
 // ======================== MODAL COMPONENT ======================== \\
@@ -348,6 +349,7 @@ export const SkyrimInventoryModal = React.memo<ISkyrimInventoryModalProps>(({
 
   const ownedPersonalItems: readonly IInventoryItemDef[] = INVENTORY_ITEMS.filter((item) => {
     if (!isItemOwned(item.id)) return false;
+    if (item.id === 'godslayer_blade' && !godMode) return false;
     if (activePersonalTab === 'all') {
       return item.id !== 'unarmed';
     }
@@ -369,6 +371,7 @@ export const SkyrimInventoryModal = React.memo<ISkyrimInventoryModalProps>(({
   // Left Column = Player's Owned Items
   const playerOwnedMarketItems: readonly IInventoryItemDef[] = INVENTORY_ITEMS.filter((item) => {
     if (!isItemOwned(item.id) || item.id === 'unarmed') return false;
+    if (item.id === 'godslayer_blade' && !godMode) return false;
     if (playerMarketCat === 'weapons') {
       return item.category === 'weapons' || item.category === 'ammo' || item.id === 'torch';
     }
