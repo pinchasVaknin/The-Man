@@ -18,6 +18,7 @@ import { MINE_LEVEL_Y, MINE_POI, TREASURE_ISLAND } from './ancientMine/ancientMi
 import { findNearestSkyTelescope, type ISkyTelescope } from './skyboundIsles/skyTelescopes';
 import { findNearestSkyMechanism, isSkyPuzzleSolved, type ISkyMechanism } from './skyboundIsles/skyPuzzles';
 import { getAllDynamicSailableShipLadders } from '../../systems/sailableShipSystem';
+import { DRAGON_PORTAL_SHRINE_POS, DRAGON_SHRINE_CRATER_LADDERS } from './dragonRealm/dragonRealmLayout';
 // #endregion
 
 // ======================== CONSTANTS & TYPES ======================== \\
@@ -109,6 +110,26 @@ export function getLadderById(id: string | null | undefined): IClimbableLadderIn
   for (let i = 0; i < shipLadders.length; i++) {
     if (shipLadders[i].id === id) return shipLadders[i];
   }
+  for (let i = 0; i < DRAGON_SHRINE_CRATER_LADDERS.length; i++) {
+    const cl = DRAGON_SHRINE_CRATER_LADDERS[i];
+    if (cl.id === id) {
+      return {
+        id: cl.id,
+        name: cl.name,
+        ladderX: cl.ladderX,
+        ladderZ: cl.ladderZ,
+        standX: cl.standX,
+        standZ: cl.standZ,
+        topDismountX: cl.topDismountX,
+        topDismountZ: cl.topDismountZ,
+        isWest: cl.lx < 0,
+        isSouth: true,
+        minY: cl.minY,
+        maxY: cl.maxY,
+        floors: [DRAGON_PORTAL_SHRINE_POS.craterWaterY + 0.35, cl.maxY],
+      };
+    }
+  }
   return null;
 }
 
@@ -152,6 +173,12 @@ export function findWatchtowerLadderAt(x: number, z: number): IClimbableLadderIn
     const sl = shipLadders[i];
     if (Math.hypot(x - sl.ladderX, z - sl.ladderZ) <= 2.2) {
       return sl;
+    }
+  }
+  for (let i = 0; i < DRAGON_SHRINE_CRATER_LADDERS.length; i++) {
+    const cl = DRAGON_SHRINE_CRATER_LADDERS[i];
+    if (Math.hypot(x - cl.ladderX, z - cl.ladderZ) <= 2.4) {
+      return getLadderById(cl.id);
     }
   }
   return null;
@@ -250,6 +277,16 @@ export function findLookedAtWatchtowerLadder(
     const dist = Math.hypot(dx, dz);
     if (dist <= 5.5 && (dist < 1.1 || (dx * fwdX + dz * fwdZ) / dist >= 0.35)) {
       return sl;
+    }
+  }
+  for (let i = 0; i < DRAGON_SHRINE_CRATER_LADDERS.length; i++) {
+    const cl = DRAGON_SHRINE_CRATER_LADDERS[i];
+    if (y < cl.minY - 0.8 || y > cl.maxY + 1.8) continue;
+    const dx = cl.ladderX - x;
+    const dz = cl.ladderZ - z;
+    const dist = Math.hypot(dx, dz);
+    if (dist <= 5.2 && (dist < 1.2 || (dx * fwdX + dz * fwdZ) / dist >= 0.35)) {
+      return getLadderById(cl.id);
     }
   }
   return null;

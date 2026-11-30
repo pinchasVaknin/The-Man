@@ -12,6 +12,11 @@
 import { ANCIENT_MINE_ORIGIN } from '../domain/landmarks/ancientMine/ancientMineLayout';
 import { sampleAncientMineFloor } from '../domain/landmarks/ancientMine/ancientMineFloor';
 import { SKY_HARBOR_POND, skyHarborPondColumnAt } from '../domain/landmarks/skyboundIsles/skyHarborPond';
+import { DRAGON_PORTAL_SHRINE_POS, DRAGON_SHRINE_KOI_BAYS } from '../domain/landmarks/dragonRealm/dragonRealmLayout';
+import {
+  surfaceDragonShrineTerrainHeightAt,
+  toSurfaceShrineLocal,
+} from '../domain/landmarks/dragonRealm/dragonRealmWorld';
 // #endregion
 
 // ======================== CONTRACTS ======================== \\
@@ -75,8 +80,33 @@ export const SKY_HARBOR_KOI_POND: IKoiPond = {
   columnAt: (x, z) => skyHarborPondColumnAt(x, z),
 };
 
+/** Summary: Enclosed open-water bays in the Dragon Mirror Shrine glacial crater lake. */
+export const DRAGON_SHRINE_KOI_PONDS: readonly IKoiPond[] = DRAGON_SHRINE_KOI_BAYS.map((bay) => ({
+  id: bay.id,
+  centerX: bay.worldX,
+  centerZ: bay.worldZ,
+  patrolRadiusX: bay.patrolRadius,
+  patrolRadiusZ: bay.patrolRadius,
+  maxRadius: bay.maxRadius,
+  surfaceY: DRAGON_PORTAL_SHRINE_POS.craterWaterY,
+  fishCount: bay.fishCount,
+  columnAt: (x, z) => {
+    const { lx, lz } = toSurfaceShrineLocal(x, z);
+    const d = Math.hypot(lx, lz);
+    if (d <= DRAGON_PORTAL_SHRINE_POS.plazaOuterRadius + 0.8 || d >= 64.5) return null;
+    if (Math.abs(lx) < 6.0 || Math.abs(lz) < 5.0) return null;
+    const bedY = surfaceDragonShrineTerrainHeightAt(x, z, DRAGON_PORTAL_SHRINE_POS.craterFloorY);
+    if (bedY >= DRAGON_PORTAL_SHRINE_POS.craterWaterY - 0.35) return null;
+    return { surfaceY: DRAGON_PORTAL_SHRINE_POS.craterWaterY, bedY };
+  },
+}));
+
 /** Summary: Every enclosed koi pond. */
-export const ENCLOSED_KOI_PONDS: readonly IKoiPond[] = [MINE_LAGOON_POND, SKY_HARBOR_KOI_POND];
+export const ENCLOSED_KOI_PONDS: readonly IKoiPond[] = [
+  MINE_LAGOON_POND,
+  SKY_HARBOR_KOI_POND,
+  ...DRAGON_SHRINE_KOI_PONDS,
+];
 
 /** Summary: Finds a pond by id, or undefined. */
 export function findKoiPond(id: string | undefined): IKoiPond | undefined {

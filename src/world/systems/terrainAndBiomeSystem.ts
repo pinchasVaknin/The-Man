@@ -76,12 +76,15 @@ import {
   sacredMountainTerrainHeightAt,
   teardropPoolSignedDist,
   DRAGON_PORTAL_SHRINE_POS,
+  DRAGON_SHRINE_CIRCUMFERENTIAL_PASS,
+  DRAGON_SHRINE_PASS_HOUSES,
   DRAGON_REALM_BOUNDS,
   isInsideDragonRealm,
   dragonRealmWalkableHeightAt,
   surfaceDragonShrineHeightAt,
   surfaceDragonShrineTerrainHeightAt,
   dragonShrineCraterWaterSurfaceAt,
+  toSurfaceShrineLocal,
 } from '../domain/landmarksRegistry';
 import {
   southernMineCeilingHeightAt,
@@ -634,6 +637,24 @@ export function getRoofHeightAt(x: number, z: number): number | null {
       return dh.floorY + 4.9;
     }
   }
+  const dsDx = x - DRAGON_PORTAL_SHRINE_POS.x;
+  const dsDz = z - DRAGON_PORTAL_SHRINE_POS.z;
+  if (Math.abs(dsDx) <= 135.0 && Math.abs(dsDz) <= 135.0) {
+    const { lx, lz } = toSurfaceShrineLocal(x, z);
+    for (let i = 0; i < DRAGON_SHRINE_PASS_HOUSES.length; i++) {
+      const hh = DRAGON_SHRINE_PASS_HOUSES[i];
+      const dx = lx - hh.lx;
+      const dz = lz - hh.lz;
+      if (Math.abs(dx) > 8.0 || Math.abs(dz) > 8.0) continue;
+      const cosY = Math.cos(hh.localYaw);
+      const sinY = Math.sin(hh.localYaw);
+      const hlx = dx * cosY - dz * sinY;
+      const hlz = dx * sinY + dz * cosY;
+      if (Math.abs(hlx) <= hh.halfW + 0.5 && Math.abs(hlz) <= hh.halfD + 0.6) {
+        return DRAGON_PORTAL_SHRINE_POS.targetH + hh.wallHeight + 1.2;
+      }
+    }
+  }
   return null;
 }
 
@@ -868,6 +889,38 @@ export function trailFactorAt(x: number, z: number): number {
 
   const sacredApproachDist = sacredMountainApproachDistanceAt(x, z).dist;
 
+  let dragonShrinePassDist = 999;
+  if (
+    Math.abs(x - DRAGON_PORTAL_SHRINE_POS.x) <= DRAGON_PORTAL_SHRINE_POS.mountainRingOuterRadius &&
+    Math.abs(z - DRAGON_PORTAL_SHRINE_POS.z) <= DRAGON_PORTAL_SHRINE_POS.mountainRingOuterRadius
+  ) {
+    const { lx, lz } = toSurfaceShrineLocal(x, z);
+    const passCfg = DRAGON_SHRINE_CIRCUMFERENTIAL_PASS;
+    const d = Math.hypot(lx, lz);
+    const absAng = Math.abs(Math.atan2(lx, lz));
+    if (absAng <= 1.66 && d >= 94.0 && d <= 122.0) {
+      dragonShrinePassDist = Math.min(dragonShrinePassDist, Math.abs(d - passCfg.arcCenterRadius) * 0.55);
+    }
+    dragonShrinePassDist = Math.min(
+      dragonShrinePassDist,
+      distToSegment(lx, lz, 0, 97.0, 0, passCfg.southRoadEndLz) * 0.65,
+      distToSegment(lx, lz, passCfg.westRampStart.lx, passCfg.westRampStart.lz, passCfg.westRampEnd.lx, passCfg.westRampEnd.lz) * 0.72,
+      distToSegment(lx, lz, passCfg.eastRampStart.lx, passCfg.eastRampStart.lz, passCfg.eastRampEnd.lx, passCfg.eastRampEnd.lz) * 0.72
+    );
+    for (let i = 0; i < DRAGON_SHRINE_PASS_HOUSES.length; i++) {
+      const hh = DRAGON_SHRINE_PASS_HOUSES[i];
+      const doorLx = hh.lx + Math.sin(hh.localYaw) * (hh.halfD + 1.0);
+      const doorLz = hh.lz + Math.cos(hh.localYaw) * (hh.halfD + 1.0);
+      const angH = Math.atan2(hh.lx, hh.lz);
+      const arcPtLx = Math.sin(angH) * passCfg.arcCenterRadius;
+      const arcPtLz = Math.cos(angH) * passCfg.arcCenterRadius;
+      dragonShrinePassDist = Math.min(
+        dragonShrinePassDist,
+        distToSegment(lx, lz, arcPtLx, arcPtLz, doorLx, doorLz)
+      );
+    }
+  }
+
   const minDist = Math.min(
     ringDist,
     southTrailDist,
@@ -876,7 +929,8 @@ export function trailFactorAt(x: number, z: number): number {
     eastTrailDist,
     northTrailDist,
     westTrailDist,
-    sacredApproachDist
+    sacredApproachDist,
+    dragonShrinePassDist
   );
   return 1.0 - smoothstep(1.3, 3.2, minDist);
 }
@@ -1884,16 +1938,24 @@ export function northernSnowZoneFactorAt(x: number, z: number): number {
   );
   peakProminence = Math.max(peakProminence, alpinePeakCluster);
 
+  const rimR = Math.hypot(x, z);
+  if (rimR > 1020.0 && x <= 220.0) {
+    peakProminence = Math.max(peakProminence, smoothstep(1020.0, 1100.0, rimR) * 0.95);
+  }
+
   const dsSnowDist = Math.hypot(x - DRAGON_PORTAL_SHRINE_POS.x, z - DRAGON_PORTAL_SHRINE_POS.z);
   if (dsSnowDist >= 72.0 && dsSnowDist <= DRAGON_PORTAL_SHRINE_POS.mountainRingOuterRadius) {
-    const ringSnowFade =
-      1.0 -
-      smoothstep(
-        DRAGON_PORTAL_SHRINE_POS.mountainRingPeakRadius + 15.0,
-        DRAGON_PORTAL_SHRINE_POS.mountainRingOuterRadius,
-        dsSnowDist
-      );
-    peakProminence = Math.max(peakProminence, 0.95 * ringSnowFade);
+    const dsLocal = toSurfaceShrineLocal(x, z);
+    if (dsLocal.lz < 35.0) {
+      const ringSnowFade =
+        1.0 -
+        smoothstep(
+          DRAGON_PORTAL_SHRINE_POS.mountainRingPeakRadius + 15.0,
+          DRAGON_PORTAL_SHRINE_POS.mountainRingOuterRadius,
+          dsSnowDist
+        );
+      peakProminence = Math.max(peakProminence, 0.95 * ringSnowFade);
+    }
   }
 
   const localSnowLine = SNOW_LINE_ALTITUDE + (1.0 - peakProminence) * 18.5;

@@ -64,12 +64,12 @@ export interface IExplorerMinimapProps {
   ) => void;
 }
 
-const MAP_WORLD_HALF = 1080; // -1080m .. +1080m covers the expanded world & deep-sea Ruined Atlantis at (980, 420)
-const METERS_PER_CELL = 2;  // 2m per pixel cell -> 1080 x 1080 offscreen map
-const GRID_SIZE = Math.floor((MAP_WORLD_HALF * 2) / METERS_PER_CELL); // 1080
+const MAP_WORLD_HALF = 1300; // -1300m .. +1300m covers full playable radius (1260m) & northern Dragon Mirror Shrine (-55, -1040)
+const METERS_PER_CELL = 2;  // 2m per pixel cell -> 1300 x 1300 offscreen map
+const GRID_SIZE = Math.floor((MAP_WORLD_HALF * 2) / METERS_PER_CELL); // 1300
 const DISCOVERY_RADIUS_M = 46; // Reveal radius around the player in meters
 const VIEW_WINDOW_M = 180; // Visible meters across the minimap diameter
-const FULL_MAP_GRID_METERS = 4; // 4m per pixel cell for full-world overview texture (540x540)
+const FULL_MAP_GRID_METERS = 5; // 5m per pixel cell for full-world overview texture (520x520)
 const FULL_MAP_GRID_SIZE = Math.floor((MAP_WORLD_HALF * 2) / FULL_MAP_GRID_METERS);
 /** Rows of the full-world terrain built per background slice, and the delay before the first slice. */
 const FULL_MAP_BUILD_ROWS_PER_SLICE = 2;
@@ -828,7 +828,7 @@ export const ExplorerMinimap = React.memo<IExplorerMinimapProps>(({
     // Subtle coordinate grid lines every 200m
     ctx.strokeStyle = 'rgba(255, 248, 220, 0.12)';
     ctx.lineWidth = 1;
-    for (let m = -800; m <= 800; m += 200) {
+    for (let m = -1200; m <= 1200; m += 200) {
       const norm = (m + MAP_WORLD_HALF) / (MAP_WORLD_HALF * 2);
       const gx = mapLeft + norm * mapDrawSize;
       const gz = mapTop + norm * mapDrawSize;

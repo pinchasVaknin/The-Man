@@ -21,6 +21,12 @@ import {
   DRAGON_REALM_RETURN_GATE,
   DRAGON_REALM_WEST_DAIS,
   DRAGON_SHRINE_BRIDGES,
+  DRAGON_SHRINE_CIRCUMFERENTIAL_PASS,
+  DRAGON_SHRINE_CRATER_ICE_FORMATIONS,
+  DRAGON_SHRINE_CRATER_LADDERS,
+  DRAGON_SHRINE_CRATER_STAIRWAY,
+  DRAGON_SHRINE_PASS_HOUSES,
+  DRAGON_SHRINE_PASS_LANTERNS,
 } from './dragonRealmLayout';
 // #endregion
 
@@ -126,8 +132,10 @@ export function toSurfaceShrineLocal(x: number, z: number): { lx: number; lz: nu
 }
 
 /**
- * Summary: Computes raw ridge/peak shaping around the Northern Dragon Shrine crater massif
- *          and Southern Ceremonial Gorge Pass without Three.js dependencies.
+ * Summary: Computes raw ridge/peak shaping around the Northern Dragon Shrine crater massif:
+ *          uses a towering northern rear mountain backdrop (feeding the waterfalls and blending
+ *          seamlessly into the map-edge snow peaks), opens the southern front toward the valley,
+ *          and carves continuous circumferential mountain passes linking all 3 bridgeheads and outer ramps.
  */
 export function surfaceDragonShrineTerrainHeightAt(x: number, z: number, baseH: number): number {
   const { lx, lz } = toSurfaceShrineLocal(x, z);
@@ -140,64 +148,130 @@ export function surfaceDragonShrineTerrainHeightAt(x: number, z: number, baseH: 
   const targetH = DRAGON_PORTAL_SHRINE_POS.targetH;
   const craterFloorY = DRAGON_PORTAL_SHRINE_POS.craterFloorY;
   const craterOuterR = DRAGON_PORTAL_SHRINE_POS.craterOuterRadius;
-  const ang = Math.atan2(lz, lx);
+  const angFromSouth = Math.atan2(lx, lz);
 
-  // Jagged alpine massif profile surrounding the deep crater
+  const passCfg = DRAGON_SHRINE_CIRCUMFERENTIAL_PASS;
+  const absAng = Math.abs(angFromSouth);
+
+  // Towering alpine mountain backdrop behind (North, -Z) and flanking NW/NE shoulders of the crater
+  const rearBackdropWeight = smoothstep01(-4.0, -56.0, lz);
   const peakHarmonics =
-    Math.pow(Math.abs(Math.sin(ang * 4.5 + 0.4)), 1.35) * 26.0 +
-    Math.pow(Math.abs(Math.cos(ang * 7.0 - 0.85)), 1.5) * 14.0 +
-    Math.sin(lx * 0.065 + lz * 0.052) * 5.2 +
-    Math.cos(lx * 0.11 - lz * 0.095) * 3.1;
-  // Slightly taller towering peaks behind (North, -Z) and flanking East/West behind the statue
-  const northBackdropBoost = smoothstep01(40.0, -70.0, lz) * 14.5;
-  const rawPeakH = 74.0 + peakHarmonics + northBackdropBoost;
+    Math.pow(Math.abs(Math.sin(angFromSouth * 4.5 + 0.4)), 1.35) * 24.0 +
+    Math.pow(Math.abs(Math.cos(angFromSouth * 7.0 - 0.85)), 1.5) * 14.0 +
+    Math.sin(lx * 0.065 + lz * 0.052) * 4.8 +
+    Math.cos(lx * 0.11 - lz * 0.095) * 2.8;
+  const northCrestBoost = smoothstep01(10.0, -90.0, lz) * 14.0;
+  const rawPeakH = 74.0 + peakHarmonics + northCrestBoost;
 
-  // Radial mountain ring envelope rising from crater rim (~94m) to peak crest (~136m) and blending out at 206m
   const rimProfile =
     d < DRAGON_PORTAL_SHRINE_POS.mountainRingPeakRadius
       ? smoothstep01(craterOuterR - 18.0, DRAGON_PORTAL_SHRINE_POS.mountainRingPeakRadius, d)
       : 1.0 - smoothstep01(DRAGON_PORTAL_SHRINE_POS.mountainRingPeakRadius, outerR, d);
 
-  const ringMountainH = baseH + rimProfile * Math.max(0, rawPeakH - baseH);
+  const rearMountainH = baseH + rearBackdropWeight * rimProfile * Math.max(0, rawPeakH - baseH);
 
-  // Carve the deep crater bowl inside d <= craterOuterR (94m)
-  let h = Math.max(baseH, ringMountainH);
+  // Open southern/flanking crater rim shelf (holds crater water at targetH while sloping gently to valley baseH)
+  const southRimOuterSlope = 1.0 - smoothstep01(112.0, 178.0, d);
+  const openRimShelfH = baseH * (1.0 - southRimOuterSlope) + targetH * southRimOuterSlope;
+  const combinedOuterH = Math.max(baseH, rearMountainH, openRimShelfH);
+
+  // Carve the deep crater bowl inside d <= craterOuterR (94m), keeping the rim flush at targetH along the pass arc
+  const openPassMask = 1.0 - smoothstep01(passCfg.maxAbsAngleRad, passCfg.angleFadeEndRad, absAng);
+  let h = combinedOuterH;
   if (d <= craterOuterR + 8.0) {
-    const wallT = smoothstep01(64.0, craterOuterR + 4.0, d);
+    const wallT = smoothstep01(60.0, craterOuterR - 2.0, d);
     const craterMicroRock =
       d > 35.0
         ? (Math.sin(lx * 0.15) * Math.cos(lz * 0.14) * 0.55 + Math.sin(d * 0.35) * 0.3) *
           (1.0 - wallT)
         : 0;
     const basinFloor = craterFloorY + craterMicroRock;
-    const rimOrPeak = Math.max(targetH + 6.0, ringMountainH);
+    const rawRimH = Math.max(targetH, combinedOuterH);
+    const rimOrPeak = rawRimH * (1.0 - openPassMask) + targetH * openPassMask;
     h = basinFloor * (1.0 - wallT) + rimOrPeak * wallT;
   }
 
-  // Southern Ceremonial Approach Gorge Pass cutting cleanly from outer snowy plains (lz ~ 196) to South Bridgehead (lz ~ 92)
-  if (lz >= 84.0 && lz <= 204.0 && Math.abs(lx) <= 26.0) {
-    const gorgeFloorW = 1.0 - smoothstep01(7.5, 24.5, Math.abs(lx));
-    const gorgeEntryFade = smoothstep01(84.0, 93.0, lz) * (1.0 - smoothstep01(176.0, 204.0, lz));
-    const gorgeW = gorgeFloorW * gorgeEntryFade;
-    if (gorgeW > 0.001) {
-      const rampOutT = smoothstep01(112.0, 198.0, lz);
-      const gorgeElev = targetH * (1.0 - rampOutT) + baseH * rampOutT;
-      h = h * (1.0 - gorgeW) + gorgeElev * gorgeW;
+  // Continuous Circumferential Mountain Passes curving from West Bridgehead -> South Bridgehead -> East Bridgehead
+  if (absAng <= passCfg.angleFadeEndRad && d >= 91.0 && d <= 128.0) {
+    const passAngW = 1.0 - smoothstep01(passCfg.maxAbsAngleRad, passCfg.angleFadeEndRad, absAng);
+    const radialDist = Math.max(
+      0,
+      Math.abs(d - passCfg.arcCenterRadius) - (passCfg.arcHalfWidth + 1.5)
+    );
+    const passRadialW = 1.0 - smoothstep01(0.0, 9.5, radialDist);
+    const innerCraterProtect = smoothstep01(89.5, 92.5, d);
+    const arcPassW = passAngW * passRadialW * innerCraterProtect;
+    if (arcPassW > 0.001) {
+      h = h * (1.0 - arcPassW) + targetH * arcPassW;
     }
   }
 
-  // Western & Eastern cliff-ledge bridgehead shelves (along ~ 92..112m at targetH = 29.5m)
+  // Flat mountain-shelf terraces beneath the 4 Alpine Pass Houses
+  for (let i = 0; i < DRAGON_SHRINE_PASS_HOUSES.length; i++) {
+    const hh = DRAGON_SHRINE_PASS_HOUSES[i];
+    const hd = Math.hypot(lx - hh.lx, lz - hh.lz);
+    if (hd < 17.5) {
+      const hw = (1.0 - smoothstep01(9.5, 17.5, hd)) * smoothstep01(90.5, 95.5, d);
+      if (hw > 0.001) {
+        h = h * (1.0 - hw) + targetH * hw;
+      }
+    }
+  }
+
+  // Southern Ceremonial Approach Road leading straight from South Bridgehead out into the snow valley
+  if (lz >= 96.0 && lz <= 200.0 && Math.abs(lx) <= 24.0) {
+    const roadFloorW = 1.0 - smoothstep01(8.0, 22.0, Math.abs(lx));
+    const roadEntryFade = smoothstep01(96.0, 104.0, lz) * (1.0 - smoothstep01(172.0, 198.0, lz));
+    const roadW = roadFloorW * roadEntryFade;
+    if (roadW > 0.001) {
+      const rampOutT = smoothstep01(112.0, passCfg.southRoadEndLz, lz);
+      const roadElev = targetH * (1.0 - rampOutT) + baseH * rampOutT;
+      h = h * (1.0 - roadW) + roadElev * roadW;
+    }
+  }
+
+  // Western & Eastern Outer Mountain Pass Descent Ramps linking bridgeheads out to the snow plains
+  const sideRamps = [
+    { start: passCfg.westRampStart, end: passCfg.westRampEnd },
+    { start: passCfg.eastRampStart, end: passCfg.eastRampEnd },
+  ] as const;
+  for (let i = 0; i < sideRamps.length; i++) {
+    const { start, end } = sideRamps[i];
+    const vx = end.lx - start.lx;
+    const vz = end.lz - start.lz;
+    const lenSq = vx * vx + vz * vz;
+    const tRaw = ((lx - start.lx) * vx + (lz - start.lz) * vz) / lenSq;
+    if (tRaw >= -0.15 && tRaw <= 1.15) {
+      const tClamped = Math.max(0, Math.min(1, tRaw));
+      const px = start.lx + vx * tClamped;
+      const pz = start.lz + vz * tClamped;
+      const pDist = Math.hypot(lx - px, lz - pz);
+      if (pDist < 17.0) {
+        const endFade = tRaw < 0 ? smoothstep01(-0.15, 0.0, tRaw) : 1.0 - smoothstep01(0.86, 1.15, tRaw);
+        const rampW =
+          (1.0 - smoothstep01(passCfg.sideRampHalfWidth - 1.0, 16.5, pDist)) *
+          endFade *
+          smoothstep01(94.0, 101.0, d);
+        if (rampW > 0.001) {
+          const elevT = smoothstep01(0.08, 0.92, tClamped);
+          const rampElev = targetH * (1.0 - elevT) + baseH * elevT;
+          h = h * (1.0 - rampW) + rampElev * rampW;
+        }
+      }
+    }
+  }
+
+  // Slightly recess terrain beneath outer bridge deck ends so snow never pokes through stone slabs
   for (let i = 0; i < DRAGON_SHRINE_BRIDGES.length; i++) {
     const br = DRAGON_SHRINE_BRIDGES[i];
-    if (br.id === 'south') continue;
     const along = lx * br.dirX + lz * br.dirZ;
     const across = Math.abs(-lx * br.dirZ + lz * br.dirX);
-    if (along >= 86.0 && along <= 116.0 && across <= 14.0) {
-      const shelfW =
-        smoothstep01(86.0, 93.0, along) *
-        (1.0 - smoothstep01(105.0, 116.0, along)) *
-        (1.0 - smoothstep01(5.2, 13.5, across));
-      h = h * (1.0 - shelfW) + targetH * shelfW;
+    if (along >= br.endDist - 7.0 && along <= br.endDist + 2.5 && across <= br.halfWidth + 1.5) {
+      const alongFade =
+        smoothstep01(br.endDist - 7.0, br.endDist - 4.0, along) *
+        (1.0 - smoothstep01(br.endDist - 0.5, br.endDist + 2.5, along));
+      const acrossFade = 1.0 - smoothstep01(br.halfWidth - 0.2, br.halfWidth + 1.5, across);
+      h -= 0.18 * alongFade * acrossFade;
     }
   }
 
@@ -416,6 +490,63 @@ export function surfaceDragonShrineHeightAt(
     }
   }
 
+  // 3. Enterable Alpine Mountain-Pass House floors & front threshold steps
+  for (let i = 0; i < DRAGON_SHRINE_PASS_HOUSES.length; i++) {
+    const hh = DRAGON_SHRINE_PASS_HOUSES[i];
+    const dx = lx - hh.lx;
+    const dz = lz - hh.lz;
+    if (Math.abs(dx) > 9.0 || Math.abs(dz) > 9.0) continue;
+    const cosY = Math.cos(hh.localYaw);
+    const sinY = Math.sin(hh.localYaw);
+    const hlx = dx * cosY - dz * sinY;
+    const hlz = dx * sinY + dz * cosY;
+    if (currentY !== undefined && currentY > targetH + hh.wallHeight + 0.5) continue;
+    if (Math.abs(hlx) <= hh.halfW + 0.2 && Math.abs(hlz) <= hh.halfD + 0.15) {
+      return targetH + hh.floorOffsetY;
+    }
+    if (
+      Math.abs(hlx) <= hh.doorHalfWidth + 0.55 &&
+      hlz > hh.halfD + 0.15 &&
+      hlz <= hh.halfD + 0.95
+    ) {
+      const stepT = 1.0 - linear01(hh.halfD + 0.15, hh.halfD + 0.95, hlz);
+      return targetH + hh.floorOffsetY * stepT;
+    }
+  }
+
+  // 4. Crater Sanctuary Rescue Docks (at water level beside the South Bridge pier ladders)
+  if (currentY === undefined || currentY <= DRAGON_PORTAL_SHRINE_POS.craterWaterY + 3.8) {
+    for (let i = 0; i < DRAGON_SHRINE_CRATER_LADDERS.length; i++) {
+      const lad = DRAGON_SHRINE_CRATER_LADDERS[i];
+      const dx = lx - lad.dockCenterLx;
+      const dz = lz - lad.dockCenterLz;
+      if (Math.abs(dx) > 3.5 || Math.abs(dz) > 3.5) continue;
+      const cosL = Math.cos(lad.localYaw);
+      const sinL = Math.sin(lad.localYaw);
+      const localAcross = dx * cosL - dz * sinL;
+      const localOut = dx * sinL + dz * cosL;
+      if (Math.abs(localAcross) <= 2.15 && Math.abs(localOut) <= 1.75) {
+        return lad.dockY;
+      }
+    }
+  }
+
+  // 5. Walkable Carved Stone Cliffside Stairway & Lakeside Jetty ascending SE crater wall
+  const stair = DRAGON_SHRINE_CRATER_STAIRWAY;
+  const stairAlong = lx * stair.dirX + lz * stair.dirZ;
+  const stairAcross = Math.abs(-lx * stair.dirZ + lz * stair.dirX);
+  if (
+    stairAcross <= stair.halfWidth + 0.2 &&
+    stairAlong >= stair.jettyStartRadius &&
+    stairAlong <= stair.stairEndRadius + 0.8
+  ) {
+    const stairT = linear01(stair.stairStartRadius, stair.stairEndRadius, stairAlong);
+    const stairY = stair.jettyHeightY + (stair.topHeightY - stair.jettyHeightY) * stairT;
+    if (currentY === undefined || currentY >= stairY - 2.6) {
+      return stairY;
+    }
+  }
+
   return null;
 }
 
@@ -573,91 +704,136 @@ function makeShrineOrientedBox(
   };
 }
 
+function makeShrineSubOrientedBox(
+  id: string,
+  originLx: number,
+  originLz: number,
+  localYaw: number,
+  hlxMin: number,
+  hlxMax: number,
+  hlzMin: number,
+  hlzMax: number,
+  minY: number,
+  maxY: number
+): ISolidBuildingBox {
+  const localCx = (hlxMin + hlxMax) * 0.5;
+  const localCz = (hlzMin + hlzMax) * 0.5;
+  const cosSub = Math.cos(localYaw);
+  const sinSub = Math.sin(localYaw);
+  const shrineLx = originLx + localCx * cosSub + localCz * sinSub;
+  const shrineLz = originLz - localCx * sinSub + localCz * cosSub;
+  const { wx, wz } = shrineLocalToWorld(shrineLx, shrineLz);
+  const halfX = (hlxMax - hlxMin) * 0.5;
+  const halfZ = (hlzMax - hlzMin) * 0.5;
+  return {
+    id,
+    minX: wx - halfX,
+    maxX: wx + halfX,
+    minZ: wz - halfZ,
+    maxZ: wz + halfZ,
+    minY,
+    maxY,
+    yaw: DRAGON_PORTAL_SHRINE_POS.shrineYaw + localYaw,
+  };
+}
+
 const SHRINE_PLINTH_TOP_Y = DRAGON_PORTAL_SHRINE_POS.targetH + DRAGON_PORTAL_SHRINE_POS.plinthHeight;
 const SHRINE_OBELISK_ANGLES = [-2.52, -1.94, -1.16, -0.58, 0.58, 2.52] as const;
 
 /**
  * Summary: Solid collision boxes for the Colossal Surface Dragon Mirror Statue, crater plaza
- *          obelisks, stone pier, and arched bridge parapets (leaving bridge lanes & mirror portal open)
+ *          obelisks, stone pier, arched bridge parapets, circumferential pass lodges & lanterns
  *          plus Dragon Realm monolith pillars and return bridge rails.
  */
 export const DRAGON_REALM_COLLIDER_BOXES: readonly ISolidBuildingBox[] = [
-  // Colossal Surface Dragon Mirror Statue hitboxes (rotated with shrineYaw; mirror aperture kept open!)
+  // Colossal Surface Dragon Mirror Statue hitboxes matching decoded 80m GLB geometry (mirror aperture stays open!)
   makeShrineOrientedBox(
-    'dragon-shrine-statue-core',
-    -7.2,
-    7.2,
-    -7.5,
-    4.5,
+    'dragon-shrine-statue-base-core',
+    -14.5,
+    14.5,
+    -14.8,
+    14.8,
     SHRINE_PLINTH_TOP_Y - 0.5,
-    SHRINE_PLINTH_TOP_Y + 18.5
+    SHRINE_PLINTH_TOP_Y + 18.0
+  ),
+  makeShrineSubOrientedBox(
+    'dragon-shrine-statue-base-diag',
+    0,
+    0,
+    Math.PI / 4,
+    -14.0,
+    14.0,
+    -14.0,
+    14.0,
+    SHRINE_PLINTH_TOP_Y - 0.5,
+    SHRINE_PLINTH_TOP_Y + 14.5
   ),
   makeShrineOrientedBox(
-    'dragon-shrine-statue-coil-west',
-    -11.2,
-    -5.0,
-    -4.5,
-    8.0,
-    SHRINE_PLINTH_TOP_Y - 0.5,
-    SHRINE_PLINTH_TOP_Y + 15.0
+    'dragon-shrine-statue-mid-coil',
+    -16.6,
+    16.4,
+    -9.5,
+    18.2,
+    SHRINE_PLINTH_TOP_Y + 18.0,
+    SHRINE_PLINTH_TOP_Y + 34.0
   ),
   makeShrineOrientedBox(
-    'dragon-shrine-statue-coil-east',
-    5.0,
-    11.2,
-    -4.5,
-    8.0,
-    SHRINE_PLINTH_TOP_Y - 0.5,
-    SHRINE_PLINTH_TOP_Y + 15.0
-  ),
-  makeShrineOrientedBox(
-    'dragon-shrine-statue-altar-front',
-    -5.6,
-    5.6,
-    4.5,
-    8.2,
-    SHRINE_PLINTH_TOP_Y - 0.5,
-    SHRINE_PLINTH_TOP_Y + 6.5
+    'dragon-shrine-statue-under-mirror',
+    -16.5,
+    16.5,
+    -11.5,
+    14.5,
+    SHRINE_PLINTH_TOP_Y + 34.0,
+    SHRINE_PLINTH_TOP_Y + 44.0
   ),
   makeShrineOrientedBox(
     'dragon-shrine-statue-wing-west',
-    -13.5,
-    -4.4,
-    -3.0,
-    8.0,
-    SHRINE_PLINTH_TOP_Y + 15.0,
-    SHRINE_PLINTH_TOP_Y + 68.0
+    -18.2,
+    -3.6,
+    -11.0,
+    8.5,
+    SHRINE_PLINTH_TOP_Y + 44.0,
+    SHRINE_PLINTH_TOP_Y + 58.0
   ),
   makeShrineOrientedBox(
     'dragon-shrine-statue-wing-east',
-    7.4,
-    15.0,
-    -3.0,
-    8.0,
-    SHRINE_PLINTH_TOP_Y + 15.0,
-    SHRINE_PLINTH_TOP_Y + 68.0
+    6.6,
+    18.2,
+    -11.0,
+    8.5,
+    SHRINE_PLINTH_TOP_Y + 44.0,
+    SHRINE_PLINTH_TOP_Y + 58.0
   ),
   makeShrineOrientedBox(
-    'dragon-shrine-statue-spine',
+    'dragon-shrine-statue-mirror-spine',
     -6.5,
-    7.5,
-    -6.5,
-    2.2,
-    SHRINE_PLINTH_TOP_Y + 18.0,
+    8.0,
+    -12.0,
+    1.5,
+    SHRINE_PLINTH_TOP_Y + 44.0,
+    SHRINE_PLINTH_TOP_Y + 58.0
+  ),
+  makeShrineOrientedBox(
+    'dragon-shrine-statue-upper-crest',
+    -17.5,
+    16.5,
+    -13.5,
+    6.5,
+    SHRINE_PLINTH_TOP_Y + 54.8,
     SHRINE_PLINTH_TOP_Y + 72.0
   ),
   makeShrineOrientedBox(
     'dragon-shrine-statue-head',
-    -6.0,
-    8.0,
-    -2.0,
-    9.5,
-    SHRINE_PLINTH_TOP_Y + 55.8,
-    SHRINE_PLINTH_TOP_Y + 80.0
+    -12.0,
+    12.0,
+    -10.0,
+    7.0,
+    SHRINE_PLINTH_TOP_Y + 72.0,
+    SHRINE_PLINTH_TOP_Y + 80.2
   ),
-  // 6 Ringing Obsidian Rune Obelisks along the central plaza perimeter (clear of bridges)
+  // 6 Ringing Obsidian Rune Obelisks along the outer plaza perimeter (clear of bridges & widened plinth)
   ...SHRINE_OBELISK_ANGLES.map((ang, idx) => {
-    const { wx, wz } = shrineLocalToWorld(Math.sin(ang) * 29.2, Math.cos(ang) * 29.2);
+    const { wx, wz } = shrineLocalToWorld(Math.sin(ang) * 33.4, Math.cos(ang) * 33.4);
     return makePillarCollider(
       `dragon-shrine-obelisk-${idx}`,
       wx,
@@ -667,20 +843,32 @@ export const DRAGON_REALM_COLLIDER_BOXES: readonly ISolidBuildingBox[] = [
       19.0
     );
   }),
-  // Central Plaza crater support foundation pier segments (solid cylinder wall below deck)
+  // Central Plaza crater support foundation pier segments (flush with 36.2m pier wall so swimmers can grab ladders)
   ...Array.from({ length: 8 }, (_, idx) => {
     const a = (idx / 8) * Math.PI * 2;
-    const { wx, wz } = shrineLocalToWorld(Math.sin(a) * 31.8, Math.cos(a) * 31.8);
+    const { wx, wz } = shrineLocalToWorld(Math.sin(a) * 30.8, Math.cos(a) * 30.8);
     return {
       id: `dragon-shrine-pier-wall-${idx}`,
-      minX: wx - 7.5,
-      maxX: wx + 7.5,
-      minZ: wz - 7.5,
-      maxZ: wz + 7.5,
+      minX: wx - 5.2,
+      maxX: wx + 5.2,
+      minZ: wz - 5.2,
+      maxZ: wz + 5.2,
       minY: 0,
       maxY: DRAGON_PORTAL_SHRINE_POS.targetH - 0.35,
       yaw: DRAGON_PORTAL_SHRINE_POS.shrineYaw + a,
     } satisfies ISolidBuildingBox;
+  }),
+  // Crater Glacial Ice Spires & Waterfall Plunge Rocks
+  ...DRAGON_SHRINE_CRATER_ICE_FORMATIONS.map((f) => {
+    const { wx, wz } = shrineLocalToWorld(f.lx, f.lz);
+    return makePillarCollider(
+      `dragon-shrine-crater-${f.id}`,
+      wx,
+      DRAGON_PORTAL_SHRINE_POS.craterFloorY - 0.5,
+      wz,
+      f.radius * 0.72,
+      f.height + 2.5
+    );
   }),
   // Arched Crater Bridge side parapets & bridgehead brazier pillars
   ...DRAGON_SHRINE_BRIDGES.flatMap((br) => {
@@ -727,6 +915,86 @@ export const DRAGON_REALM_COLLIDER_BOXES: readonly ISolidBuildingBox[] = [
     }
 
     return [makeBridgeRail(-1), makeBridgeRail(1), ...brazierSpots];
+  }),
+  // Four Enterable Alpine Mountain-Pass Lodges (4 walls + split front doorway leaving entrance open)
+  ...DRAGON_SHRINE_PASS_HOUSES.flatMap((hh) => {
+    const baseY = DRAGON_PORTAL_SHRINE_POS.targetH;
+    const topY = baseY + hh.wallHeight + hh.roofHeight + 1.2;
+    return [
+      makeShrineSubOrientedBox(
+        `dragon-shrine-house-${hh.id}-wall-back`,
+        hh.lx,
+        hh.lz,
+        hh.localYaw,
+        -hh.halfW,
+        hh.halfW,
+        -hh.halfD,
+        -hh.halfD + 0.55,
+        baseY - 0.8,
+        topY
+      ),
+      makeShrineSubOrientedBox(
+        `dragon-shrine-house-${hh.id}-wall-left`,
+        hh.lx,
+        hh.lz,
+        hh.localYaw,
+        -hh.halfW,
+        -hh.halfW + 0.55,
+        -hh.halfD,
+        hh.halfD,
+        baseY - 0.8,
+        topY
+      ),
+      makeShrineSubOrientedBox(
+        `dragon-shrine-house-${hh.id}-wall-right`,
+        hh.lx,
+        hh.lz,
+        hh.localYaw,
+        hh.halfW - 0.55,
+        hh.halfW,
+        -hh.halfD,
+        hh.halfD,
+        baseY - 0.8,
+        topY
+      ),
+      makeShrineSubOrientedBox(
+        `dragon-shrine-house-${hh.id}-wall-front-left`,
+        hh.lx,
+        hh.lz,
+        hh.localYaw,
+        -hh.halfW,
+        -hh.doorHalfWidth,
+        hh.halfD - 0.55,
+        hh.halfD,
+        baseY - 0.8,
+        topY
+      ),
+      makeShrineSubOrientedBox(
+        `dragon-shrine-house-${hh.id}-wall-front-right`,
+        hh.lx,
+        hh.lz,
+        hh.localYaw,
+        hh.doorHalfWidth,
+        hh.halfW,
+        hh.halfD - 0.55,
+        hh.halfD,
+        baseY - 0.8,
+        topY
+      ),
+    ];
+  }),
+  // Waystone Lantern Posts along the circumferential crater rim and outer West/East descent ramps
+  ...DRAGON_SHRINE_PASS_LANTERNS.map((lt) => {
+    const { wx, wz } = shrineLocalToWorld(lt.lx, lt.lz);
+    const groundY = surfaceDragonShrineTerrainHeightAt(wx, wz, DRAGON_PORTAL_SHRINE_POS.targetH);
+    return makePillarCollider(
+      `dragon-shrine-pass-lantern-${lt.id}`,
+      wx,
+      groundY - 0.4,
+      wz,
+      0.52,
+      3.8
+    );
   }),
   // Dragon Realm Arrival & Return Gate flanking rune pillars (leaving center portal & ramp open!)
   makePillarCollider(

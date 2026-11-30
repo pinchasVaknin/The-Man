@@ -2,6 +2,12 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DRAGON_PORTAL_SHRINE_POS,
+  DRAGON_SHRINE_CIRCUMFERENTIAL_PASS,
+  DRAGON_SHRINE_CRATER_LADDERS,
+  DRAGON_SHRINE_CRATER_STAIRWAY,
+  DRAGON_SHRINE_KOI_BAYS,
+  DRAGON_SHRINE_PASS_HOUSES,
+  DRAGON_SHRINE_PASS_LANTERNS,
   DRAGON_REALM_ARRIVAL_DAIS,
   DRAGON_REALM_GUARDIAN_SPAWNS,
   DRAGON_REALM_NORTH_THRONE,
@@ -44,6 +50,13 @@ import {
   createInitialRideableHorses,
   stepPlayerPhysics,
 } from '../../../systems/playerPhysicsSystem';
+import {
+  groundHeightAt,
+  getRoofHeightAt,
+  trailFactorAt,
+} from '../../../systems/terrainAndBiomeSystem';
+import { SACRED_CLOUD_MOUNTAIN_POS } from '../sacredCloudMountainLandmarks';
+import { validateWorldEntityColliders } from '../collisionAndTerraces';
 import { resolveHorizontalBoxCollision } from '../../collisionWorld';
 import { getEffectiveEntityHitbox, WILDLIFE_SPECIES_TO_ENTITY_ID } from '../../hitboxOverrides';
 
@@ -114,13 +127,13 @@ describe('dragonRealmWorld', () => {
     );
 
     // Mid-plaza & outer plaza tiers step down smoothly to targetH (29.5m)
-    const midPlazaPt = atLocal(0, 23);
+    const midPlazaPt = atLocal(0, 28.5);
     const midPlazaH = surfaceDragonShrineHeightAt(midPlazaPt.wx, midPlazaPt.wz);
     assert.ok(
       midPlazaH !== null &&
         Math.abs(midPlazaH - (DRAGON_PORTAL_SHRINE_POS.targetH + DRAGON_PORTAL_SHRINE_POS.plazaMidHeight)) < 0.01
     );
-    const outerPlazaPt = atLocal(0, 31.5);
+    const outerPlazaPt = atLocal(0, 35.0);
     const outerPlazaH = surfaceDragonShrineHeightAt(outerPlazaPt.wx, outerPlazaPt.wz);
     assert.ok(
       outerPlazaH !== null &&
@@ -137,19 +150,25 @@ describe('dragonRealmWorld', () => {
     );
     assert.equal(dragonShrineCraterWaterSurfaceAt(chasmPt.wx, chasmPt.wz, DRAGON_PORTAL_SHRINE_POS.targetH), null);
 
-    // Towering snowy mountain ring surrounds the crater (> 68m high)
-    let peakSamplesHigh = 0;
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
+    // Towering snowy mountain backdrop frames the northern rear behind the shrine (> 68m high),
+    // while the southern front opens cleanly toward the snow valley (< 36m high)
+    let rearPeakSamplesHigh = 0;
+    for (const angDeg of [-145, -120, -105, 105, 120, 145, 180]) {
+      const a = (angDeg * Math.PI) / 180;
       const peakPt = atLocal(
-        Math.cos(a) * DRAGON_PORTAL_SHRINE_POS.mountainRingPeakRadius,
-        Math.sin(a) * DRAGON_PORTAL_SHRINE_POS.mountainRingPeakRadius
+        Math.sin(a) * DRAGON_PORTAL_SHRINE_POS.mountainRingPeakRadius,
+        Math.cos(a) * DRAGON_PORTAL_SHRINE_POS.mountainRingPeakRadius
       );
       if (surfaceDragonShrineTerrainHeightAt(peakPt.wx, peakPt.wz, 28.0) > 68.0) {
-        peakSamplesHigh++;
+        rearPeakSamplesHigh++;
       }
     }
-    assert.ok(peakSamplesHigh >= 6, 'Mountain ring should form towering alpine peaks around the crater');
+    assert.ok(rearPeakSamplesHigh >= 5, 'Northern mountain backdrop should tower behind the shrine');
+    const southFrontPt = atLocal(0, 125);
+    assert.ok(
+      surfaceDragonShrineTerrainHeightAt(southFrontPt.wx, southFrontPt.wz, 24.0) < 36.0,
+      'Southern approach should remain open rather than blocked by a 360-degree wall'
+    );
 
     // All 3 arched bridges are walkable across the deep crater, while walking far below passes beneath
     assert.equal(DRAGON_SHRINE_BRIDGES.length, 3);
@@ -331,20 +350,37 @@ describe('dragonRealmWorld', () => {
     );
     assert.ok(statueColliders.length >= 6);
 
-    // Statue pedestal core blocks horizontal movement at shrine origin
+    // Statue pedestal core & hollow rock ring block horizontal movement from ALL directions
+    const yaw = DRAGON_PORTAL_SHRINE_POS.shrineYaw;
+    const atLocal = (lx: number, lz: number) => ({
+      wx: DRAGON_PORTAL_SHRINE_POS.x + lx * Math.cos(yaw) + lz * Math.sin(yaw),
+      wz: DRAGON_PORTAL_SHRINE_POS.z - lx * Math.sin(yaw) + lz * Math.cos(yaw),
+    });
     const testY = DRAGON_PORTAL_SHRINE_POS.targetH + DRAGON_PORTAL_SHRINE_POS.plinthHeight + 1.0;
-    let pushedX: number = DRAGON_PORTAL_SHRINE_POS.x;
-    let pushedZ: number = DRAGON_PORTAL_SHRINE_POS.z;
-    for (const box of statueColliders) {
-      if (testY + 1.8 > (box.minY ?? -Infinity) && testY < (box.maxY ?? Infinity)) {
-        const res = resolveHorizontalBoxCollision(pushedX, pushedZ, 0.45, box);
-        pushedX = res.x;
-        pushedZ = res.z;
+    for (const [lx, lz] of [
+      [0, 0],
+      [0, 14.5],
+      [-14.5, 0],
+      [14.5, 0],
+      [0, -14.5],
+      [-12.0, 12.0],
+      [12.0, 12.0],
+    ]) {
+      const pt = atLocal(lx, lz);
+      let px = pt.wx;
+      let pz = pt.wz;
+      for (const box of statueColliders) {
+        if (testY + 1.8 > (box.minY ?? -Infinity) && testY < (box.maxY ?? Infinity)) {
+          const res = resolveHorizontalBoxCollision(px, pz, 0.45, box);
+          px = res.x;
+          pz = res.z;
+        }
       }
+      assert.ok(
+        Math.hypot(px - pt.wx, pz - pt.wz) > 0.5,
+        `Statue perimeter at (${lx}, ${lz}) must push player outward`
+      );
     }
-    assert.ok(
-      Math.hypot(pushedX - DRAGON_PORTAL_SHRINE_POS.x, pushedZ - DRAGON_PORTAL_SHRINE_POS.z) > 1.0
-    );
 
     // Return landing position on the front plinth stays clear of statue colliders
     let retX: number = DRAGON_SURFACE_RETURN_POS.x;
@@ -399,5 +435,198 @@ describe('dragonRealmWorld', () => {
     assert.ok(dragonRealmWalkableHeightAt(hydra.x, hydra.z) !== null);
     assert.ok(['charging', 'stalking', 'roaring', 'attacking'].includes(skel.aiBehavior ?? ''));
     assert.ok(['charging', 'stalking', 'roaring', 'attacking'].includes(hydra.aiBehavior ?? ''));
+  });
+
+  it('relocates the shrine far north-west of Sacred Cloud Mountain, links all 3 bridges with circumferential passes & enterable houses, and renders far-north boundary snow mountains', () => {
+    const distFromSacred = Math.hypot(
+      DRAGON_PORTAL_SHRINE_POS.x - SACRED_CLOUD_MOUNTAIN_POS.x,
+      DRAGON_PORTAL_SHRINE_POS.z - SACRED_CLOUD_MOUNTAIN_POS.z
+    );
+    assert.ok(DRAGON_PORTAL_SHRINE_POS.z <= -950, 'Shrine should sit far north near the snow edge mountains');
+    assert.ok(DRAGON_PORTAL_SHRINE_POS.x < SACRED_CLOUD_MOUNTAIN_POS.x - 100, 'Shrine should sit west/left of Sacred Cloud Mountain');
+    assert.ok(distFromSacred > 280, `Shrine should be well separated from Sacred Cloud Mountain (got ${distFromSacred})`);
+
+    const yaw = DRAGON_PORTAL_SHRINE_POS.shrineYaw;
+    const atLocal = (lx: number, lz: number) => ({
+      wx: DRAGON_PORTAL_SHRINE_POS.x + lx * Math.cos(yaw) + lz * Math.sin(yaw),
+      wz: DRAGON_PORTAL_SHRINE_POS.z - lx * Math.sin(yaw) + lz * Math.cos(yaw),
+    });
+
+    // All 3 bridgeheads connect smoothly onto 29.5m walkable mountain-pass shelves (no blocking cliff wall)
+    for (const br of DRAGON_SHRINE_BRIDGES) {
+      const bridgeEnd = atLocal(br.dirX * br.endDist, br.dirZ * br.endDist);
+      const justBeyond = atLocal(br.dirX * (br.endDist + 4.5), br.dirZ * (br.endDist + 4.5));
+      const endTerrainH = groundHeightAt(bridgeEnd.wx, bridgeEnd.wz);
+      const beyondTerrainH = groundHeightAt(justBeyond.wx, justBeyond.wz);
+      assert.ok(
+        Math.abs(endTerrainH - DRAGON_PORTAL_SHRINE_POS.targetH) < 0.35,
+        `Bridge '${br.id}' outer end should meet 29.5m pass shelf (got ${endTerrainH})`
+      );
+      assert.ok(
+        Math.abs(beyondTerrainH - DRAGON_PORTAL_SHRINE_POS.targetH) < 0.35,
+        `Terrain past bridge '${br.id}' should remain walkable (got ${beyondTerrainH})`
+      );
+    }
+
+    // Continuous circumferential pass along arcCenterRadius from West (-1.55) to East (+1.55)
+    for (let deg = -88; deg <= 88; deg += 11) {
+      const ang = (deg * Math.PI) / 180;
+      const pt = atLocal(
+        Math.sin(ang) * DRAGON_SHRINE_CIRCUMFERENTIAL_PASS.arcCenterRadius,
+        Math.cos(ang) * DRAGON_SHRINE_CIRCUMFERENTIAL_PASS.arcCenterRadius
+      );
+      const passH = groundHeightAt(pt.wx, pt.wz);
+      assert.ok(
+        Math.abs(passH - DRAGON_PORTAL_SHRINE_POS.targetH) < 0.35,
+        `Circumferential pass at deg=${deg} should stay near 29.5m (got ${passH})`
+      );
+      assert.ok(trailFactorAt(pt.wx, pt.wz) > 0.4, `Circumferential pass should carry trail shading at deg=${deg}`);
+    }
+
+    // Outer West & East descent ramps remain walkable down toward snow plains
+    for (const ramp of [
+      { s: DRAGON_SHRINE_CIRCUMFERENTIAL_PASS.westRampStart, e: DRAGON_SHRINE_CIRCUMFERENTIAL_PASS.westRampEnd },
+      { s: DRAGON_SHRINE_CIRCUMFERENTIAL_PASS.eastRampStart, e: DRAGON_SHRINE_CIRCUMFERENTIAL_PASS.eastRampEnd },
+    ]) {
+      const mid = atLocal((ramp.s.lx + ramp.e.lx) * 0.5, (ramp.s.lz + ramp.e.lz) * 0.5);
+      const midH = groundHeightAt(mid.wx, mid.wz);
+      assert.ok(midH > 18.0 && midH <= DRAGON_PORTAL_SHRINE_POS.targetH + 0.5);
+    }
+
+    // All 4 Alpine Mountain-Pass Houses are enterable, roofed, and block wall collisions
+    assert.equal(DRAGON_SHRINE_PASS_HOUSES.length, 4);
+    assert.equal(DRAGON_SHRINE_PASS_LANTERNS.length, 10);
+    for (const hh of DRAGON_SHRINE_PASS_HOUSES) {
+      const centerWorld = atLocal(hh.lx, hh.lz);
+      const floorY = surfaceDragonShrineHeightAt(
+        centerWorld.wx,
+        centerWorld.wz,
+        DRAGON_PORTAL_SHRINE_POS.targetH + 0.5
+      );
+      assert.ok(
+        floorY !== null && Math.abs(floorY - (DRAGON_PORTAL_SHRINE_POS.targetH + hh.floorOffsetY)) < 0.05,
+        `House ${hh.id} interior floor should be walkable`
+      );
+      assert.ok(
+        getRoofHeightAt(centerWorld.wx, centerWorld.wz) !== null,
+        `House ${hh.id} interior should report an overhead roof`
+      );
+
+      // Walking through the center of the front doorway is unobstructed by wall colliders
+      const doorwayLx = hh.lx + Math.sin(hh.localYaw) * (hh.halfD - 0.25);
+      const doorwayLz = hh.lz + Math.cos(hh.localYaw) * (hh.halfD - 0.25);
+      const doorwayWorld = atLocal(doorwayLx, doorwayLz);
+      const houseColliders = DRAGON_REALM_COLLIDER_BOXES.filter((b) =>
+        b.id.startsWith(`dragon-shrine-house-${hh.id}-`)
+      );
+      assert.equal(houseColliders.length, 5);
+      let doorTestX = doorwayWorld.wx;
+      let doorTestZ = doorwayWorld.wz;
+      for (const box of houseColliders) {
+        const res = resolveHorizontalBoxCollision(doorTestX, doorTestZ, 0.45, box);
+        doorTestX = res.x;
+        doorTestZ = res.z;
+      }
+      assert.ok(
+        Math.hypot(doorTestX - doorwayWorld.wx, doorTestZ - doorwayWorld.wz) < 0.05,
+        `Front doorway of ${hh.id} must remain passable`
+      );
+
+      // Back wall collider solidly blocks walking through the rear wall
+      const backWallLx = hh.lx - Math.sin(hh.localYaw) * (hh.halfD - 0.2);
+      const backWallLz = hh.lz - Math.cos(hh.localYaw) * (hh.halfD - 0.2);
+      const backWorld = atLocal(backWallLx, backWallLz);
+      const backRes = resolveHorizontalBoxCollision(backWorld.wx, backWorld.wz, 0.45, houseColliders[0]);
+      assert.ok(
+        Math.hypot(backRes.x - backWorld.wx, backRes.z - backWorld.wz) > 0.25,
+        `Back wall of ${hh.id} should push player horizontally`
+      );
+    }
+
+    // Far-north boundary mountains near PLAYABLE_RADIUS render solid high peaks
+    const farNorthH = groundHeightAt(-55, -1240);
+    assert.ok(farNorthH > 45.0, `Far-north snow edge should rise into boundary mountains (got ${farNorthH})`);
+
+    const contract = validateWorldEntityColliders();
+    assert.equal(contract.valid, true, contract.errors.join('; '));
+  });
+
+  it('provides climbable sanctuary ladders, walkable cliffside stairway, and live koi schools inside the crater lake', () => {
+    // 1. Swimmer beside a crater pier rescue ladder can mount with Space and climb back up to the 29.5m plaza
+    assert.equal(DRAGON_SHRINE_CRATER_LADDERS.length, 2);
+    const lad = DRAGON_SHRINE_CRATER_LADDERS[0];
+    const horses = createInitialRideableHorses();
+    const climber = createInitialPlayerState();
+    climber.x = lad.standX;
+    climber.z = lad.standZ;
+    climber.y = DRAGON_PORTAL_SHRINE_POS.craterWaterY - 0.85;
+    climber.yaw = Math.atan2(-(lad.ladderX - lad.standX), -(lad.ladderZ - lad.standZ));
+    climber.isSwimming = true;
+
+    for (let i = 0; i < 420; i++) {
+      stepPlayerPhysics(
+        climber,
+        {
+          forward: i > 2 ? 1 : 0,
+          right: 0,
+          sprint: false,
+          relaxed: false,
+          jumpPressed: i === 0,
+          jumpHeld: false,
+          toggleFlyRequested: false,
+          toggleMountHorseRequested: false,
+          lookYawDelta: 0,
+          lookPitchDelta: 0,
+        },
+        [],
+        1 / 60,
+        new Set(),
+        horses
+      );
+      if (climber.y >= DRAGON_PORTAL_SHRINE_POS.targetH - 0.05 && climber.climbingLadderId === null) {
+        break;
+      }
+    }
+    assert.ok(
+      climber.y >= DRAGON_PORTAL_SHRINE_POS.targetH - 0.1,
+      `Swimmer climbing crater ladder should reach 29.5m plaza (got y=${climber.y.toFixed(2)})`
+    );
+
+    // 2. SE Cliffside Stairway ascends smoothly from water jetty (3.75m) to 29.5m mountain pass
+    const yaw = DRAGON_PORTAL_SHRINE_POS.shrineYaw;
+    const stair = DRAGON_SHRINE_CRATER_STAIRWAY;
+    const atLocal = (lx: number, lz: number) => ({
+      wx: DRAGON_PORTAL_SHRINE_POS.x + lx * Math.cos(yaw) + lz * Math.sin(yaw),
+      wz: DRAGON_PORTAL_SHRINE_POS.z - lx * Math.sin(yaw) + lz * Math.cos(yaw),
+    });
+    const jettyPt = atLocal(stair.dirX * (stair.jettyStartRadius + 1.5), stair.dirZ * (stair.jettyStartRadius + 1.5));
+    const midStairPt = atLocal(stair.dirX * 76.0, stair.dirZ * 76.0);
+    const topStairPt = atLocal(stair.dirX * (stair.stairEndRadius - 0.5), stair.dirZ * (stair.stairEndRadius - 0.5));
+    assert.equal(surfaceDragonShrineHeightAt(jettyPt.wx, jettyPt.wz, stair.jettyHeightY), stair.jettyHeightY);
+    const midStairY = surfaceDragonShrineHeightAt(midStairPt.wx, midStairPt.wz, 16.5);
+    assert.ok(midStairY !== null && midStairY > 12.0 && midStairY < 22.0);
+    const topStairY = surfaceDragonShrineHeightAt(topStairPt.wx, topStairPt.wz, 29.5);
+    assert.ok(topStairY !== null && topStairY > 28.5);
+
+    // 3. Crater lake contains 4 open-water koi bays with active swimming koi fish
+    assert.equal(DRAGON_SHRINE_KOI_BAYS.length, 4);
+    const { birds, animals } = createInitialWildlifeState();
+    const craterKoi = animals.filter(
+      (a) => a.species === 'koifish' && (a.pondId ?? '').startsWith('dragon-shrine-crater-')
+    );
+    assert.equal(craterKoi.length, 16);
+    const player = createInitialPlayerState();
+    player.x = DRAGON_PORTAL_SHRINE_POS.x;
+    player.y = DRAGON_PORTAL_SHRINE_POS.targetH;
+    player.z = DRAGON_PORTAL_SHRINE_POS.z;
+    for (let i = 0; i < 60; i++) {
+      stepBoidsAndWildlife(1 / 60, 10 + i / 60, birds, animals, player, horses, 1.0, 0);
+    }
+    for (const k of craterKoi) {
+      assert.ok(
+        dragonShrineCraterWaterSurfaceAt(k.x, k.z, k.y) === DRAGON_PORTAL_SHRINE_POS.craterWaterY,
+        `Crater koi ${k.id} must remain inside crater lake water`
+      );
+    }
   });
 });

@@ -24,6 +24,8 @@ import {
   sacredMountainApproachDistanceAt,
   SACRED_CLOUD_MOUNTAIN_POS,
   DRAGON_PORTAL_SHRINE_POS,
+  PLAYABLE_RADIUS,
+  toSurfaceShrineLocal,
   fbm2D,
 } from '../../terrainMath';
 import {
@@ -336,7 +338,7 @@ export function buildTerrainAndWaterModel(ctx: IWorldModelBuildContext): ITerrai
 
   const chunkSize = 220;
   const chunkSegs = isSoftwareGl ? 34 : 44;
-  const gridRadius = 4;
+  const gridRadius = 7;
 
   const buildTerrainChunk = (cx: number, cz: number) => {
     const chunkGeo = new THREE.PlaneGeometry(chunkSize, chunkSize, chunkSegs, chunkSegs);
@@ -442,10 +444,11 @@ export function buildTerrainAndWaterModel(ctx: IWorldModelBuildContext): ITerrai
         tmpColor.lerp(cSnow, Math.min(0.92, (snowFactor - 0.15) * 1.1));
       }
 
-      // Dramatic dark granite cliffs & wet crater floor inside the Dragon Shrine alpine massif
+      // Dramatic dark granite cliffs & wet crater floor inside the Dragon Shrine crater and rear mountain wall
       const dsCraterDist = Math.hypot(wx - DRAGON_PORTAL_SHRINE_POS.x, wz - DRAGON_PORTAL_SHRINE_POS.z);
       if (dsCraterDist < DRAGON_PORTAL_SHRINE_POS.mountainRingOuterRadius) {
-        if (ny < 0.76) {
+        const dsLocal = toSurfaceShrineLocal(wx, wz);
+        if (ny < 0.76 && (dsCraterDist < 106.0 || dsLocal.lz < 25.0)) {
           const cliffSteep = smoothstepLocal(0.76, 0.42, ny);
           tmpColor.lerp(cAlpineCliff, cliffSteep * 0.88);
         }
@@ -518,15 +521,19 @@ export function buildTerrainAndWaterModel(ctx: IWorldModelBuildContext): ITerrai
     });
   };
 
+  const halfChunk = chunkSize * 0.5;
+  const maxTerrainChunkDist = PLAYABLE_RADIUS + 260;
   for (let gx = -gridRadius; gx <= gridRadius; gx++) {
     for (let gz = -gridRadius; gz <= gridRadius; gz++) {
-      buildTerrainChunk(gx * chunkSize, gz * chunkSize);
-    }
-  }
-  // Extra far-eastern ocean seabed chunks (x = 990..1430) so Atlantis & outer eastern horizon waters always sit above a continuous seabed
-  for (const gxExtra of [5, 6]) {
-    for (let gz = -2; gz <= 4; gz++) {
-      buildTerrainChunk(gxExtra * chunkSize, gz * chunkSize);
+      const cx = gx * chunkSize;
+      const cz = gz * chunkSize;
+      const nearDist = Math.hypot(
+        Math.max(0, Math.abs(cx) - halfChunk),
+        Math.max(0, Math.abs(cz) - halfChunk)
+      );
+      if (nearDist <= maxTerrainChunkDist) {
+        buildTerrainChunk(cx, cz);
+      }
     }
   }
 
@@ -591,7 +598,7 @@ export function buildTerrainAndWaterModel(ctx: IWorldModelBuildContext): ITerrai
   disposableGeometries.push(eastTileGeo);
 
   for (const tileCx of [340, 660, 980, 1300]) {
-    for (const tileCz of [-660, -300, 60, 420, 780]) {
+    for (const tileCz of [-1020, -660, -300, 60, 420, 780, 1140]) {
       const tileMesh = new THREE.Mesh(eastTileGeo, waterMat);
       tileMesh.position.set(tileCx, WATER_LEVEL, tileCz);
       tileMesh.receiveShadow = !isSoftwareGl;

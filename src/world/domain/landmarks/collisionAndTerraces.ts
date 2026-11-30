@@ -1996,6 +1996,22 @@ export const CLEAR_ZONES = [
   { x: CHINESE_BAGUA_PLATFORM_POS.x, z: CHINESE_BAGUA_PLATFORM_POS.z, r: 12.5 },
   { x: SACRED_CLOUD_MOUNTAIN_POS.x, z: SACRED_CLOUD_MOUNTAIN_POS.z, r: SACRED_CLOUD_MOUNTAIN_POS.zoneRadius },
   { x: DRAGON_PORTAL_SHRINE_POS.x, z: DRAGON_PORTAL_SHRINE_POS.z, r: DRAGON_PORTAL_SHRINE_POS.clearRadius },
+  ...([
+    { lx: -145, lz: 36, r: 22.0 },
+    { lx: -172, lz: 54, r: 22.0 },
+    { lx: 145, lz: 36, r: 22.0 },
+    { lx: 172, lz: 54, r: 22.0 },
+    { lx: 0, lz: 145, r: 24.0 },
+    { lx: 0, lz: 182, r: 24.0 },
+  ] as const).map((pt) => {
+    const cY = Math.cos(DRAGON_PORTAL_SHRINE_POS.shrineYaw);
+    const sY = Math.sin(DRAGON_PORTAL_SHRINE_POS.shrineYaw);
+    return {
+      x: DRAGON_PORTAL_SHRINE_POS.x + pt.lx * cY + pt.lz * sY,
+      z: DRAGON_PORTAL_SHRINE_POS.z - pt.lx * sY + pt.lz * cY,
+      r: pt.r,
+    };
+  }),
 ];
 // #endregion
 

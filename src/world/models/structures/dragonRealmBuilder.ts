@@ -14,6 +14,12 @@ import * as THREE from 'three';
 import {
   DRAGON_PORTAL_SHRINE_POS,
   DRAGON_SHRINE_BRIDGES,
+  DRAGON_SHRINE_CIRCUMFERENTIAL_PASS,
+  DRAGON_SHRINE_CRATER_ICE_FORMATIONS,
+  DRAGON_SHRINE_CRATER_LADDERS,
+  DRAGON_SHRINE_CRATER_STAIRWAY,
+  DRAGON_SHRINE_PASS_HOUSES,
+  DRAGON_SHRINE_PASS_LANTERNS,
   DRAGON_REALM_ARRIVAL_DAIS,
   DRAGON_REALM_CAUSEWAY,
   DRAGON_REALM_EAST_DAIS,
@@ -387,18 +393,19 @@ function createGlacialWaterfallShaderMaterial(): THREE.ShaderMaterial {
       }
 
       void main() {
-        float flow1 = noise(vec2(vUv.x * 9.0, vUv.y * 5.0 + uTime * 2.4));
-        float flow2 = noise(vec2(vUv.x * 18.0 + 3.1, vUv.y * 10.0 + uTime * 3.8));
-        float streak = smoothstep(0.28, 0.88, flow1 * 0.6 + flow2 * 0.4);
-        float bottomFoam = smoothstep(0.28, 0.0, vUv.y);
-        float topFade = smoothstep(1.0, 0.88, vUv.y);
-        float sideEdge = 1.0 - smoothstep(0.32, 0.5, abs(vUv.x - 0.5));
+        float flow1 = noise(vec2(vUv.x * 10.0, vUv.y * 8.0 + uTime * 2.7));
+        float flow2 = noise(vec2(vUv.x * 22.0 + 3.1, vUv.y * 16.0 + uTime * 4.2));
+        float streak = smoothstep(0.22, 0.85, flow1 * 0.58 + flow2 * 0.42);
+        float bottomFoam = smoothstep(0.22, 0.0, vUv.y);
+        float topCrestFoam = smoothstep(0.86, 0.99, vUv.y) * 0.65;
+        float topFade = smoothstep(1.0, 0.94, vUv.y);
+        float sideEdge = 1.0 - smoothstep(0.36, 0.5, abs(vUv.x - 0.5));
 
-        vec3 iceBlue = vec3(0.38, 0.78, 0.96);
-        vec3 whiteFoam = vec3(0.90, 0.97, 1.0);
-        vec3 col = mix(iceBlue, whiteFoam, clamp(streak * 0.8 + bottomFoam * 0.85, 0.0, 1.0));
-        float alpha = sideEdge * topFade * (0.44 + streak * 0.42 + bottomFoam * 0.35);
-        gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.92));
+        vec3 deepAqua = vec3(0.24, 0.66, 0.92);
+        vec3 whiteFoam = vec3(0.92, 0.98, 1.0);
+        vec3 col = mix(deepAqua, whiteFoam, clamp(streak * 0.85 + bottomFoam * 0.9 + topCrestFoam, 0.0, 1.0));
+        float alpha = sideEdge * topFade * (0.62 + streak * 0.34 + bottomFoam * 0.3);
+        gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.96));
       }
     `,
     transparent: true,
@@ -723,11 +730,11 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     metalness: 0.02,
   });
   const craterPoolMat = new THREE.MeshPhysicalMaterial({
-    color: 0x1b6689,
-    roughness: 0.16,
-    metalness: 0.14,
+    color: 0x2082aa,
+    roughness: 0.14,
+    metalness: 0.1,
     transparent: true,
-    opacity: 0.86,
+    opacity: 0.58,
   });
   const goldInlayMat = new THREE.MeshStandardMaterial({
     color: 0xe3b353,
@@ -767,7 +774,7 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
 
   // A. Deep Crater Citadel Pier + 3-Tiered Stone Plaza with Golden Rune Inlays
   const pierDepth = DRAGON_PORTAL_SHRINE_POS.targetH - DRAGON_PORTAL_SHRINE_POS.craterFloorY + 3.5;
-  const centralPierGeo = new THREE.CylinderGeometry(33.2, 31.0, pierDepth, 24);
+  const centralPierGeo = new THREE.CylinderGeometry(36.2, 35.6, pierDepth, 24);
   const buttressRibGeo = new THREE.BoxGeometry(3.2, pierDepth, 5.2);
   const plazaOuterGeo = new THREE.CylinderGeometry(
     DRAGON_PORTAL_SHRINE_POS.plazaOuterRadius,
@@ -789,11 +796,11 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
   );
   const sigilTopGeo = new THREE.CircleGeometry(DRAGON_PORTAL_SHRINE_POS.plinthTopRadius - 0.15, 36);
   sigilTopGeo.rotateX(-Math.PI * 0.5);
-  const goldRingOuterGeo = new THREE.RingGeometry(31.2, 32.0, 48);
+  const goldRingOuterGeo = new THREE.RingGeometry(34.2, 35.0, 48);
   goldRingOuterGeo.rotateX(-Math.PI * 0.5);
-  const goldRingMidGeo = new THREE.RingGeometry(24.3, 25.0, 48);
+  const goldRingMidGeo = new THREE.RingGeometry(29.3, 30.0, 48);
   goldRingMidGeo.rotateX(-Math.PI * 0.5);
-  const goldRingPlinthGeo = new THREE.RingGeometry(15.6, 16.2, 48);
+  const goldRingPlinthGeo = new THREE.RingGeometry(23.3, 24.0, 48);
   goldRingPlinthGeo.rotateX(-Math.PI * 0.5);
   disposableGeometries.push(
     centralPierGeo,
@@ -815,7 +822,7 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
   for (let b = 0; b < 8; b++) {
     const ang = (b / 8) * Math.PI * 2;
     const rib = new THREE.Mesh(buttressRibGeo, graniteStoneMat);
-    rib.position.set(Math.sin(ang) * 31.6, -pierDepth * 0.5 - 0.5, Math.cos(ang) * 31.6);
+    rib.position.set(Math.sin(ang) * 34.4, -pierDepth * 0.5 - 0.5, Math.cos(ang) * 34.4);
     rib.rotation.y = ang;
     surfaceShrineGroup.add(rib);
   }
@@ -852,14 +859,20 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
   // B. 6 Perimeter Obsidian & Gold Rune Obelisks with Floating Cyan/Violet Crystals
   const SHRINE_OBELISK_ANGLES = [-2.52, -1.94, -1.16, -0.58, 0.58, 2.52] as const;
   const shrinePillarGeo = new THREE.CylinderGeometry(0.84, 1.48, 17.5, 6);
+  const shrinePillarBaseGeo = new THREE.CylinderGeometry(1.85, 2.15, 1.2, 6);
   const shrinePillarCollarGeo = new THREE.CylinderGeometry(1.75, 1.95, 1.6, 6);
   const shrineCrystalGeo = new THREE.OctahedronGeometry(1.25, 0);
-  disposableGeometries.push(shrinePillarGeo, shrinePillarCollarGeo, shrineCrystalGeo);
+  disposableGeometries.push(shrinePillarGeo, shrinePillarBaseGeo, shrinePillarCollarGeo, shrineCrystalGeo);
 
   for (let i = 0; i < SHRINE_OBELISK_ANGLES.length; i++) {
     const ang = SHRINE_OBELISK_ANGLES[i];
-    const ox = Math.sin(ang) * 29.2;
-    const oz = Math.cos(ang) * 29.2;
+    const ox = Math.sin(ang) * 33.4;
+    const oz = Math.cos(ang) * 33.4;
+
+    const pBase = new THREE.Mesh(shrinePillarBaseGeo, graniteStoneMat);
+    pBase.position.set(ox, 0.55, oz);
+    pBase.receiveShadow = true;
+    surfaceShrineGroup.add(pBase);
 
     const pMesh = new THREE.Mesh(shrinePillarGeo, obsidianMat);
     pMesh.position.set(ox, 8.75, oz);
@@ -880,20 +893,27 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     surfaceCrystals.push(cMesh);
   }
 
-  // C. Three Monumental Arched Stone Bridges Spanning the Crater + Flaming Braziers
+  // C. Three Monumental Wyrm-Gate Arched Stone Bridges with Rune Channels & Sculpted Dragon Archways
+  const craterPoolLocalY = DRAGON_PORTAL_SHRINE_POS.craterWaterY - DRAGON_PORTAL_SHRINE_POS.targetH;
   const brazierBaseGeo = new THREE.CylinderGeometry(0.75, 1.05, 2.2, 8);
   const brazierBowlGeo = new THREE.CylinderGeometry(0.92, 0.48, 0.65, 8);
   const flameConeGeo = new THREE.ConeGeometry(0.48, 1.45, 7);
   const flameInnerGeo = new THREE.ConeGeometry(0.24, 0.95, 6);
-  const bridgePierGeo = new THREE.BoxGeometry(1.5, pierDepth, 1.8);
+  const bridgePierGeo = new THREE.BoxGeometry(1.7, pierDepth, 2.2);
+  const bridgePierFootGeo = new THREE.CylinderGeometry(1.7, 2.35, 3.4, 8);
   const crystalShardGeo = new THREE.ConeGeometry(0.55, 2.8, 5);
+  const balPostGeo = new THREE.BoxGeometry(0.92, 1.85, 0.96);
+  const balCapGeo = new THREE.OctahedronGeometry(0.42, 0);
   disposableGeometries.push(
     brazierBaseGeo,
     brazierBowlGeo,
     flameConeGeo,
     flameInnerGeo,
     bridgePierGeo,
-    crystalShardGeo
+    bridgePierFootGeo,
+    crystalShardGeo,
+    balPostGeo,
+    balCapGeo
   );
 
   const addFlamingBrazier = (lx: number, ly: number, lz: number, addLight: boolean) => {
@@ -928,15 +948,38 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     brGroup.rotation.y = Math.atan2(br.dirX, br.dirZ);
     surfaceShrineGroup.add(brGroup);
 
-    const segCount = 12;
+    const segCount = 14;
     const span = br.endDist - br.startDist;
-    const segLen = span / segCount + 0.18;
-    const slabGeo = new THREE.BoxGeometry(br.halfWidth * 2 + 0.25, 1.05, segLen);
-    const goldStripGeo = new THREE.BoxGeometry(1.1, 0.06, segLen);
-    const edgeTrimGeo = new THREE.BoxGeometry(0.24, 0.08, segLen);
-    const parapetGeo = new THREE.BoxGeometry(br.parapetWidth, 1.15, segLen);
-    const archSpanGeo = new THREE.TorusGeometry(span * 0.46, 0.92, 8, 22, Math.PI);
-    disposableGeometries.push(slabGeo, goldStripGeo, edgeTrimGeo, parapetGeo, archSpanGeo);
+    const segLen = span / segCount + 0.16;
+    const slabGeo = new THREE.BoxGeometry(br.halfWidth * 2 + 0.35, 1.08, segLen);
+    const slabUnderKerbGeo = new THREE.BoxGeometry(br.halfWidth * 2 + 0.72, 0.38, segLen);
+    const runeRunnerGeo = new THREE.BoxGeometry(0.62, 0.045, segLen);
+    const goldRailGeo = new THREE.BoxGeometry(0.18, 0.06, segLen);
+    const paverSeamGeo = new THREE.BoxGeometry(br.halfWidth * 2 - 0.5, 0.05, 0.24);
+    const parapetGeo = new THREE.BoxGeometry(br.parapetWidth, 1.05, segLen);
+    const parapetCapGeo = new THREE.BoxGeometry(br.parapetWidth + 0.18, 0.16, segLen);
+    const pier1Along = br.startDist + (3.5 / segCount) * span;
+    const pier2Along = br.startDist + (9.5 / segCount) * span;
+    const bayDefs = [
+      { a0: br.startDist - 0.6, a1: pier1Along },
+      { a0: pier1Along, a1: pier2Along },
+      { a0: pier2Along, a1: br.endDist + 0.8 },
+    ] as const;
+    const bayArchGeos = bayDefs.map(
+      (b) => new THREE.TorusGeometry((b.a1 - b.a0) * 0.5, 0.72, 7, 18, Math.PI)
+    );
+    const crossTieGeo = new THREE.BoxGeometry(br.halfWidth * 2 - 0.6, 0.65, 0.85);
+    disposableGeometries.push(
+      slabGeo,
+      slabUnderKerbGeo,
+      runeRunnerGeo,
+      goldRailGeo,
+      paverSeamGeo,
+      parapetGeo,
+      parapetCapGeo,
+      ...bayArchGeos,
+      crossTieGeo
+    );
 
     for (let s = 0; s < segCount; s++) {
       const tMid = (s + 0.5) / segCount;
@@ -947,92 +990,190 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
         span
       );
 
-      const slab = new THREE.Mesh(slabGeo, graniteStoneMat);
-      slab.position.set(0, deckY - 0.525, along);
+      const slab = new THREE.Mesh(slabGeo, slateFloorMat);
+      slab.position.set(0, deckY - 0.54, along);
       slab.rotation.x = -slopePitch;
       slab.receiveShadow = true;
       slab.castShadow = !isSoftwareGl;
       brGroup.add(slab);
 
-      const goldRunner = new THREE.Mesh(goldStripGeo, goldInlayMat);
-      goldRunner.position.set(0, deckY + 0.03, along);
-      goldRunner.rotation.x = -slopePitch;
-      brGroup.add(goldRunner);
+      const underKerb = new THREE.Mesh(slabUnderKerbGeo, graniteStoneMat);
+      underKerb.position.set(0, deckY - 1.18, along);
+      underKerb.rotation.x = -slopePitch;
+      brGroup.add(underKerb);
 
-      for (const side of [-1, 1]) {
-        const edgeTrim = new THREE.Mesh(edgeTrimGeo, goldInlayMat);
-        edgeTrim.position.set(side * (br.halfWidth - 0.35), deckY + 0.035, along);
+      const runeRunner = new THREE.Mesh(runeRunnerGeo, cyanCrystalMat);
+      runeRunner.position.set(0, deckY + 0.025, along);
+      runeRunner.rotation.x = -slopePitch;
+      brGroup.add(runeRunner);
+
+      for (const railSide of [-1, 1] as const) {
+        const gRail = new THREE.Mesh(goldRailGeo, goldInlayMat);
+        gRail.position.set(railSide * 0.44, deckY + 0.035, along);
+        gRail.rotation.x = -slopePitch;
+        brGroup.add(gRail);
+      }
+
+      const seam = new THREE.Mesh(paverSeamGeo, graniteStoneMat);
+      seam.position.set(0, deckY + 0.022, along - segLen * 0.46);
+      seam.rotation.x = -slopePitch;
+      brGroup.add(seam);
+
+      for (const side of [-1, 1] as const) {
+        const edgeTrim = new THREE.Mesh(goldRailGeo, goldInlayMat);
+        edgeTrim.position.set(side * (br.halfWidth - 0.25), deckY + 0.035, along);
         edgeTrim.rotation.x = -slopePitch;
         brGroup.add(edgeTrim);
 
-        const para = new THREE.Mesh(parapetGeo, slateFloorMat);
-        para.position.set(side * (br.halfWidth + br.parapetWidth * 0.5), deckY + 0.45, along);
+        const para = new THREE.Mesh(parapetGeo, graniteStoneMat);
+        para.position.set(side * (br.halfWidth + br.parapetWidth * 0.5), deckY + 0.46, along);
         para.rotation.x = -slopePitch;
         para.castShadow = !isSoftwareGl;
         para.receiveShadow = true;
         brGroup.add(para);
+
+        const paraCap = new THREE.Mesh(parapetCapGeo, obsidianMat);
+        paraCap.position.set(side * (br.halfWidth + br.parapetWidth * 0.5), deckY + 1.02, along);
+        paraCap.rotation.x = -slopePitch;
+        brGroup.add(paraCap);
+
+        // Carved Obsidian & Crystal Balustrade Pillars every 2nd bridge segment
+        if (s % 2 === 1 && s > 1 && s < segCount - 2) {
+          const post = new THREE.Mesh(balPostGeo, obsidianMat);
+          post.position.set(side * (br.halfWidth + br.parapetWidth * 0.5), deckY + 0.96, along);
+          post.castShadow = !isSoftwareGl;
+          brGroup.add(post);
+
+          const postCrystal = new THREE.Mesh(
+            balCapGeo,
+            (s + bIdx) % 2 === 0 ? cyanCrystalMat : violetCrystalMat
+          );
+          postCrystal.position.set(side * (br.halfWidth + br.parapetWidth * 0.5), deckY + 2.25, along);
+          brGroup.add(postCrystal);
+          surfaceCrystals.push(postCrystal);
+        }
       }
 
-      if (s === 3 || s === 8) {
-        for (const side of [-1, 1]) {
+      if (s === 3 || s === 9) {
+        const tie = new THREE.Mesh(crossTieGeo, obsidianMat);
+        tie.position.set(0, deckY - 3.6, along);
+        brGroup.add(tie);
+
+        for (const side of [-1, 1] as const) {
           const pier = new THREE.Mesh(bridgePierGeo, obsidianMat);
           pier.position.set(
-            side * (br.halfWidth - 0.4),
+            side * (br.halfWidth - 0.3),
             deckY - pierDepth * 0.5 - 0.6,
             along
           );
           brGroup.add(pier);
+
+          const foot = new THREE.Mesh(bridgePierFootGeo, graniteStoneMat);
+          foot.position.set(
+            side * (br.halfWidth - 0.3),
+            craterPoolLocalY - 0.4,
+            along
+          );
+          brGroup.add(foot);
         }
       }
     }
 
-    // Structural Stone Arch Underneath Each Bridge + Hanging Bridgehead Icicles
-    const icicleGeo = new THREE.ConeGeometry(0.32, 3.4, 5);
+    // Vaulted 3-Bay Stone Rib Arches Anchored Directly Into Piers & Cliffs + Hanging Glacial Icicles
+    const icicleGeo = new THREE.ConeGeometry(0.34, 3.6, 5);
     icicleGeo.rotateX(Math.PI);
     disposableGeometries.push(icicleGeo);
-    for (const side of [-1, 1]) {
-      const underArch = new THREE.Mesh(archSpanGeo, slateFloorMat);
-      underArch.rotation.y = Math.PI * 0.5;
-      underArch.scale.set(1.0, 0.58, 1.0);
-      underArch.position.set(
-        side * (br.halfWidth - 0.7),
-        -span * 0.25,
-        (br.startDist + br.endDist) * 0.5
-      );
-      brGroup.add(underArch);
+    for (const side of [-1, 1] as const) {
+      for (let bayIdx = 0; bayIdx < bayDefs.length; bayIdx++) {
+        const bay = bayDefs[bayIdx];
+        const bayRadius = (bay.a1 - bay.a0) * 0.5;
+        const bayMid = (bay.a0 + bay.a1) * 0.5;
+        const bayDeckY = Math.sin(((bayMid - br.startDist) / span) * Math.PI) * br.archHeight;
+        const bayRise = bayIdx === 1 ? 8.2 : 5.4;
+        const underArch = new THREE.Mesh(bayArchGeos[bayIdx], slateFloorMat);
+        underArch.rotation.y = Math.PI * 0.5;
+        underArch.scale.set(1.0, bayRise / bayRadius, 1.0);
+        underArch.position.set(
+          side * (br.halfWidth - 0.35),
+          bayDeckY - 0.65 - bayRise,
+          bayMid
+        );
+        brGroup.add(underArch);
+      }
 
       for (let ic = 0; ic < 5; ic++) {
         const icAlong = br.startDist + 7.5 + ic * ((span - 14.0) / 4);
         const icicle = new THREE.Mesh(icicleGeo, cyanCrystalMat);
-        icicle.position.set(side * (br.halfWidth + 0.15), -2.2 - (ic % 2) * 0.6, icAlong);
+        icicle.position.set(side * (br.halfWidth + 0.15), -2.1 - (ic % 2) * 0.7, icAlong);
         icicle.scale.set(0.9 + (ic % 3) * 0.2, 0.8 + (ic % 2) * 0.5, 0.9 + (ic % 3) * 0.2);
         brGroup.add(icicle);
       }
     }
 
-    // Ruined Ceremonial Stone Archway Framing Each Bridge Approach near the Plaza
-    const archPillarGeo = new THREE.BoxGeometry(1.45, 7.6, 1.65);
-    const archLintelGeo = new THREE.BoxGeometry(br.halfWidth * 2 + 3.6, 1.35, 1.8);
-    disposableGeometries.push(archPillarGeo, archLintelGeo);
-    const archAlong = br.startDist + 5.2;
-    const archDeckY = Math.sin(((archAlong - br.startDist) / span) * Math.PI) * br.archHeight;
-    for (const side of [-1, 1]) {
-      const aPillar = new THREE.Mesh(archPillarGeo, graniteStoneMat);
-      aPillar.position.set(side * (br.halfWidth + 0.85), archDeckY + 3.8, archAlong);
-      aPillar.castShadow = !isSoftwareGl;
-      aPillar.receiveShadow = true;
-      brGroup.add(aPillar);
+    // Sculpted Horned Dragon Wyrm-Gate Archways Framing Bridge Plaza & Rim Entrances
+    const gateBaseGeo = new THREE.CylinderGeometry(1.1, 1.35, 1.2, 6);
+    const gatePillarGeo = new THREE.CylinderGeometry(0.66, 0.86, 7.6, 6);
+    const gateCapGeo = new THREE.CylinderGeometry(1.12, 0.82, 0.9, 6);
+    const gateArchCurveGeo = new THREE.TorusGeometry(br.halfWidth + 0.85, 0.62, 7, 20, Math.PI);
+    const gateHornGeo = new THREE.ConeGeometry(0.55, 3.8, 5);
+    const gateKeystoneGeo = new THREE.OctahedronGeometry(0.95, 0);
+    disposableGeometries.push(
+      gateBaseGeo,
+      gatePillarGeo,
+      gateCapGeo,
+      gateArchCurveGeo,
+      gateHornGeo,
+      gateKeystoneGeo
+    );
+
+    for (const archAlong of [br.startDist + 4.8, br.endDist - 4.6]) {
+      const archDeckY = Math.sin(((archAlong - br.startDist) / span) * Math.PI) * br.archHeight;
+      for (const side of [-1, 1] as const) {
+        const px = side * (br.halfWidth + 0.85);
+        const gBase = new THREE.Mesh(gateBaseGeo, graniteStoneMat);
+        gBase.position.set(px, archDeckY + 0.6, archAlong);
+        brGroup.add(gBase);
+
+        const gPillar = new THREE.Mesh(gatePillarGeo, obsidianMat);
+        gPillar.position.set(px, archDeckY + 4.4, archAlong);
+        gPillar.castShadow = !isSoftwareGl;
+        gPillar.receiveShadow = true;
+        brGroup.add(gPillar);
+
+        const gCap = new THREE.Mesh(gateCapGeo, runeGoldMat);
+        gCap.position.set(px, archDeckY + 8.35, archAlong);
+        brGroup.add(gCap);
+
+        // Sweeping upturned Dragon-Wing Horn Eaves flanking the archway crest
+        const gHorn = new THREE.Mesh(gateHornGeo, graniteStoneMat);
+        gHorn.position.set(side * (br.halfWidth + 2.25), archDeckY + 9.45, archAlong);
+        gHorn.rotation.z = side * -0.78;
+        brGroup.add(gHorn);
+
+        const gCrystalTip = new THREE.Mesh(balCapGeo, cyanCrystalMat);
+        gCrystalTip.position.set(side * (br.halfWidth + 3.55), archDeckY + 10.75, archAlong);
+        brGroup.add(gCrystalTip);
+        surfaceCrystals.push(gCrystalTip);
+      }
+
+      const archSpanMesh = new THREE.Mesh(gateArchCurveGeo, slateFloorMat);
+      archSpanMesh.position.set(0, archDeckY + 8.2, archAlong);
+      archSpanMesh.scale.set(1.0, 0.58, 1.0);
+      archSpanMesh.castShadow = !isSoftwareGl;
+      brGroup.add(archSpanMesh);
+
+      const keystone = new THREE.Mesh(gateKeystoneGeo, cyanCrystalMat);
+      keystone.position.set(0, archDeckY + 8.2 + (br.halfWidth + 0.85) * 0.58, archAlong);
+      keystone.scale.set(0.85, 1.35, 0.65);
+      brGroup.add(keystone);
+      surfaceCrystals.push(keystone);
     }
-    const aLintel = new THREE.Mesh(archLintelGeo, slateFloorMat);
-    aLintel.position.set(0, archDeckY + 7.9, archAlong);
-    aLintel.castShadow = !isSoftwareGl;
-    brGroup.add(aLintel);
 
     // Bridgehead Flaming Braziers (plaza & outer rim ends) + Cyan Crystal Accents
     const perpX = -br.dirZ;
     const perpZ = br.dirX;
     for (const endDist of [br.startDist + 1.2, br.endDist - 1.5]) {
-      for (const side of [-1, 1]) {
+      for (const side of [-1, 1] as const) {
         const bx = br.dirX * endDist + perpX * side * (br.halfWidth + 0.85);
         const bz = br.dirZ * endDist + perpZ * side * (br.halfWidth + 0.85);
         addFlamingBrazier(bx, 0.0, bz, br.id === 'south' && endDist > 60 && side === 1);
@@ -1057,23 +1198,14 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     }
   }
 
-  // D. Deep Crater Glacial Pool + Chasm Mist + 4 Rock-Framed Cascading Mountain Waterfalls
-  const craterPoolLocalY = DRAGON_PORTAL_SHRINE_POS.craterWaterY - DRAGON_PORTAL_SHRINE_POS.targetH;
+  // D. Deep Crater Glacial Pool + Chasm Mist + 4 Towering Cliff-Proud Mountain Waterfalls + Ice Spires
   const craterPoolGeo = new THREE.CircleGeometry(84.0, 48);
   craterPoolGeo.rotateX(-Math.PI * 0.5);
-  const craterMistGeo = new THREE.PlaneGeometry(184.0, 184.0);
+  const craterMistGeo = new THREE.CircleGeometry(82.0, 48);
   craterMistGeo.rotateX(-Math.PI * 0.5);
-  const waterfallUpperGeo = new THREE.PlaneGeometry(13.5, 32.0, 1, 6);
-  const waterfallLowerGeo = new THREE.PlaneGeometry(16.5, 34.0, 1, 6);
-  const waterfallSplashGeo = new THREE.RingGeometry(1.5, 11.5, 24);
+  const waterfallSplashGeo = new THREE.RingGeometry(1.8, 15.0, 24);
   waterfallSplashGeo.rotateX(-Math.PI * 0.5);
-  disposableGeometries.push(
-    craterPoolGeo,
-    craterMistGeo,
-    waterfallUpperGeo,
-    waterfallLowerGeo,
-    waterfallSplashGeo
-  );
+  disposableGeometries.push(craterPoolGeo, craterMistGeo, waterfallSplashGeo);
 
   const craterPoolMesh = new THREE.Mesh(craterPoolGeo, craterPoolMat);
   craterPoolMesh.position.y = craterPoolLocalY;
@@ -1083,11 +1215,9 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
   craterMistMesh.position.y = craterPoolLocalY + 5.8;
   surfaceShrineGroup.add(craterMistMesh);
 
-  // 4 Rock-Framed Cascading Waterfalls pouring continuously down the crater cliffs into the glacial pool
-  const WATERFALL_ANGLES = [-2.58, -1.92, 1.92, 2.58] as const;
-  const sampleWaterfallGroundLocalY = (ang: number, dist: number): number => {
-    const lx = Math.sin(ang) * dist;
-    const lz = Math.cos(ang) * dist;
+  // 4 Towering Cascading Waterfalls pouring from high northern mountain ridges well clear of rock wall
+  const WATERFALL_ANGLES = [-2.78, -2.38, 2.38, 2.78] as const;
+  const sampleWaterfallGroundLocalY = (lx: number, lz: number): number => {
     const wx =
       DRAGON_PORTAL_SHRINE_POS.x +
       lx * Math.cos(DRAGON_PORTAL_SHRINE_POS.shrineYaw) +
@@ -1099,44 +1229,279 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     return surfaceDragonShrineTerrainHeightAt(wx, wz, 28.0) - DRAGON_PORTAL_SHRINE_POS.targetH;
   };
 
+  const buildWaterfallRibbonGeometry = (
+    ang: number,
+    rTop: number,
+    rBot: number,
+    wTop: number,
+    wBot: number,
+    rows: number
+  ): THREE.BufferGeometry => {
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+    const cols = 6;
+    const sinA = Math.sin(ang);
+    const cosA = Math.cos(ang);
+    const tanX = cosA;
+    const tanZ = -sinA;
+    const rLip = 93.0;
+    const sampleMaxGroundLocalY = (cx: number, cz: number): number =>
+      Math.max(
+        sampleWaterfallGroundLocalY(cx, cz),
+        sampleWaterfallGroundLocalY(cx + 4.5, cz),
+        sampleWaterfallGroundLocalY(cx - 4.5, cz),
+        sampleWaterfallGroundLocalY(cx, cz + 4.5),
+        sampleWaterfallGroundLocalY(cx, cz - 4.5)
+      );
+    const lipCrestY =
+      Math.max(
+        sampleMaxGroundLocalY(sinA * (rLip + 4.0), cosA * (rLip + 4.0)),
+        sampleMaxGroundLocalY(sinA * (rLip + 11.0), cosA * (rLip + 11.0)) * 0.9
+      ) + 6.4;
+
+    for (let rIdx = 0; rIdx <= rows; rIdx++) {
+      const t = rIdx / rows;
+      const rad = rTop + (rBot - rTop) * t;
+      const halfW = (wTop + (wBot - wTop) * t) * 0.5;
+
+      for (let cIdx = 0; cIdx <= cols; cIdx++) {
+        const u = cIdx / cols;
+        const offset = (u - 0.5) * 2.0 * halfW;
+        const archForward = Math.sin(u * Math.PI) * 3.0;
+        const px = sinA * (rad - archForward) + tanX * offset;
+        const pz = cosA * (rad - archForward) + tanZ * offset;
+        const terrainAtVertexY = sampleMaxGroundLocalY(px, pz) + 6.2;
+
+        let yVal: number;
+        if (rIdx === rows) {
+          yVal = craterPoolLocalY - 1.6;
+        } else if (rad >= rLip) {
+          // Upper mountain cascade clearing coarse ridge triangles cleanly down to the cliff lip
+          const upperT = (rTop - rad) / Math.max(1, rTop - rLip);
+          const ridgeAheadY = sampleMaxGroundLocalY(sinA * (rad + 5.0), cosA * (rad + 5.0)) + 6.2;
+          yVal = Math.max(terrainAtVertexY, ridgeAheadY * (1 - upperT * 0.15) + lipCrestY * (upperT * 0.15));
+        } else {
+          // Parabolic free-fall arc leaping forward off the cliff lip straight into the crater lake
+          const fallT = Math.min(1, Math.max(0, (rLip - rad) / Math.max(1, rLip - rBot)));
+          const fallArc = Math.pow(fallT, 2.35);
+          const freeFallY = lipCrestY * (1 - fallArc) + (craterPoolLocalY - 1.6) * fallArc;
+          yVal = Math.max(freeFallY, terrainAtVertexY);
+        }
+
+        positions.push(px, yVal, pz);
+        uvs.push(u, 1.0 - t);
+      }
+    }
+
+    const rowStride = cols + 1;
+    for (let rIdx = 0; rIdx < rows; rIdx++) {
+      for (let cIdx = 0; cIdx < cols; cIdx++) {
+        const a = rIdx * rowStride + cIdx;
+        const b = a + 1;
+        const c = a + rowStride;
+        const d = c + 1;
+        indices.push(a, c, b, b, c, d);
+      }
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    return geo;
+  };
+
   for (let w = 0; w < WATERFALL_ANGLES.length; w++) {
     const ang = WATERFALL_ANGLES[w];
-    const dTop = 102.0;
-    const dMid = 83.0;
-    const dBot = 64.5;
-    const yTop = Math.max(craterPoolLocalY + 42.0, sampleWaterfallGroundLocalY(ang, dTop) + 1.0);
-    const yMid = Math.max(craterPoolLocalY + 20.0, sampleWaterfallGroundLocalY(ang, dMid) + 2.8);
-    const yBot = craterPoolLocalY - 1.5;
-
-    // Span a sloped waterfall curtain cleanly from (r0, y0) down to (r1, y1) along radial angle
-    const placeSlopedWaterfall = (
-      geo: THREE.PlaneGeometry,
-      r0: number,
-      y0: number,
-      r1: number,
-      y1: number,
-      planeHeight: number
-    ) => {
-      const dr = r0 - r1; // horizontal inward advance toward crater center
-      const dy = y0 - y1;
-      const spanLen = Math.hypot(dr, dy);
-      const tiltPitch = Math.atan2(dr, dy); // negative X pitch leans top back (+r) and bottom forward (-r)
-      const mesh = new THREE.Mesh(geo, glacialWaterfallMat);
-      const rMid = (r0 + r1) * 0.5;
-      mesh.position.set(Math.sin(ang) * rMid, (y0 + y1) * 0.5, Math.cos(ang) * rMid);
-      mesh.scale.y = spanLen / planeHeight;
-      mesh.rotation.order = 'YXZ';
-      mesh.rotation.y = ang + Math.PI; // face inward toward shrine center
-      mesh.rotation.x = -tiltPitch;
-      surfaceShrineGroup.add(mesh);
-    };
-
-    placeSlopedWaterfall(waterfallUpperGeo, dTop, yTop, dMid, yMid - 2.0, 32.0);
-    placeSlopedWaterfall(waterfallLowerGeo, dMid + 1.5, yMid + 1.0, dBot, yBot, 34.0);
+    const rTop = 132.0;
+    const rBot = 65.0;
+    const wfGeo = buildWaterfallRibbonGeometry(ang, rTop, rBot, 16.5, 22.0, 24);
+    disposableGeometries.push(wfGeo);
+    const wfMesh = new THREE.Mesh(wfGeo, glacialWaterfallMat);
+    surfaceShrineGroup.add(wfMesh);
 
     const splashMesh = new THREE.Mesh(waterfallSplashGeo, craterMistMat);
-    splashMesh.position.set(Math.sin(ang) * (dBot - 1.0), craterPoolLocalY + 0.35, Math.cos(ang) * (dBot - 1.0));
+    splashMesh.position.set(Math.sin(ang) * rBot, craterPoolLocalY + 0.4, Math.cos(ang) * rBot);
     surfaceShrineGroup.add(splashMesh);
+  }
+
+  // Crater Plunge Boulders & Glacial Crystal Ice Spires (backed by DRAGON_SHRINE_CRATER_ICE_FORMATIONS colliders)
+  const plungeBoulderGeo = new THREE.DodecahedronGeometry(1.0, 1);
+  const iceSpireConeGeo = new THREE.ConeGeometry(1.0, 1.0, 6);
+  disposableGeometries.push(plungeBoulderGeo, iceSpireConeGeo);
+  const craterFloorLocalY = DRAGON_PORTAL_SHRINE_POS.craterFloorY - DRAGON_PORTAL_SHRINE_POS.targetH;
+
+  for (let fIdx = 0; fIdx < DRAGON_SHRINE_CRATER_ICE_FORMATIONS.length; fIdx++) {
+    const form = DRAGON_SHRINE_CRATER_ICE_FORMATIONS[fIdx];
+    const fGrp = new THREE.Group();
+    fGrp.position.set(form.lx, craterFloorLocalY, form.lz);
+    surfaceShrineGroup.add(fGrp);
+
+    if (form.kind === 'plunge_rock') {
+      const mainRock = new THREE.Mesh(plungeBoulderGeo, graniteStoneMat);
+      mainRock.scale.set(form.radius, form.height * 0.55, form.radius * 0.9);
+      mainRock.position.y = form.height * 0.42;
+      mainRock.rotation.y = fIdx * 1.1;
+      mainRock.receiveShadow = true;
+      fGrp.add(mainRock);
+
+      const iceCap = new THREE.Mesh(iceSpireConeGeo, cyanCrystalMat);
+      iceCap.scale.set(form.radius * 0.55, form.height * 0.65, form.radius * 0.55);
+      iceCap.position.set(form.radius * 0.25, form.height * 0.72, -form.radius * 0.18);
+      iceCap.rotation.z = -0.22;
+      fGrp.add(iceCap);
+    } else {
+      const baseIce = new THREE.Mesh(plungeBoulderGeo, slateFloorMat);
+      baseIce.scale.set(form.radius * 1.1, 1.4, form.radius * 1.05);
+      baseIce.position.y = 0.85;
+      fGrp.add(baseIce);
+
+      const mainSpire = new THREE.Mesh(iceSpireConeGeo, cyanCrystalMat);
+      mainSpire.scale.set(form.radius * 0.72, form.height, form.radius * 0.72);
+      mainSpire.position.y = form.height * 0.5 + 0.5;
+      mainSpire.rotation.y = fIdx * 0.9;
+      fGrp.add(mainSpire);
+
+      const subSpire = new THREE.Mesh(iceSpireConeGeo, violetCrystalMat);
+      subSpire.scale.set(form.radius * 0.45, form.height * 0.62, form.radius * 0.45);
+      subSpire.position.set(form.radius * 0.45, form.height * 0.35 + 0.5, form.radius * 0.2);
+      subSpire.rotation.z = -0.35;
+      fGrp.add(subSpire);
+    }
+  }
+
+  // D2. Crater Lake Escape Routes: 2 Sanctuary Pier Ladders + Rescue Docks & Walkable SE Cliff Stairway
+  const dockDeckGeo = new THREE.BoxGeometry(4.2, 1.05, 3.4);
+  const dockPilingGeo = new THREE.CylinderGeometry(0.24, 0.28, 4.5, 7);
+  const ladderRailGeo = new THREE.BoxGeometry(0.14, 28.4, 0.16);
+  const ladderRungGeo = new THREE.CylinderGeometry(0.065, 0.065, 0.88, 6);
+  ladderRungGeo.rotateZ(Math.PI * 0.5);
+  const ladderArchPostGeo = new THREE.BoxGeometry(0.22, 1.35, 0.22);
+  disposableGeometries.push(dockDeckGeo, dockPilingGeo, ladderRailGeo, ladderRungGeo, ladderArchPostGeo);
+
+  for (let lIdx = 0; lIdx < DRAGON_SHRINE_CRATER_LADDERS.length; lIdx++) {
+    const lad = DRAGON_SHRINE_CRATER_LADDERS[lIdx];
+    const dockLocalY = lad.dockY - DRAGON_PORTAL_SHRINE_POS.targetH;
+
+    // Stone & Timber Rescue Dock anchored into the crater floor
+    const dockGrp = new THREE.Group();
+    dockGrp.position.set(lad.dockCenterLx, dockLocalY, lad.dockCenterLz);
+    dockGrp.rotation.y = lad.localYaw;
+    surfaceShrineGroup.add(dockGrp);
+
+    const dockDeck = new THREE.Mesh(dockDeckGeo, graniteStoneMat);
+    dockDeck.position.y = -0.525;
+    dockDeck.receiveShadow = true;
+    dockGrp.add(dockDeck);
+
+    for (const px of [-1.75, 1.75]) {
+      for (const pz of [-1.3, 1.3]) {
+        const piling = new THREE.Mesh(dockPilingGeo, obsidianMat);
+        piling.position.set(px, -2.25, pz);
+        dockGrp.add(piling);
+      }
+    }
+
+    // Warm Dockside Beacon Lantern so falling players spot the ladders immediately from the lake
+    const dockLamp = new THREE.Mesh(new THREE.OctahedronGeometry(0.35, 0), flameCoreMat);
+    dockLamp.position.set(lad.lx < 0 ? -1.55 : 1.55, 1.45, 1.1);
+    const dockLampPost = new THREE.Mesh(ladderArchPostGeo, obsidianMat);
+    dockLampPost.position.set(lad.lx < 0 ? -1.55 : 1.55, 0.65, 1.1);
+    dockGrp.add(dockLamp, dockLampPost);
+    disposableGeometries.push(dockLamp.geometry);
+    registerPortalLight(
+      dockGrp,
+      lad.lx < 0 ? -1.55 : 1.55,
+      1.65,
+      1.1,
+      0xffb347,
+      4.2,
+      26,
+      false
+    );
+
+    // Full-Height Climbable Sanctuary Ladder hugging the pier wall from dock up to Plaza
+    const ladGrp = new THREE.Group();
+    ladGrp.position.set(lad.lx, 0, lad.lz);
+    ladGrp.rotation.y = lad.localYaw;
+    surfaceShrineGroup.add(ladGrp);
+
+    const ladHeight = DRAGON_PORTAL_SHRINE_POS.targetH - lad.minY + 0.6;
+    const ladCenterY = (lad.minY - DRAGON_PORTAL_SHRINE_POS.targetH + 0.6) * 0.5;
+    for (const side of [-0.46, 0.46]) {
+      const rail = new THREE.Mesh(ladderRailGeo, obsidianMat);
+      rail.position.set(side, ladCenterY, 0.22);
+      rail.scale.y = ladHeight / 28.4;
+      ladGrp.add(rail);
+
+      const topGrab = new THREE.Mesh(ladderArchPostGeo, runeGoldMat);
+      topGrab.position.set(side, 0.65, 0.22);
+      ladGrp.add(topGrab);
+    }
+
+    const rungCount = Math.floor(ladHeight / 0.48);
+    for (let r = 0; r < rungCount; r++) {
+      const ry = lad.minY - DRAGON_PORTAL_SHRINE_POS.targetH + 0.35 + r * 0.48;
+      const rung = new THREE.Mesh(ladderRungGeo, runeGoldMat);
+      rung.position.set(0, ry, 0.22);
+      ladGrp.add(rung);
+    }
+  }
+
+  // Walkable Carved Granite Cliffside Stairway & Lakeside Jetty ascending the SE crater slope
+  {
+    const stair = DRAGON_SHRINE_CRATER_STAIRWAY;
+    const stairGrp = new THREE.Group();
+    stairGrp.rotation.y = stair.angleRad;
+    surfaceShrineGroup.add(stairGrp);
+
+    const jettyLocalY = stair.jettyHeightY - DRAGON_PORTAL_SHRINE_POS.targetH;
+    const jettyLen = stair.stairStartRadius - stair.jettyStartRadius + 1.0;
+    const jettyDeckGeo = new THREE.BoxGeometry(stair.halfWidth * 2 + 0.4, 0.85, jettyLen);
+    const treadCount = 46;
+    const stairSpan = stair.stairEndRadius - stair.stairStartRadius;
+    const stepDepth = stairSpan / treadCount + 0.28;
+    const stepGeo = new THREE.BoxGeometry(stair.halfWidth * 2, 1.35, stepDepth);
+    const kerbGeo = new THREE.BoxGeometry(0.32, 0.38, stepDepth);
+    disposableGeometries.push(jettyDeckGeo, stepGeo, kerbGeo);
+
+    const jettyDeck = new THREE.Mesh(jettyDeckGeo, slateFloorMat);
+    jettyDeck.position.set(0, jettyLocalY - 0.425, (stair.jettyStartRadius + stair.stairStartRadius) * 0.5);
+    jettyDeck.receiveShadow = true;
+    stairGrp.add(jettyDeck);
+
+    for (const px of [-stair.halfWidth + 0.3, stair.halfWidth - 0.3]) {
+      const jPile = new THREE.Mesh(dockPilingGeo, obsidianMat);
+      jPile.position.set(px, jettyLocalY - 1.6, stair.jettyStartRadius + 0.6);
+      stairGrp.add(jPile);
+    }
+
+    for (let st = 0; st < treadCount; st++) {
+      const t = (st + 0.5) / treadCount;
+      const rAlong = stair.stairStartRadius + t * stairSpan;
+      const treadLocalY = jettyLocalY * (1 - t);
+      const tread = new THREE.Mesh(stepGeo, st % 2 === 0 ? graniteStoneMat : slateFloorMat);
+      tread.position.set(0, treadLocalY - 0.675, rAlong);
+      tread.receiveShadow = true;
+      stairGrp.add(tread);
+
+      for (const side of [-1, 1] as const) {
+        const kerb = new THREE.Mesh(kerbGeo, obsidianMat);
+        kerb.position.set(side * (stair.halfWidth - 0.1), treadLocalY + 0.16, rAlong);
+        stairGrp.add(kerb);
+      }
+
+      if (st === 0 || st === 15 || st === 30 || st === treadCount - 2) {
+        const sPost = new THREE.Mesh(ladderArchPostGeo, obsidianMat);
+        sPost.position.set(stair.halfWidth + 0.15, treadLocalY + 0.72, rAlong);
+        const sLamp = new THREE.Mesh(new THREE.OctahedronGeometry(0.3, 0), flameCoreMat);
+        sLamp.position.set(stair.halfWidth + 0.15, treadLocalY + 1.48, rAlong);
+        disposableGeometries.push(sLamp.geometry);
+        stairGrp.add(sPost, sLamp);
+      }
+    }
   }
 
   // E. Snow-Dusted Alpine Pine Trees Grounded Safely on Outer Mountain Slopes (InstancedMesh)
@@ -1168,16 +1533,35 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
       const ang = (i / count) * Math.PI * 2 + r * 0.41;
       const lx = Math.sin(ang) * rad;
       const lz = Math.cos(ang) * rad;
-      // Keep southern approach gorge and bridgeheads unobstructed
-      if (lz > 75 && Math.abs(lx) < 19.0) continue;
-      if (Math.abs(lx) > 84 && Math.abs(lz) < 13.0) continue;
+      const dLocal = Math.hypot(lx, lz);
+      const angSouth = Math.abs(Math.atan2(lx, lz));
+      // Keep circumferential mountain passes, southern approach, outer ramps, and house clearings unobstructed
+      if (dLocal >= 89.0 && dLocal <= 126.0 && angSouth < 1.88) continue;
+      if (lz > 75 && Math.abs(lx) < 24.0) continue;
+      if (Math.abs(lx) > 84 && Math.abs(lz) < 16.0) continue;
+      if (
+        DRAGON_SHRINE_PASS_HOUSES.some((hh) => Math.hypot(lx - hh.lx, lz - hh.lz) < 14.0)
+      ) {
+        continue;
+      }
+      const passCfg = DRAGON_SHRINE_CIRCUMFERENTIAL_PASS;
+      const nearSideRamp = [
+        [passCfg.westRampStart, passCfg.westRampEnd],
+        [passCfg.eastRampStart, passCfg.eastRampEnd],
+      ].some(([a, b]) => {
+        const vx = b.lx - a.lx;
+        const vz = b.lz - a.lz;
+        const tSeg = Math.max(0, Math.min(1, ((lx - a.lx) * vx + (lz - a.lz) * vz) / (vx * vx + vz * vz)));
+        return Math.hypot(lx - (a.lx + vx * tSeg), lz - (a.lz + vz * tSeg)) < 16.0;
+      });
+      if (nearSideRamp) continue;
       const wx = DRAGON_PORTAL_SHRINE_POS.x + lx * Math.cos(shrineYaw) + lz * Math.sin(shrineYaw);
       const wz = DRAGON_PORTAL_SHRINE_POS.z - lx * Math.sin(shrineYaw) + lz * Math.cos(shrineYaw);
       if (surfaceDragonShrineHeightAt(wx, wz) !== null) continue;
       const { yCenter, yMin, yMax } = sampleSlopeAnchor(lx, lz);
       // Skip sheer cliff faces where coarse terrain chunk triangles diverge from analytical curve
       if (yMax - yMin > 6.5) continue;
-      if (yCenter < DRAGON_PORTAL_SHRINE_POS.targetH - 1.0 || yCenter > 84.0) continue;
+      if (yCenter < DRAGON_PORTAL_SHRINE_POS.targetH - 1.0 || yCenter > 88.0) continue;
       const scale = 1.05 + ((i * 7 + r * 11) % 7) * 0.14;
       pinePositions.push({
         lx,
@@ -1512,6 +1896,250 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     false
   );
   surfacePortalLight.userData.isSurfaceDragonPortalLight = true;
+
+  // G. 10 Waystone Lantern Posts & 4 Enterable Alpine Houses (clean rim with zero dashed strips)
+  const timberMat = new THREE.MeshStandardMaterial({
+    color: 0x523624,
+    roughness: 0.86,
+    metalness: 0.04,
+  });
+  const warmWindowMat = new THREE.MeshStandardMaterial({
+    color: 0xffd28a,
+    emissive: 0xff9b38,
+    emissiveIntensity: 1.35,
+    roughness: 0.25,
+    metalness: 0.08,
+  });
+  const hearthGlowMat = new THREE.MeshBasicMaterial({
+    color: 0xffb347,
+  });
+  disposableMaterials.push(timberMat, warmWindowMat, hearthGlowMat);
+
+  const rimPostPlinthGeo = new THREE.CylinderGeometry(0.46, 0.58, 0.65, 6);
+  const rimPostShaftGeo = new THREE.BoxGeometry(0.36, 2.25, 0.36);
+  const rimLanternCoreGeo = new THREE.BoxGeometry(0.54, 0.52, 0.54);
+  const rimLanternCapGeo = new THREE.ConeGeometry(0.62, 0.48, 4);
+  disposableGeometries.push(
+    rimPostPlinthGeo,
+    rimPostShaftGeo,
+    rimLanternCoreGeo,
+    rimLanternCapGeo
+  );
+
+  for (let i = 0; i < DRAGON_SHRINE_PASS_LANTERNS.length; i++) {
+    const lt = DRAGON_SHRINE_PASS_LANTERNS[i];
+    const wx =
+      DRAGON_PORTAL_SHRINE_POS.x +
+      lt.lx * Math.cos(shrineYaw) +
+      lt.lz * Math.sin(shrineYaw);
+    const wz =
+      DRAGON_PORTAL_SHRINE_POS.z -
+      lt.lx * Math.sin(shrineYaw) +
+      lt.lz * Math.cos(shrineYaw);
+    const localGroundY =
+      surfaceDragonShrineTerrainHeightAt(wx, wz, DRAGON_PORTAL_SHRINE_POS.targetH) -
+      DRAGON_PORTAL_SHRINE_POS.targetH;
+
+    const lGrp = new THREE.Group();
+    lGrp.name = `dragon-shrine-pass-lantern-${lt.id}`;
+    lGrp.position.set(lt.lx, localGroundY, lt.lz);
+
+    const plinth = new THREE.Mesh(rimPostPlinthGeo, graniteStoneMat);
+    plinth.position.y = 0.25;
+    plinth.castShadow = !isSoftwareGl;
+    plinth.receiveShadow = true;
+    lGrp.add(plinth);
+
+    const shaft = new THREE.Mesh(rimPostShaftGeo, timberMat);
+    shaft.position.y = 1.65;
+    shaft.castShadow = !isSoftwareGl;
+    lGrp.add(shaft);
+
+    const lampCore = new THREE.Mesh(rimLanternCoreGeo, warmWindowMat);
+    lampCore.position.y = 2.95;
+    lGrp.add(lampCore);
+
+    const lampCap = new THREE.Mesh(rimLanternCapGeo, slateFloorMat);
+    lampCap.position.y = 3.42;
+    lampCap.rotation.y = Math.PI * 0.25;
+    lGrp.add(lampCap);
+
+    surfaceShrineGroup.add(lGrp);
+    registerPortalLight(surfaceShrineGroup, lt.lx, localGroundY + 2.95, lt.lz, 0xffa84c, 3.2, 22, false);
+  }
+
+  // Four Enterable Nordic-Alpine Mountain-Pass Houses flanking bridgeheads & circumferential passes
+  for (let hIdx = 0; hIdx < DRAGON_SHRINE_PASS_HOUSES.length; hIdx++) {
+    const hh = DRAGON_SHRINE_PASS_HOUSES[hIdx];
+    const hGroup = new THREE.Group();
+    hGroup.name = `dragon-shrine-pass-house-${hh.id}`;
+    hGroup.position.set(hh.lx, 0, hh.lz);
+    hGroup.rotation.y = hh.localYaw;
+    surfaceShrineGroup.add(hGroup);
+
+    const fOff = hh.floorOffsetY;
+    const wH = hh.wallHeight;
+    const rH = hh.roofHeight;
+    const wallFullH = fOff + wH;
+    const halfSpanX = hh.halfW;
+    const halfSpanZ = hh.halfD;
+
+    const plinthGeo = new THREE.BoxGeometry(halfSpanX * 2 + 0.3, 1.15, halfSpanZ * 2 + 0.3);
+    const stepGeo = new THREE.BoxGeometry(hh.doorHalfWidth * 2 + 0.9, 0.34, 0.85);
+    const backWallGeo = new THREE.BoxGeometry(halfSpanX * 2, wallFullH, 0.52);
+    const sideWallGeo = new THREE.BoxGeometry(0.52, wallFullH, halfSpanZ * 2);
+    const frontWingW = halfSpanX - hh.doorHalfWidth;
+    const frontWingGeo = new THREE.BoxGeometry(frontWingW, wallFullH, 0.52);
+    const lintelGeo = new THREE.BoxGeometry(hh.doorHalfWidth * 2 + 0.7, 0.72, 0.66);
+    const cornerBeamGeo = new THREE.BoxGeometry(0.32, wallFullH + 0.1, 0.32);
+    const windowGeo = new THREE.BoxGeometry(0.62, 1.05, 1.15);
+    const frontWinGeo = new THREE.BoxGeometry(0.95, 0.95, 0.62);
+    const chimneyGeo = new THREE.BoxGeometry(1.15, wH + rH + 1.35, 0.95);
+    const hearthBaseGeo = new THREE.BoxGeometry(1.45, 0.42, 0.9);
+    const benchGeo = new THREE.BoxGeometry(0.72, 0.44, 2.2);
+    const tableGeo = new THREE.BoxGeometry(0.85, 0.76, 1.65);
+
+    const roofPitch = Math.atan2(rH, halfSpanX + 0.55);
+    const roofSlopeLen = Math.hypot(halfSpanX + 0.55, rH) + 0.35;
+    const roofSlopeGeo = new THREE.BoxGeometry(roofSlopeLen, 0.28, halfSpanZ * 2 + 0.9);
+    const roofSnowGeo = new THREE.BoxGeometry(roofSlopeLen + 0.08, 0.18, halfSpanZ * 2 + 0.82);
+    const ridgeBeamGeo = new THREE.BoxGeometry(0.38, 0.38, halfSpanZ * 2 + 1.05);
+
+    const gableShape = new THREE.Shape();
+    gableShape.moveTo(-halfSpanX, 0);
+    gableShape.lineTo(halfSpanX, 0);
+    gableShape.lineTo(0, rH);
+    gableShape.closePath();
+    const gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: 0.46, bevelEnabled: false });
+
+    disposableGeometries.push(
+      plinthGeo,
+      stepGeo,
+      backWallGeo,
+      sideWallGeo,
+      frontWingGeo,
+      lintelGeo,
+      cornerBeamGeo,
+      windowGeo,
+      frontWinGeo,
+      chimneyGeo,
+      hearthBaseGeo,
+      benchGeo,
+      tableGeo,
+      roofSlopeGeo,
+      roofSnowGeo,
+      ridgeBeamGeo,
+      gableGeo
+    );
+
+    const plinthMesh = new THREE.Mesh(plinthGeo, slateFloorMat);
+    plinthMesh.position.set(0, fOff - 0.575, 0);
+    plinthMesh.receiveShadow = true;
+    hGroup.add(plinthMesh);
+
+    const stepMesh = new THREE.Mesh(stepGeo, graniteStoneMat);
+    stepMesh.position.set(0, 0.17, halfSpanZ + 0.42);
+    stepMesh.receiveShadow = true;
+    hGroup.add(stepMesh);
+
+    const backWall = new THREE.Mesh(backWallGeo, graniteStoneMat);
+    backWall.position.set(0, wallFullH * 0.5, -halfSpanZ + 0.26);
+    backWall.castShadow = !isSoftwareGl;
+    backWall.receiveShadow = true;
+    hGroup.add(backWall);
+
+    const leftWall = new THREE.Mesh(sideWallGeo, graniteStoneMat);
+    leftWall.position.set(-halfSpanX + 0.26, wallFullH * 0.5, 0);
+    leftWall.castShadow = !isSoftwareGl;
+    leftWall.receiveShadow = true;
+    hGroup.add(leftWall);
+
+    const rightWall = new THREE.Mesh(sideWallGeo, graniteStoneMat);
+    rightWall.position.set(halfSpanX - 0.26, wallFullH * 0.5, 0);
+    rightWall.castShadow = !isSoftwareGl;
+    rightWall.receiveShadow = true;
+    hGroup.add(rightWall);
+
+    const frontCenterOffset = (halfSpanX + hh.doorHalfWidth) * 0.5;
+    for (const side of [-1, 1] as const) {
+      const fWall = new THREE.Mesh(frontWingGeo, graniteStoneMat);
+      fWall.position.set(side * frontCenterOffset, wallFullH * 0.5, halfSpanZ - 0.26);
+      fWall.castShadow = !isSoftwareGl;
+      fWall.receiveShadow = true;
+      hGroup.add(fWall);
+
+      const fWin = new THREE.Mesh(frontWinGeo, warmWindowMat);
+      fWin.position.set(side * frontCenterOffset, fOff + 2.05, halfSpanZ - 0.25);
+      hGroup.add(fWin);
+
+      const sWin = new THREE.Mesh(windowGeo, warmWindowMat);
+      sWin.position.set(side * (halfSpanX - 0.25), fOff + 2.05, 0.15);
+      hGroup.add(sWin);
+
+      for (const zSide of [-1, 1] as const) {
+        const post = new THREE.Mesh(cornerBeamGeo, timberMat);
+        post.position.set(side * (halfSpanX - 0.12), wallFullH * 0.5, zSide * (halfSpanZ - 0.12));
+        hGroup.add(post);
+      }
+    }
+
+    const lintel = new THREE.Mesh(lintelGeo, timberMat);
+    lintel.position.set(0, wallFullH - 0.36, halfSpanZ - 0.25);
+    lintel.castShadow = !isSoftwareGl;
+    hGroup.add(lintel);
+
+    const porchLantern = new THREE.Mesh(rimLanternCoreGeo, warmWindowMat);
+    porchLantern.scale.setScalar(0.55);
+    porchLantern.position.set(0, fOff + 3.05, halfSpanZ + 0.28);
+    hGroup.add(porchLantern);
+
+    const chimney = new THREE.Mesh(chimneyGeo, graniteStoneMat);
+    chimney.position.set(-halfSpanX + 1.35, (wH + rH + 1.35) * 0.5, -halfSpanZ + 0.55);
+    chimney.castShadow = !isSoftwareGl;
+    hGroup.add(chimney);
+
+    const hearthFire = new THREE.Mesh(hearthBaseGeo, hearthGlowMat);
+    hearthFire.position.set(-halfSpanX + 1.35, fOff + 0.21, -halfSpanZ + 0.92);
+    hGroup.add(hearthFire);
+
+    const bench = new THREE.Mesh(benchGeo, timberMat);
+    bench.position.set(halfSpanX - 0.95, fOff + 0.22, -0.5);
+    hGroup.add(bench);
+
+    const table = new THREE.Mesh(tableGeo, timberMat);
+    table.position.set(halfSpanX - 0.95, fOff + 0.38, 1.0);
+    hGroup.add(table);
+
+    for (const side of [-1, 1] as const) {
+      const slopeGrp = new THREE.Group();
+      slopeGrp.position.set(
+        side * (halfSpanX * 0.5 + 0.22),
+        wallFullH + rH * 0.5 - 0.12,
+        0
+      );
+      slopeGrp.rotation.z = -side * roofPitch;
+      const roofPanel = new THREE.Mesh(roofSlopeGeo, timberMat);
+      roofPanel.castShadow = !isSoftwareGl;
+      roofPanel.receiveShadow = true;
+      slopeGrp.add(roofPanel);
+
+      const snowPanel = new THREE.Mesh(roofSnowGeo, snowCapMat);
+      snowPanel.position.y = 0.21;
+      snowPanel.receiveShadow = true;
+      slopeGrp.add(snowPanel);
+      hGroup.add(slopeGrp);
+
+      const gable = new THREE.Mesh(gableGeo, timberMat);
+      gable.position.set(0, wallFullH - 0.05, side < 0 ? -halfSpanZ + 0.04 : halfSpanZ - 0.5);
+      hGroup.add(gable);
+    }
+
+    const ridgeBeam = new THREE.Mesh(ridgeBeamGeo, goldInlayMat);
+    ridgeBeam.position.set(0, wallFullH + rH + 0.08, 0);
+    hGroup.add(ridgeBeam);
+
+    registerPortalLight(hGroup, 0, fOff + 2.6, 0.1, 0xffa64d, 3.8, 18, false);
+  }
 
   // =========================================================================
   // 2. ISOLATED DRAGON MIRROR SANCTUM ("OTHER WORLD") AT DRAGON_REALM_ORIGIN
