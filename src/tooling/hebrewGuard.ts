@@ -19,7 +19,8 @@ import { readFileSync } from 'node:fs';
 export const HEBREW_PATTERN = new RegExp('[\\u0590-\\u05FF\\uFB1D-\\uFB4F]');
 
 /** Files that are not text; they are never read. */
-const BINARY_EXTENSIONS = /\.(png|jpe?g|gif|webp|ico|glb|gltf|bin|woff2?|ttf|otf|mp3|ogg|wav|mp4|webm|pdf|zip)$/i;
+const BINARY_EXTENSIONS =
+  /\.(png|jpe?g|gif|webp|ico|glb|gltf|bin|wasm|woff2?|ttf|otf|mp3|ogg|wav|mp4|webm|pdf|zip)$/i;
 
 /** Summary: One line with Hebrew in it. */
 export interface IHebrewHit {
@@ -55,6 +56,10 @@ function readContent(file: string, staged: boolean): string | null {
 
 /**
  * Summary: Finds every line with a Hebrew letter in the given files.
+ * Design: Content that holds a NUL byte is binary whatever its name says. Decoding it as UTF-8
+ *         turns arbitrary bytes into arbitrary code points, some of them Hebrew, so it is skipped
+ *         rather than reported. BINARY_EXTENSIONS alone cannot carry this: it goes stale the next
+ *         time a new binary format enters the repository.
  * @param files Repository-relative paths.
  * @param staged When true, reads the staged version of each file instead of the working copy.
  */
@@ -62,7 +67,7 @@ export function findHebrew(files: readonly string[], staged = false): IHebrewHit
   const hits: IHebrewHit[] = [];
   for (const file of files) {
     const content = readContent(file, staged);
-    if (content === null) continue;
+    if (content === null || content.includes('\u0000')) continue;
     content.split('\n').forEach((text, index) => {
       if (HEBREW_PATTERN.test(text)) hits.push({ file, line: index + 1, text: text.trim().slice(0, 140) });
     });
