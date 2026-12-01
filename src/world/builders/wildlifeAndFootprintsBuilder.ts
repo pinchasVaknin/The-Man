@@ -52,6 +52,10 @@ import {
   type IDragonRealmModelAsset,
 } from '../models/structures/dragonRealmAssets';
 import {
+  createDragonFireBreathVfx,
+  type IDragonFireBreathVfx,
+} from '../models/structures/dragonFireBreathVfx';
+import {
   clipEmitsDragonBreath,
   createRealmDragonAnimator,
   resolveSkeletonDragonClip,
@@ -120,6 +124,32 @@ const SKELETON_DRAGON_GROUND_CLEARANCE = 0.12;
 
 /** Seconds a guardian idles before swapping between idle_1 and idle_2. */
 const SKELETON_DRAGON_IDLE_VARIANT_SECONDS = 12.0;
+
+/**
+ * Plume length and far-end radius. The length matches the reach of the damage cone the AI
+ * publishes in `a.fireBreath` (14.5 m), so fire never burns from further than it looks.
+ * The width does not: that cone's 0.34 rad half-angle is a hit tolerance, and drawing it
+ * literally gives a 5 m fan that reads as a cloud. Fire reads as fire when it is a jet, so
+ * the plume keeps the proportions of the forest dragon's breath, well inside the hit cone.
+ */
+const REALM_DRAGON_BREATH_LENGTH = 14.5;
+const REALM_DRAGON_BREATH_SPREAD = 2.75;
+
+/** Jaw position for a guardian with no rig to read a head bone from, in guardian local space. */
+const STATIC_GUARDIAN_JAW_OFFSET = new THREE.Vector3(0, 3.8, 5.0);
+
+/** How far ahead of the jaws the plume starts, so it leaves the mouth rather than the skull. */
+const GUARDIAN_JAW_FORWARD_LEAD = 0.6;
+
+/** Joint names in skeleton-dragon.glb that mark the mouth, preferred order. */
+const GUARDIAN_HEAD_BONE_NAME = 'head_2';
+const GUARDIAN_JAW_BONE_NAME = 'jaw_1';
+
+/** Height above the player's feet the breath is aimed at, so it hits the chest, not the floor. */
+const GUARDIAN_BREATH_AIM_HEIGHT = 1.1;
+
+/** Largest downward pitch of the plume, in radians, so point-blank fire never folds under. */
+const GUARDIAN_BREATH_MAX_PITCH = 1.0;
 // #endregion
 
 // ======================== BUILDER IMPLEMENTATION ======================== \\
@@ -296,7 +326,8 @@ export function buildWildlifeAndFootprintsLayer(
     stateHoldTimer?: number;
     pawBearTrapGroup?: THREE.Group;
     tailMesh?: THREE.Mesh;
-    realmDragonBreathCone?: THREE.Mesh;
+    realmDragonFire?: IDragonFireBreathVfx;
+    realmDragonHeadBone?: THREE.Object3D;
     realmDragonAuraRing?: THREE.Mesh;
     realmDragonCoreGlow?: THREE.Mesh;
     realmDragonAnimator?: IRealmDragonAnimator;
@@ -663,7 +694,6 @@ export function buildWildlifeAndFootprintsLayer(
     } else if (a.species === 'skeleton_dragon' || a.species === 'hydra_dragon') {
       const isSkeleton = a.species === 'skeleton_dragon';
       const auraColor = isSkeleton ? 0x38bdf8 : 0x34d399;
-      const breathColor = isSkeleton ? 0x7dd3fc : 0xa855f7;
 
       const auraRingGeo = new THREE.RingGeometry(2.6, 3.65, 36);
       auraRingGeo.rotateX(-Math.PI / 2);
@@ -695,30 +725,23 @@ export function buildWildlifeAndFootprintsLayer(
       coreGlow.position.set(0, isSkeleton ? 4.6 : 2.9, isSkeleton ? 0.8 : 1.5);
       posePivot.add(coreGlow);
 
-      const breathGeo = new THREE.ConeGeometry(2.4, 12.0, 18, 1, true);
-      breathGeo.translate(0, -6.0, 0);
-      breathGeo.rotateX(Math.PI / 2);
-      const breathMat = new THREE.MeshBasicMaterial({
-        color: breathColor,
-        transparent: true,
-        opacity: 0.36,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
+      // No point light: this layer has no renderer-quality context to register one with, and
+      // the additive plume already reads as fire without paying for an extra shadow-less light.
+      const realmFire = createDragonFireBreathVfx({
+        length: REALM_DRAGON_BREATH_LENGTH,
+        spread: REALM_DRAGON_BREATH_SPREAD,
       });
-      disposableGeometries.push(breathGeo);
-      disposableMaterials.push(breathMat);
-      const breathCone = new THREE.Mesh(breathGeo, breathMat);
-      breathCone.position.set(0, isSkeleton ? 5.2 : 3.8, isSkeleton ? 2.8 : 5.8);
-      breathCone.visible = false;
-      posePivot.add(breathCone);
+      realmFire.group.position.copy(STATIC_GUARDIAN_JAW_OFFSET);
+      disposableGeometries.push(...realmFire.geometries);
+      disposableMaterials.push(...realmFire.materials);
+      posePivot.add(realmFire.group);
 
       const realmDragonRig: IAnimalMeshRig = {
         root,
         posePivot,
         smoothHeadDip: 0,
         smoothLegAmp: 0,
-        realmDragonBreathCone: breathCone,
+        realmDragonFire: realmFire,
         realmDragonAuraRing: auraRing,
         realmDragonCoreGlow: coreGlow,
       };
@@ -751,6 +774,12 @@ export function buildWildlifeAndFootprintsLayer(
           realmDragonRig.realmDragonAnimator = animator;
           realmDragonRig.realmDragonAttackIndex = 0;
         }
+
+        // The jaws the fire leaves from. Falls back to the fixed offset already on the plume
+        // when the asset has no rig, as the static Astral Hydra mesh does.
+        realmDragonRig.realmDragonHeadBone =
+          modelInstance.getObjectByName(GUARDIAN_HEAD_BONE_NAME) ??
+          modelInstance.getObjectByName(GUARDIAN_JAW_BONE_NAME);
       };
 
       const modelId = isSkeleton ? 'skeleton_dragon' : 'hydra_dragon';
@@ -1066,7 +1095,7 @@ export function buildWildlifeAndFootprintsLayer(
             rig.posePivot.position.set(0, 1.0, 0);
             rig.posePivot.rotation.set(0, 0, Math.PI * 0.42);
             rig.posePivot.scale.set(1, 1, 1);
-            if (rig.realmDragonBreathCone) rig.realmDragonBreathCone.visible = false;
+            rig.realmDragonFire?.setVisible(false);
             if (rig.realmDragonAuraRing) rig.realmDragonAuraRing.visible = false;
             if (rig.realmDragonCoreGlow) rig.realmDragonCoreGlow.visible = false;
             continue;
@@ -1098,6 +1127,7 @@ export function buildWildlifeAndFootprintsLayer(
 
             const clipRequest = resolveSkeletonDragonClip({
               aiState,
+              flightPhase: a.realmFlightPhase ?? 'grounded',
               speed: rawSpd,
               attackIndex: rig.realmDragonAttackIndex ?? 0,
               idleIndex: Math.floor(elapsedTime / SKELETON_DRAGON_IDLE_VARIANT_SECONDS) + i,
@@ -1110,8 +1140,11 @@ export function buildWildlifeAndFootprintsLayer(
 
             // The baked clips carry their own bob, lean and breathing, so the procedural pose
             // keeps only a fixed ground clearance plus the turn banking no clip can know about.
-            rig.posePivot.position.set(0, SKELETON_DRAGON_GROUND_CLEARANCE, 0);
-            rig.posePivot.rotation.set(0, 0, bankRoll);
+            // Airborne, the clearance is meaningless (a.y already holds the altitude) and the
+            // bank reads stronger, because a flying body leans into its turns.
+            const flying = (a.realmFlightAltitude ?? 0) > 0.05;
+            rig.posePivot.position.set(0, flying ? 0 : SKELETON_DRAGON_GROUND_CLEARANCE, 0);
+            rig.posePivot.rotation.set(0, 0, flying ? bankRoll * 2.2 : bankRoll);
             rig.posePivot.scale.set(1, 1, 1);
           } else {
             // Static GLB guardians have no baked motion, so the whole performance is procedural.
@@ -1155,17 +1188,49 @@ export function buildWildlifeAndFootprintsLayer(
             const ringScale = 1 + Math.sin(elapsedTime * 3.0 + i) * 0.06;
             rig.realmDragonAuraRing.scale.set(ringScale, ringScale, 1);
           }
-          if (rig.realmDragonBreathCone) {
-            // An animated guardian keys the cone to its breath clip, so a claw swipe or a
+          const fire = rig.realmDragonFire;
+          if (fire) {
+            // An animated guardian keys the plume to its breath clip, so a claw swipe or a
             // ground slam no longer emits fire the animation does not show.
             const breathing =
               animator !== undefined
                 ? clipEmitsDragonBreath(animator.activeClipName())
                 : aiState === 'attacking';
-            rig.realmDragonBreathCone.visible = breathing;
+            fire.setVisible(breathing);
             if (breathing) {
-              const pulse = 0.88 + Math.sin(elapsedTime * 22) * 0.14;
-              rig.realmDragonBreathCone.scale.set(pulse, pulse, 1.0 + Math.cos(elapsedTime * 16) * 0.08);
+              // Ride the head bone so the plume leaves the jaws wherever the clip has put
+              // them. The plume keeps the guardian's own facing: bone axes are arbitrary.
+              const headBone = rig.realmDragonHeadBone;
+              if (headBone) {
+                headBone.getWorldPosition(tmpPawWorldPos);
+                rig.posePivot.worldToLocal(tmpPawWorldPos);
+                tmpPawWorldPos.z += GUARDIAN_JAW_FORWARD_LEAD;
+                fire.group.position.copy(tmpPawWorldPos);
+              }
+              // Tip the jet down onto the player. The jaws sit about two player-heights up, so
+              // firing level along +Z sends the plume over their head even while the damage
+              // cone, which ignores pitch, still registers a hit.
+              let pitch = 0;
+              if (renderPlayer !== undefined) {
+                const groundGap = Math.hypot(a.x - renderPlayer.x, a.z - renderPlayer.z);
+                const drop =
+                  fire.group.position.y - (renderPlayer.y - a.y) - GUARDIAN_BREATH_AIM_HEIGHT;
+                pitch = Math.atan2(drop, Math.max(groundGap, 0.5));
+              }
+              fire.group.rotation.set(
+                Math.max(-GUARDIAN_BREATH_MAX_PITCH, Math.min(GUARDIAN_BREATH_MAX_PITCH, pitch)) +
+                  Math.sin(elapsedTime * 9.5) * 0.04,
+                0,
+                elapsedTime * 4.5
+              );
+              // Stop the jet at the player. Drawn at full length it runs straight through
+              // them, and from close range or overhead that means through the camera.
+              const reach =
+                renderPlayer === undefined
+                  ? 1
+                  : Math.hypot(a.x - renderPlayer.x, a.y - renderPlayer.y, a.z - renderPlayer.z) /
+                    REALM_DRAGON_BREATH_LENGTH;
+              fire.update(elapsedTime, reach);
             }
           }
           continue;

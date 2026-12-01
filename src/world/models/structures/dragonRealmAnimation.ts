@@ -36,13 +36,13 @@ export const SKELETON_DRAGON_ATTACK_CYCLE: readonly string[] = [
   'attack_ground_slam',
 ];
 
-/** Clips present in the GLB that the ground-bound realm AI has no state for. */
-export const SKELETON_DRAGON_UNMAPPED_CLIPS: readonly string[] = [
-  'fly_loop',
-  'takeoff',
-  'land',
-  'fire_breath_air',
-];
+/** Clips the guardian plays while it is off the ground. */
+export const SKELETON_DRAGON_FLIGHT_CLIP_NAMES = {
+  takeoff: 'takeoff',
+  hover: 'fly_loop',
+  land: 'land',
+  airBreath: 'fire_breath_air',
+} as const;
 
 /** Ground speed, in world units per second, at or above which a guardian runs. */
 export const REALM_DRAGON_RUN_SPEED = 4.0;
@@ -69,6 +69,12 @@ export const DRAGON_BREATH_CLIP_TIME_SCALE = 1.5;
 export interface IRealmDragonAnimationInput {
   /** `ISmallAnimalState.aiBehavior`, or 'grazing' when the AI has not set one. */
   readonly aiState: string;
+  /**
+   * `ISmallAnimalState.realmFlightPhase`, or 'grounded'. Typed as a plain string for the same
+   * reason as `aiState`: the model layer reads the simulation's vocabulary without depending
+   * on the systems module that owns it.
+   */
+  readonly flightPhase?: string;
   /** Horizontal speed in world units per second. */
   readonly speed: number;
   /** Monotonic counter advanced once per completed attack clip. */
@@ -117,6 +123,21 @@ export function resolveSkeletonDragonClip(
   input: IRealmDragonAnimationInput
 ): IRealmDragonClipRequest {
   const { aiState, speed, attackIndex, idleIndex } = input;
+  const flightPhase = input.flightPhase ?? 'grounded';
+
+  // Off the ground, the flight clips own the body outright: a walk cycle under a hovering
+  // dragon reads as running on air, and the ground attacks plant feet that are not there.
+  if (flightPhase === 'takeoff') {
+    return { clipName: SKELETON_DRAGON_FLIGHT_CLIP_NAMES.takeoff, loop: false, timeScale: 1 };
+  }
+  if (flightPhase === 'landing') {
+    return { clipName: SKELETON_DRAGON_FLIGHT_CLIP_NAMES.land, loop: false, timeScale: 1 };
+  }
+  if (flightPhase === 'airborne') {
+    return aiState === 'attacking'
+      ? { clipName: SKELETON_DRAGON_FLIGHT_CLIP_NAMES.airBreath, loop: false, timeScale: 1 }
+      : { clipName: SKELETON_DRAGON_FLIGHT_CLIP_NAMES.hover, loop: true, timeScale: 1 };
+  }
 
   if (aiState === 'attacking') {
     const cycle = SKELETON_DRAGON_ATTACK_CYCLE;

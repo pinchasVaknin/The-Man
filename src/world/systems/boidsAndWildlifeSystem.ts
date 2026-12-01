@@ -217,6 +217,22 @@ export interface ISmallAnimalState {
   rhinoPhaseTimer?: number;
   rhinoChargeSpeed?: number;
   attackHitCooldownTimer?: number;
+  /** Realm guardians: seconds until the next roar-into-breath strike may begin. */
+  realmAttackCooldownTimer?: number;
+  /** Realm guardians: seconds spent charging without the walkable grid letting the move through. */
+  realmBlockedApproachTimer?: number;
+  /** Realm guardians: elapsed-time stamp until which a refused charge is not retried. */
+  realmApproachBlockedUntil?: number;
+  /** Realm guardians: where this guardian is in the take-off / hover / landing cycle. */
+  realmFlightPhase?: RealmGuardianFlightPhase;
+  /** Realm guardians: current height above the ground it took off from, in metres. */
+  realmFlightAltitude?: number;
+  /** Realm guardians: seconds left in the current flight phase. */
+  realmFlightTimer?: number;
+  /** Realm guardians: the ground height it left, so altitude stays stable over a gap. */
+  realmFlightBaseY?: number;
+  /** Realm guardians: elapsed-time stamp of the next take-off. */
+  realmNextFlightAt?: number;
   level?: number;
   isDead?: boolean; // true when hunted/killed after hp reaches 0
   isLooted?: boolean; // true after player collects loot with [E]
@@ -2374,6 +2390,9 @@ function stepOneSmallAnimal(
   if ((a.attackHitCooldownTimer ?? 0) > 0) {
     a.attackHitCooldownTimer = Math.max(0, (a.attackHitCooldownTimer ?? 0) - safeDt);
   }
+  if ((a.realmAttackCooldownTimer ?? 0) > 0) {
+    a.realmAttackCooldownTimer = Math.max(0, (a.realmAttackCooldownTimer ?? 0) - safeDt);
+  }
   if ((a.bearTrapSlowTimer ?? 0) > 0) {
     a.bearTrapSlowTimer = Math.max(0, (a.bearTrapSlowTimer ?? 0) - safeDt);
   }
@@ -2682,6 +2701,149 @@ function stepDeadSmallAnimal(a: ISmallAnimalState, frame: ISmallAnimalStepFrame)
  * Keeps guardians safely on obsidian arena terrain and unleashes telegraphed roar + breath attacks
  * whenever the player approaches inside the Other World.
  */
+/** Phases of a realm guardian's flight cycle. */
+export type RealmGuardianFlightPhase = 'grounded' | 'takeoff' | 'airborne' | 'landing';
+
+/** Clearance kept from the plaza rim so a guardian's bulk never hangs over the drop. */
+const REALM_GUARDIAN_EDGE_MARGIN = 3.5;
+
+/**
+ * How far from the plaza centre a guardian may walk and fly. Both are derived from the
+ * layout, not hard-coded: widening DRAGON_REALM_PLAZA widens the guardian's world with it,
+ * and moving the realm moves the guardian, with no change here.
+ */
+const REALM_GUARDIAN_GROUND_RADIUS = DRAGON_REALM_PLAZA.radius - REALM_GUARDIAN_EDGE_MARGIN;
+const REALM_GUARDIAN_FLIGHT_RADIUS = DRAGON_REALM_PLAZA.radius + REALM_GUARDIAN_EDGE_MARGIN;
+
+/**
+ * Hover height above the ground it took off from. Deliberately above the 4.8 m vertical melee
+ * reach in playerPhysicsSystem, so a hovering guardian trades claws for breath, and inside the
+ * 12 m tolerance of the breath cone, so the fire still reaches the player below.
+ */
+const REALM_GUARDIAN_HOVER_ALTITUDE = 9.0;
+
+/** Phase lengths, in seconds. Take-off and landing match their baked clips. */
+const REALM_GUARDIAN_TAKEOFF_SECONDS = 2.333;
+const REALM_GUARDIAN_LANDING_SECONDS = 2.333;
+const REALM_GUARDIAN_AIRBORNE_SECONDS = 11.0;
+
+/** Seconds on the ground between flights once a fight is under way. */
+const REALM_GUARDIAN_FLIGHT_INTERVAL = 16.0;
+
+/** Horizontal distance a hovering guardian keeps from the player, in metres. */
+const REALM_GUARDIAN_HOVER_STANDOFF = 10.0;
+
+/** Radians per second a hovering guardian circles the player at. */
+const REALM_GUARDIAN_HOVER_ORBIT_RATE = 0.45;
+
+/** Metres per second for climbing, descending, and gliding between hover points. */
+const REALM_GUARDIAN_CLIMB_SPEED = 5.0;
+const REALM_GUARDIAN_FLIGHT_SPEED = 7.5;
+
+/** Seconds an airborne breath attack holds its cone open. */
+const REALM_GUARDIAN_AIR_BREATH_SECONDS = 2.4;
+
+/** Reach, in metres, at which a realm guardian commits to a roar-into-breath strike. */
+const REALM_GUARDIAN_STRIKE_RANGE = 13.5;
+
+/** Seconds between the start of one guardian strike and the next. */
+const REALM_GUARDIAN_ATTACK_INTERVAL = 3.8;
+
+/**
+ * Seconds of a charge making no headway before a guardian stops pressing forward.
+ * The realm floor is a walkable grid with holes (stairs, dais rims, anything past the plaza
+ * radius); a player standing on one of those used to pin the guardian in 'charging' for good,
+ * velocity zeroed every frame, never close enough to trigger a strike.
+ */
+const REALM_GUARDIAN_BLOCKED_APPROACH_SECONDS = 0.6;
+
+/**
+ * Seconds a guardian circles before probing a refused approach again. Without the hold it
+ * alternates charge and orbit every few frames, which reads as the same shuffling press.
+ * Mirrors the `preyBlockedUntil` latch the generic predator chase uses (G5).
+ */
+const REALM_GUARDIAN_BLOCKED_RETRY_SECONDS = 3.0;
+
+/**
+ * Summary: Advances one guardian's take-off / hover / landing phase by a frame.
+ * Design: Phase lengths match the baked clips, so the animation reads as the cause of the
+ *         movement rather than a loop playing over it. Disengaging always routes through
+ *         'landing': a guardian never idles in mid-air above its dais.
+ * @param engaged Whether the guardian is currently fighting the player.
+ * @param approachBlocked Whether the walkable grid keeps refusing its charge; flying over
+ *        the obstacle is the guardian's answer to a player it cannot walk to.
+ * @returns The phase for this frame.
+ */
+function stepRealmGuardianFlightPhase(
+  a: ISmallAnimalState,
+  elapsedTime: number,
+  safeDt: number,
+  engaged: boolean,
+  approachBlocked: boolean
+): RealmGuardianFlightPhase {
+  const phase = a.realmFlightPhase ?? 'grounded';
+  const timer = Math.max(0, (a.realmFlightTimer ?? 0) - safeDt);
+  a.realmFlightTimer = timer;
+
+  if (!engaged && (phase === 'takeoff' || phase === 'airborne')) {
+    a.realmFlightPhase = 'landing';
+    a.realmFlightTimer = REALM_GUARDIAN_LANDING_SECONDS;
+    return 'landing';
+  }
+
+  switch (phase) {
+    case 'grounded': {
+      if (!engaged) return 'grounded';
+      if (a.realmNextFlightAt === undefined) {
+        // First engagement: fight on the ground for one interval before taking to the air.
+        a.realmNextFlightAt = elapsedTime + REALM_GUARDIAN_FLIGHT_INTERVAL;
+        return 'grounded';
+      }
+      if (!approachBlocked && elapsedTime < a.realmNextFlightAt) return 'grounded';
+      a.realmFlightPhase = 'takeoff';
+      a.realmFlightTimer = REALM_GUARDIAN_TAKEOFF_SECONDS;
+      a.realmFlightBaseY = a.y;
+      return 'takeoff';
+    }
+    case 'takeoff':
+      if (timer > 0) return 'takeoff';
+      a.realmFlightPhase = 'airborne';
+      a.realmFlightTimer = REALM_GUARDIAN_AIRBORNE_SECONDS;
+      return 'airborne';
+    case 'airborne':
+      if (timer > 0) return 'airborne';
+      a.realmFlightPhase = 'landing';
+      a.realmFlightTimer = REALM_GUARDIAN_LANDING_SECONDS;
+      return 'landing';
+    default:
+      if (timer > 0) return 'landing';
+      a.realmFlightPhase = 'grounded';
+      a.realmFlightAltitude = 0;
+      a.realmApproachBlockedUntil = 0;
+      a.realmNextFlightAt = elapsedTime + REALM_GUARDIAN_FLIGHT_INTERVAL;
+      return 'grounded';
+  }
+}
+
+/**
+ * Summary: Moves a guardian's altitude toward the height its current phase calls for.
+ * @returns The altitude after this frame, in metres above the ground it took off from.
+ */
+function stepRealmGuardianAltitude(
+  a: ISmallAnimalState,
+  phase: RealmGuardianFlightPhase,
+  safeDt: number
+): number {
+  const target =
+    phase === 'takeoff' || phase === 'airborne' ? REALM_GUARDIAN_HOVER_ALTITUDE : 0;
+  const current = a.realmFlightAltitude ?? 0;
+  const step = REALM_GUARDIAN_CLIMB_SPEED * safeDt;
+  const next =
+    current < target ? Math.min(target, current + step) : Math.max(target, current - step);
+  a.realmFlightAltitude = next;
+  return next;
+}
+
 function stepDragonRealmGuardianAI(
   a: ISmallAnimalState,
   frame: ISmallAnimalStepFrame,
@@ -2704,6 +2866,9 @@ function stepDragonRealmGuardianAI(
 
   if (!playerInRealm) {
     a.fireBreath = undefined;
+    a.realmFlightPhase = 'grounded';
+    a.realmFlightAltitude = 0;
+    a.realmFlightTimer = 0;
     a.vx = 0;
     a.vz = 0;
     a.alertLevel = 'grazing';
@@ -2715,9 +2880,73 @@ function stepDragonRealmGuardianAI(
   }
 
   const engaged = distP <= 46.0 || (a.wokenUpTimer ?? 0) > 0;
+  const approachBlocked = elapsedTime < (a.realmApproachBlockedUntil ?? 0);
   let targetX = a.homeX;
   let targetZ = a.homeZ;
   let moveSpeed = 0;
+
+  const flightPhase = stepRealmGuardianFlightPhase(a, elapsedTime, safeDt, engaged, approachBlocked);
+  const altitude = stepRealmGuardianAltitude(a, flightPhase, safeDt);
+
+  if (altitude > 0.05) {
+    // Airborne: the walkable grid no longer applies, which is the whole point of flying.
+    a.alertLevel = 'fleeing';
+    a.isResting = false;
+    const toPlayerYawAir = Math.atan2(playerX - a.x, playerZ - a.z);
+    a.yaw = rotateYawSmoothlyToward(a.yaw, toPlayerYawAir, 2.2, safeDt);
+
+    const orbitAngle = elapsedTime * REALM_GUARDIAN_HOVER_ORBIT_RATE + a.id * 1.9;
+    let hoverX = playerX + Math.sin(orbitAngle) * REALM_GUARDIAN_HOVER_STANDOFF;
+    let hoverZ = playerZ + Math.cos(orbitAngle) * REALM_GUARDIAN_HOVER_STANDOFF;
+    // Coming down, aim for ground it can actually walk on. Setting down past the walkable
+    // rim would strand it exactly as a refused charge used to: every later step rejected.
+    const rangeLimit =
+      flightPhase === 'landing' ? REALM_GUARDIAN_GROUND_RADIUS : REALM_GUARDIAN_FLIGHT_RADIUS;
+    const offCentreX = hoverX - plazaCx;
+    const offCentreZ = hoverZ - plazaCz;
+    const offCentre = Math.hypot(offCentreX, offCentreZ);
+    if (offCentre > rangeLimit) {
+      hoverX = plazaCx + (offCentreX / offCentre) * rangeLimit;
+      hoverZ = plazaCz + (offCentreZ / offCentre) * rangeLimit;
+    }
+
+    const toHoverX = hoverX - a.x;
+    const toHoverZ = hoverZ - a.z;
+    const toHoverLen = Math.hypot(toHoverX, toHoverZ) || 1;
+    const glide = Math.min(toHoverLen, REALM_GUARDIAN_FLIGHT_SPEED * safeDt);
+    a.vx = (toHoverX / toHoverLen) * REALM_GUARDIAN_FLIGHT_SPEED;
+    a.vz = (toHoverZ / toHoverLen) * REALM_GUARDIAN_FLIGHT_SPEED;
+    a.x += (toHoverX / toHoverLen) * glide;
+    a.z += (toHoverZ / toHoverLen) * glide;
+    a.y = (a.realmFlightBaseY ?? a.y) + altitude;
+
+    const breathing = a.aiBehavior === 'attacking' && (a.actionTimer ?? 0) > 0;
+    if (breathing) {
+      a.fireBreath = {
+        x: a.x + Math.sin(a.yaw) * 3.0,
+        z: a.z + Math.cos(a.yaw) * 3.0,
+        dirX: Math.sin(a.yaw),
+        dirZ: Math.cos(a.yaw),
+        range: 14.5,
+        halfAngle: 0.34,
+      };
+    } else if (
+      flightPhase === 'airborne' &&
+      (a.realmAttackCooldownTimer ?? 0) <= 0 &&
+      distP <= REALM_GUARDIAN_STRIKE_RANGE
+    ) {
+      // Strafing run: no roar wind-up in the air, the dive is the tell.
+      a.aiBehavior = 'attacking';
+      a.actionTimer = REALM_GUARDIAN_AIR_BREATH_SECONDS;
+      a.realmAttackCooldownTimer = REALM_GUARDIAN_ATTACK_INTERVAL;
+      a.fireBreath = undefined;
+    } else {
+      a.fireBreath = undefined;
+      a.aiBehavior = 'stalking';
+    }
+    a.hopPhase += safeDt * 3.0;
+    return true;
+  }
 
   if (engaged) {
     a.alertLevel = 'fleeing';
@@ -2745,13 +2974,20 @@ function stepDragonRealmGuardianAI(
       }
     } else {
       a.fireBreath = undefined;
-      const cycle = ((elapsedTime * 0.45 + a.id * 1.7) % 1 + 1) % 1;
-      if (distP <= 13.5 && (a.attackHitCooldownTimer ?? 0) <= 0 && cycle > 0.35) {
+      // The strike is gated on its own cadence, not on attackHitCooldownTimer: that field is
+      // also reset by every melee hit the guardian lands, so sharing it made a guardian
+      // standing on top of the player refuse to strike for as long as the player stayed there.
+      const readyToStrike = (a.realmAttackCooldownTimer ?? 0) <= 0;
+      const closeEnoughToCharge = distP > getPredatorAttackTriggerDist(a.species, a.isBoss);
+
+      if (readyToStrike && distP <= REALM_GUARDIAN_STRIKE_RANGE) {
         a.aiBehavior = 'roaring';
         a.actionTimer = 1.25;
-        a.attackHitCooldownTimer = 3.8;
+        a.realmAttackCooldownTimer = REALM_GUARDIAN_ATTACK_INTERVAL;
+        a.realmBlockedApproachTimer = 0;
+        a.realmApproachBlockedUntil = 0;
         moveSpeed = 0;
-      } else if (distP > 7.4) {
+      } else if (closeEnoughToCharge && !approachBlocked) {
         a.aiBehavior = 'charging';
         targetX = playerX;
         targetZ = playerZ;
@@ -2799,14 +3035,26 @@ function stepDragonRealmGuardianAI(
     const candX = a.x + a.vx * safeDt;
     const candZ = a.z + a.vz * safeDt;
     const distFromPlaza = Math.hypot(candX - plazaCx, candZ - plazaCz);
-    const candY = distFromPlaza <= 28.5 ? dragonRealmWalkableHeightAt(candX, candZ) : null;
+    const candY =
+      distFromPlaza <= REALM_GUARDIAN_GROUND_RADIUS ? dragonRealmWalkableHeightAt(candX, candZ) : null;
     if (candY !== null) {
       a.x = candX;
       a.z = candZ;
       a.y = candY;
+      a.realmBlockedApproachTimer = 0;
     } else {
       a.vx = 0;
       a.vz = 0;
+      // The grid refused the step. Only a charge counts as being stuck; an orbit that clips a
+      // hole simply waits for the next frame to point somewhere else.
+      if (a.aiBehavior === 'charging') {
+        const blockedFor = (a.realmBlockedApproachTimer ?? 0) + safeDt;
+        a.realmBlockedApproachTimer = blockedFor;
+        if (blockedFor >= REALM_GUARDIAN_BLOCKED_APPROACH_SECONDS) {
+          a.realmBlockedApproachTimer = 0;
+          a.realmApproachBlockedUntil = elapsedTime + REALM_GUARDIAN_BLOCKED_RETRY_SECONDS;
+        }
+      }
     }
     a.hopPhase += safeDt * 6.5;
   } else {

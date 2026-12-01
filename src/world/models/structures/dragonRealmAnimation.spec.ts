@@ -18,7 +18,7 @@ import {
   REALM_DRAGON_WALK_SPEED,
   SKELETON_DRAGON_ATTACK_CYCLE,
   SKELETON_DRAGON_CLIP_NAMES,
-  SKELETON_DRAGON_UNMAPPED_CLIPS,
+  SKELETON_DRAGON_FLIGHT_CLIP_NAMES,
 } from './dragonRealmAnimation';
 import { DRAGON_REALM_MODEL_PATHS } from './dragonRealmAssets';
 
@@ -73,7 +73,7 @@ describe('skeleton dragon GLB asset', () => {
     const required = [
       ...Object.values(SKELETON_DRAGON_CLIP_NAMES),
       ...SKELETON_DRAGON_ATTACK_CYCLE,
-      ...SKELETON_DRAGON_UNMAPPED_CLIPS,
+      ...Object.values(SKELETON_DRAGON_FLIGHT_CLIP_NAMES),
     ];
     for (const name of required) {
       assert.ok(clipNames.includes(name), `GLB is missing the '${name}' clip`);
@@ -192,10 +192,64 @@ describe('resolveSkeletonDragonClip', () => {
   });
 });
 
+describe('resolveSkeletonDragonClip in flight', () => {
+  it('hands the body to the flight clips while off the ground', () => {
+    assert.equal(
+      resolveSkeletonDragonClip({ ...baseInput, flightPhase: 'takeoff' }).clipName,
+      'takeoff'
+    );
+    assert.equal(
+      resolveSkeletonDragonClip({ ...baseInput, flightPhase: 'airborne' }).clipName,
+      'fly_loop'
+    );
+    assert.equal(
+      resolveSkeletonDragonClip({ ...baseInput, flightPhase: 'landing' }).clipName,
+      'land'
+    );
+  });
+
+  it('breathes the airborne variant while hovering', () => {
+    const request = resolveSkeletonDragonClip({
+      ...baseInput,
+      aiState: 'attacking',
+      flightPhase: 'airborne',
+    });
+    assert.equal(request.clipName, 'fire_breath_air');
+    assert.equal(request.loop, false);
+  });
+
+  it('never plays a ground locomotion clip in the air', () => {
+    for (const phase of ['takeoff', 'airborne', 'landing']) {
+      for (const aiState of ['charging', 'stalking', 'roaring', 'grazing']) {
+        const { clipName } = resolveSkeletonDragonClip({
+          ...baseInput,
+          aiState,
+          speed: 8,
+          flightPhase: phase,
+        });
+        assert.ok(
+          !['walk', 'run', 'idle_1', 'idle_2'].includes(clipName),
+          `phase ${phase} with aiState ${aiState} fell back to the ground clip ${clipName}`
+        );
+      }
+    }
+  });
+
+  it('returns to the ground clips once grounded again', () => {
+    assert.equal(
+      resolveSkeletonDragonClip({ ...baseInput, flightPhase: 'grounded', speed: 6 }).clipName,
+      'run'
+    );
+    assert.equal(resolveSkeletonDragonClip({ ...baseInput }).clipName, 'idle_1');
+  });
+});
+
 describe('clipEmitsDragonBreath', () => {
   it('lights the breath cone only for the breath clips', () => {
     assert.equal(clipEmitsDragonBreath('fire_breath'), true);
     assert.equal(clipEmitsDragonBreath('fire_breath_air'), true);
+    assert.equal(clipEmitsDragonBreath('fly_loop'), false);
+    assert.equal(clipEmitsDragonBreath('takeoff'), false);
     assert.equal(clipEmitsDragonBreath('attack_claw'), false);
     assert.equal(clipEmitsDragonBreath('attack_ground_slam'), false);
     assert.equal(clipEmitsDragonBreath('roar'), false);
