@@ -1,17 +1,16 @@
 // ============================================================================
 // MODULE: World / Models / Structures / Dragon Realm Assets
-// DESIGN: Async GLB + Draco asset loader & template cache for the Dragon Mirror
+// DESIGN: Async GLB asset loader & template cache (shared Draco decoder) for the Dragon Mirror
 //         Statue, Skeleton Dragon, and Hydra Dragon models (SRP). Clip playback
 //         for the rigged guardians lives in dragonRealmAnimation.ts.
-// SUMMARY: Downloads and decodes user-provided GLBs (with local WASM Draco support),
+// SUMMARY: Downloads and decodes user-provided GLBs (Draco included),
 //          measures bounds, caches templates, and instantiates grounded clones.
 // ============================================================================
 
 // ======================== IMPORTS & DEPENDENCIES ======================== \\
 // #region Imports & Dependencies
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { createDracoCapableGltfLoader } from '../dracoGltfLoader';
 import { clone as cloneSkinnedHierarchy } from 'three/addons/utils/SkeletonUtils.js';
 import { InfrastructureCorruptedException } from '../../../core/AppException';
 import { fetchAssetBytes } from '../fetchAssetBytes';
@@ -67,28 +66,13 @@ export type DragonRealmModelFetcher = (id: DragonRealmModelId) => Promise<ArrayB
 const MIN_MEASURABLE_HEIGHT = 1e-6;
 // #endregion
 
-// ======================== DRACO LOADER SETUP ======================== \\
-// #region Draco Loader Setup
-let sharedDracoLoader: DRACOLoader | null = null;
-
-function getDracoLoader(): DRACOLoader {
-  if (!sharedDracoLoader) {
-    sharedDracoLoader = new DRACOLoader();
-    sharedDracoLoader.setDecoderPath(`${import.meta.env.BASE_URL}draco/gltf/`);
-  }
-  return sharedDracoLoader;
-}
-// #endregion
-
 // ======================== PARSING & INSTANCING ======================== \\
 // #region Parsing & Instancing
 export async function parseDragonRealmModelGlb(
   id: DragonRealmModelId,
   bytes: ArrayBuffer
 ): Promise<IDragonRealmModelAsset> {
-  const loader = new GLTFLoader();
-  loader.setDRACOLoader(getDracoLoader());
-  const gltf = await loader.parseAsync(bytes, '');
+  const gltf = await createDracoCapableGltfLoader().parseAsync(bytes, '');
 
   let meshCount = 0;
   gltf.scene.traverse((obj) => {

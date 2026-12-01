@@ -1,7 +1,7 @@
 // ============================================================================
 // MODULE: World / Models / Statues / Statue Assets
-// DESIGN: Asset library (cache + async loading) over static statue GLBs via GLTFLoader,
-//         matching the shape of animalModelAssets and characterAssets.
+// DESIGN: Asset library (cache + async loading) over static statue GLBs via the shared
+//         Draco-capable GLTFLoader, matching animalModelAssets and characterAssets.
 // SUMMARY: Downloads statue GLBs from /models/statues/, parses their static meshes and bounds,
 //          caches templates, and creates grounded, scaled instances on demand.
 // ============================================================================
@@ -9,7 +9,7 @@
 // ======================== IMPORTS & DEPENDENCIES ======================== \\
 // #region Imports & Dependencies
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createDracoCapableGltfLoader } from '../dracoGltfLoader';
 import { InfrastructureCorruptedException } from '../../../core/AppException';
 import { fetchAssetBytes } from '../fetchAssetBytes';
 // #endregion
@@ -61,7 +61,7 @@ export async function parseStatueModelGlb(
   id: StatueModelId,
   bytes: ArrayBuffer
 ): Promise<IStatueModelAsset> {
-  const gltf = await new GLTFLoader().parseAsync(bytes, '');
+  const gltf = await createDracoCapableGltfLoader().parseAsync(bytes, '');
   let meshCount = 0;
   gltf.scene.traverse((obj) => {
     if ((obj as THREE.Mesh).isMesh) {
