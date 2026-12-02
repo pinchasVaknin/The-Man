@@ -24,6 +24,8 @@ import {
   NORDIC_FROST_SHRINE_POS,
   DRAGON_REALM_ORIGIN,
   DRAGON_REALM_PLAZA,
+  DRAGON_REALM_SKELETON_TERRITORY,
+  DRAGON_REALM_HYDRA_TERRITORY,
   DRAGON_REALM_GUARDIAN_SPAWNS,
   dragonRealmWalkableHeightAt,
   isInsideDragonRealm,
@@ -66,6 +68,37 @@ import {
   type IPlayerState,
   type IRideableHorseState,
 } from '../domain/worldTypes';
+import {
+  SKELETON_DRAGON_MAJOR_PILLAR_COUNT,
+  SKELETON_DRAGON_MAJOR_SHIELD_RADIUS,
+  SKELETON_DRAGON_MINOR_PILLAR_COUNT,
+  SKELETON_DRAGON_PILLAR_COUNT,
+  SKELETON_DRAGON_PILLAR_MAX_HP,
+  SKELETON_DRAGON_SHIELD_RADIUS,
+  type BoneShieldTier,
+  applySkeletonDragonThresholdShieldOnDamage,
+  damageSkeletonDragonBonePillarAt,
+  getActiveBonePillarCount,
+  getSkeletonDragonShieldState,
+  isSkeletonDragonShielded,
+  resetSkeletonDragonShieldState,
+  stepSkeletonDragonBoneShield,
+} from './skeletonDragonShield';
+
+export {
+  SKELETON_DRAGON_MAJOR_PILLAR_COUNT,
+  SKELETON_DRAGON_MAJOR_SHIELD_RADIUS,
+  SKELETON_DRAGON_MINOR_PILLAR_COUNT,
+  SKELETON_DRAGON_PILLAR_COUNT,
+  SKELETON_DRAGON_PILLAR_MAX_HP,
+  SKELETON_DRAGON_SHIELD_RADIUS,
+  type BoneShieldTier,
+  damageSkeletonDragonBonePillarAt,
+  getActiveBonePillarCount,
+  getSkeletonDragonShieldState,
+  isSkeletonDragonShielded,
+  resetSkeletonDragonShieldState,
+};
 
 export type GroundAnimalSpecies =
   | 'rabbit'
@@ -233,6 +266,20 @@ export interface ISmallAnimalState {
   realmFlightBaseY?: number;
   /** Realm guardians: elapsed-time stamp of the next take-off. */
   realmNextFlightAt?: number;
+  /** Realm guardians: active attack slot counter synced with animation clip cycle. */
+  realmAttackIndex?: number;
+  /** Realm guardians: total seconds of the active ground or air attack bout. */
+  realmAttackDuration?: number;
+  /** Realm guardians: sub-phase inside `airborne` combat (`circle` -> `swoop_windup` -> `swoop_charge` -> `pull_up`). */
+  realmAirSubphase?: RealmGuardianAirSubphase;
+  /** Realm guardians: seconds remaining in the current airborne attack sub-phase. */
+  realmAirSubphaseTimer?: number;
+  /** Realm guardians: locked dive-strafe destination world XZ. */
+  realmSwoopTargetX?: number;
+  realmSwoopTargetZ?: number;
+  /** Realm guardians: unengaged patrol waypoint across its home region. */
+  realmPatrolTargetX?: number;
+  realmPatrolTargetZ?: number;
   level?: number;
   isDead?: boolean; // true when hunted/killed after hp reaches 0
   isLooted?: boolean; // true after player collects loot with [E]
@@ -833,11 +880,29 @@ export function damageGroundAnimal(
   }
   const currentHp = animal.hp ?? maxHp;
   const isOneShotGodWeapon = damage >= GODSLAYER_BLADE_DAMAGE;
+  if (!isOneShotGodWeapon && isSkeletonDragonShielded(animal)) {
+    const activeShield = getSkeletonDragonShieldState();
+    const lockedFloor =
+      activeShield.tier === 'major' && activeShield.lockedMinHp !== null
+        ? Math.max(currentHp, activeShield.lockedMinHp)
+        : currentHp;
+    return { killed: false, remainingHp: lockedFloor, maxHp };
+  }
   const { defenseReduction } = getAnimalStrengthAndLevel(animal);
   const effectiveDamage = isOneShotGodWeapon
     ? damage
     : Math.max(1, Math.round(damage * (1 - defenseReduction)));
   let remainingHp = isOneShotGodWeapon ? 0 : Math.max(0, currentHp - effectiveDamage);
+
+  if (!isOneShotGodWeapon && animal.species === 'skeleton_dragon' && remainingHp < currentHp) {
+    const thresholdRes = applySkeletonDragonThresholdShieldOnDamage(
+      animal,
+      currentHp,
+      remainingHp,
+      maxHp
+    );
+    remainingHp = thresholdRes.remainingHp;
+  }
 
   // Giant Volcano Boss CatLion:
   // 1) Invulnerable to long-range cheese shots fired from outside the Volcano Sanctum!
@@ -1777,6 +1842,7 @@ export function createInitialWildlifeState(): {
   birds: IBoidBirdState[];
   animals: ISmallAnimalState[];
 } {
+  resetSkeletonDragonShieldState();
   return {
     birds: createInitialBoidBirds(),
     animals: createInitialSmallAnimals(),
@@ -2704,76 +2770,106 @@ function stepDeadSmallAnimal(a: ISmallAnimalState, frame: ISmallAnimalStepFrame)
 /** Phases of a realm guardian's flight cycle. */
 export type RealmGuardianFlightPhase = 'grounded' | 'takeoff' | 'airborne' | 'landing';
 
-/** Clearance kept from the plaza rim so a guardian's bulk never hangs over the drop. */
+/** Tactical sub-phases inside the `airborne` flight state. */
+export type RealmGuardianAirSubphase = 'circle' | 'swoop_windup' | 'swoop_charge' | 'pull_up';
+
+/** Clearance kept from territory outer edge so a guardian never clips out of its region. */
 const REALM_GUARDIAN_EDGE_MARGIN = 3.5;
 
 /**
- * How far from the plaza centre a guardian may walk and fly. Both are derived from the
- * layout, not hard-coded: widening DRAGON_REALM_PLAZA widens the guardian's world with it,
- * and moving the realm moves the guardian, with no change here.
+ * Peak hover height above takeoff ground. Above 4.8 m melee reach while circling overhead,
+ * and inside the 12 m cone tolerance before diving low during a swoop charge.
  */
-const REALM_GUARDIAN_GROUND_RADIUS = DRAGON_REALM_PLAZA.radius - REALM_GUARDIAN_EDGE_MARGIN;
-const REALM_GUARDIAN_FLIGHT_RADIUS = DRAGON_REALM_PLAZA.radius + REALM_GUARDIAN_EDGE_MARGIN;
+const REALM_GUARDIAN_HOVER_ALTITUDE = 10.8;
+const REALM_GUARDIAN_SWOOP_LOW_ALTITUDE = 3.0;
+const REALM_GUARDIAN_SWOOP_WINDUP_ALTITUDE = 7.2;
 
-/**
- * Hover height above the ground it took off from. Deliberately above the 4.8 m vertical melee
- * reach in playerPhysicsSystem, so a hovering guardian trades claws for breath, and inside the
- * 12 m tolerance of the breath cone, so the fire still reaches the player below.
- */
-const REALM_GUARDIAN_HOVER_ALTITUDE = 9.0;
-
-/** Phase lengths, in seconds. Take-off and landing match their baked clips. */
-const REALM_GUARDIAN_TAKEOFF_SECONDS = 2.333;
-const REALM_GUARDIAN_LANDING_SECONDS = 2.333;
-const REALM_GUARDIAN_AIRBORNE_SECONDS = 11.0;
+/** Phase lengths matched to the brisk 1.85x takeoff and 1.9x landing animation speeds. */
+const REALM_GUARDIAN_TAKEOFF_SECONDS = 1.26;
+const REALM_GUARDIAN_LANDING_SECONDS = 1.23;
+const REALM_GUARDIAN_AIRBORNE_SECONDS = 12.5;
 
 /** Seconds on the ground between flights once a fight is under way. */
-const REALM_GUARDIAN_FLIGHT_INTERVAL = 16.0;
+const REALM_GUARDIAN_FLIGHT_INTERVAL = 14.0;
 
-/** Horizontal distance a hovering guardian keeps from the player, in metres. */
-const REALM_GUARDIAN_HOVER_STANDOFF = 10.0;
+/** Overhead circling radius and speed before locking a swoop charge. */
+const REALM_GUARDIAN_HOVER_STANDOFF = 20.0;
+const REALM_GUARDIAN_HOVER_ORBIT_RATE = 0.72;
 
-/** Radians per second a hovering guardian circles the player at. */
-const REALM_GUARDIAN_HOVER_ORBIT_RATE = 0.45;
+/** Vertical and horizontal flight speeds (circle vs high-speed swoop dive). */
+const REALM_GUARDIAN_CLIMB_SPEED = 9.0;
+const REALM_GUARDIAN_FLIGHT_SPEED = 14.5;
+const REALM_GUARDIAN_SWOOP_SPEED = 20.0;
 
-/** Metres per second for climbing, descending, and gliding between hover points. */
-const REALM_GUARDIAN_CLIMB_SPEED = 5.0;
-const REALM_GUARDIAN_FLIGHT_SPEED = 7.5;
+/** Sub-phase timings inside `airborne`. */
+const REALM_GUARDIAN_AIR_CIRCLE_SECONDS = 2.8;
+const REALM_GUARDIAN_AIR_WINDUP_SECONDS = 0.85;
+const REALM_GUARDIAN_AIR_SWOOP_SECONDS = 1.85;
+const REALM_GUARDIAN_AIR_PULLUP_SECONDS = 1.4;
+const REALM_GUARDIAN_AIR_BREATH_SECONDS = 3.5;
 
-/** Seconds an airborne breath attack holds its cone open. */
-const REALM_GUARDIAN_AIR_BREATH_SECONDS = 2.4;
+/** Ground attack durations matched to dragonRealmAnimation (`fire_breath / 1.5`, `attack_claw`, `attack_ground_slam`). */
+const REALM_GUARDIAN_GROUND_BREATH_SECONDS = 2.67;
+const REALM_GUARDIAN_CLAW_SECONDS = 1.67;
+const REALM_GUARDIAN_SLAM_SECONDS = 2.67;
+const REALM_GUARDIAN_GROUND_BREATH_WINDOW: readonly [number, number] = [0.36, 0.88];
+const REALM_GUARDIAN_AIR_BREATH_WINDOW: readonly [number, number] = [0.28, 0.82];
 
-/** Reach, in metres, at which a realm guardian commits to a roar-into-breath strike. */
+/** Reach, in metres, at which a grounded realm guardian initiates a strike. */
 const REALM_GUARDIAN_STRIKE_RANGE = 13.5;
 
-/** Seconds between the start of one guardian strike and the next. */
-const REALM_GUARDIAN_ATTACK_INTERVAL = 3.8;
+/** Seconds between the start of one grounded strike and the next. */
+const REALM_GUARDIAN_ATTACK_INTERVAL = 3.5;
 
-/**
- * Seconds of a charge making no headway before a guardian stops pressing forward.
- * The realm floor is a walkable grid with holes (stairs, dais rims, anything past the plaza
- * radius); a player standing on one of those used to pin the guardian in 'charging' for good,
- * velocity zeroed every frame, never close enough to trigger a strike.
- */
+/** Seconds of a charge making no headway before a guardian stops pressing forward. */
 const REALM_GUARDIAN_BLOCKED_APPROACH_SECONDS = 0.6;
 
-/**
- * Seconds a guardian circles before probing a refused approach again. Without the hold it
- * alternates charge and orbit every few frames, which reads as the same shuffling press.
- * Mirrors the `preyBlockedUntil` latch the generic predator chase uses (G5).
- */
+/** Seconds a guardian circles before probing a refused approach again. */
 const REALM_GUARDIAN_BLOCKED_RETRY_SECONDS = 3.0;
 
-/**
- * Summary: Advances one guardian's take-off / hover / landing phase by a frame.
- * Design: Phase lengths match the baked clips, so the animation reads as the cause of the
- *         movement rather than a loop playing over it. Disengaging always routes through
- *         'landing': a guardian never idles in mid-air above its dais.
- * @param engaged Whether the guardian is currently fighting the player.
- * @param approachBlocked Whether the walkable grid keeps refusing its charge; flying over
- *        the obstacle is the guardian's answer to a player it cannot walk to.
- * @returns The phase for this frame.
- */
+function getRealmGuardianTerritory(a: ISmallAnimalState): {
+  readonly centerX: number;
+  readonly centerZ: number;
+  readonly groundRadius: number;
+  readonly flightRadius: number;
+} {
+  if (a.species === 'hydra_dragon') {
+    return {
+      centerX: DRAGON_REALM_ORIGIN.x + DRAGON_REALM_HYDRA_TERRITORY.lx,
+      centerZ: DRAGON_REALM_ORIGIN.z + DRAGON_REALM_HYDRA_TERRITORY.lz,
+      groundRadius: DRAGON_REALM_HYDRA_TERRITORY.roamRadius - REALM_GUARDIAN_EDGE_MARGIN,
+      flightRadius: DRAGON_REALM_HYDRA_TERRITORY.roamRadius + REALM_GUARDIAN_EDGE_MARGIN,
+    };
+  }
+  return {
+    centerX: DRAGON_REALM_ORIGIN.x + DRAGON_REALM_SKELETON_TERRITORY.lx,
+    centerZ: DRAGON_REALM_ORIGIN.z + DRAGON_REALM_SKELETON_TERRITORY.lz,
+    groundRadius: DRAGON_REALM_SKELETON_TERRITORY.roamRadius - REALM_GUARDIAN_EDGE_MARGIN,
+    flightRadius: DRAGON_REALM_SKELETON_TERRITORY.roamRadius + REALM_GUARDIAN_EDGE_MARGIN,
+  };
+}
+
+function getGroundAttackDuration(slot: number): number {
+  if (slot === 0) return REALM_GUARDIAN_GROUND_BREATH_SECONDS;
+  if (slot === 1) return REALM_GUARDIAN_CLAW_SECONDS;
+  return REALM_GUARDIAN_SLAM_SECONDS;
+}
+
+function clampToCircle(
+  x: number,
+  z: number,
+  cx: number,
+  cz: number,
+  radius: number
+): { x: number; z: number } {
+  const dx = x - cx;
+  const dz = z - cz;
+  const d = Math.hypot(dx, dz);
+  if (d <= radius || d < 1e-6) return { x, z };
+  const s = radius / d;
+  return { x: cx + dx * s, z: cz + dz * s };
+}
+
 function stepRealmGuardianFlightPhase(
   a: ISmallAnimalState,
   elapsedTime: number,
@@ -2788,6 +2884,9 @@ function stepRealmGuardianFlightPhase(
   if (!engaged && (phase === 'takeoff' || phase === 'airborne')) {
     a.realmFlightPhase = 'landing';
     a.realmFlightTimer = REALM_GUARDIAN_LANDING_SECONDS;
+    a.realmAirSubphase = undefined;
+    a.fireBreath = undefined;
+    a.aiBehavior = 'stalking';
     return 'landing';
   }
 
@@ -2795,7 +2894,6 @@ function stepRealmGuardianFlightPhase(
     case 'grounded': {
       if (!engaged) return 'grounded';
       if (a.realmNextFlightAt === undefined) {
-        // First engagement: fight on the ground for one interval before taking to the air.
         a.realmNextFlightAt = elapsedTime + REALM_GUARDIAN_FLIGHT_INTERVAL;
         return 'grounded';
       }
@@ -2803,45 +2901,87 @@ function stepRealmGuardianFlightPhase(
       a.realmFlightPhase = 'takeoff';
       a.realmFlightTimer = REALM_GUARDIAN_TAKEOFF_SECONDS;
       a.realmFlightBaseY = a.y;
+      a.realmAirSubphase = 'circle';
+      a.realmAirSubphaseTimer = REALM_GUARDIAN_AIR_CIRCLE_SECONDS;
+      a.fireBreath = undefined;
+      a.actionTimer = 0;
       return 'takeoff';
     }
     case 'takeoff':
       if (timer > 0) return 'takeoff';
       a.realmFlightPhase = 'airborne';
       a.realmFlightTimer = REALM_GUARDIAN_AIRBORNE_SECONDS;
+      a.realmAirSubphase = 'circle';
+      a.realmAirSubphaseTimer = REALM_GUARDIAN_AIR_CIRCLE_SECONDS;
       return 'airborne';
     case 'airborne':
       if (timer > 0) return 'airborne';
       a.realmFlightPhase = 'landing';
       a.realmFlightTimer = REALM_GUARDIAN_LANDING_SECONDS;
+      a.realmAirSubphase = undefined;
+      a.fireBreath = undefined;
+      a.aiBehavior = 'stalking';
+      a.actionTimer = 0;
       return 'landing';
     default:
       if (timer > 0) return 'landing';
       a.realmFlightPhase = 'grounded';
       a.realmFlightAltitude = 0;
       a.realmApproachBlockedUntil = 0;
+      a.realmAirSubphase = undefined;
       a.realmNextFlightAt = elapsedTime + REALM_GUARDIAN_FLIGHT_INTERVAL;
       return 'grounded';
   }
 }
 
-/**
- * Summary: Moves a guardian's altitude toward the height its current phase calls for.
- * @returns The altitude after this frame, in metres above the ground it took off from.
- */
 function stepRealmGuardianAltitude(
   a: ISmallAnimalState,
   phase: RealmGuardianFlightPhase,
   safeDt: number
 ): number {
-  const target =
-    phase === 'takeoff' || phase === 'airborne' ? REALM_GUARDIAN_HOVER_ALTITUDE : 0;
+  let target = 0;
+  if (phase === 'takeoff') {
+    target = REALM_GUARDIAN_HOVER_ALTITUDE;
+  } else if (phase === 'airborne') {
+    const sub = a.realmAirSubphase ?? 'circle';
+    if (sub === 'swoop_charge') {
+      target = REALM_GUARDIAN_SWOOP_LOW_ALTITUDE;
+    } else if (sub === 'swoop_windup') {
+      target = REALM_GUARDIAN_SWOOP_WINDUP_ALTITUDE;
+    } else {
+      target = REALM_GUARDIAN_HOVER_ALTITUDE;
+    }
+  }
   const current = a.realmFlightAltitude ?? 0;
-  const step = REALM_GUARDIAN_CLIMB_SPEED * safeDt;
+  const climbRate =
+    phase === 'airborne' && a.realmAirSubphase === 'swoop_charge'
+      ? REALM_GUARDIAN_CLIMB_SPEED * 1.15
+      : REALM_GUARDIAN_CLIMB_SPEED;
+  const step = climbRate * safeDt;
   const next =
     current < target ? Math.min(target, current + step) : Math.max(target, current - step);
   a.realmFlightAltitude = next;
   return next;
+}
+
+function pickRealmPatrolWaypoint(
+  a: ISmallAnimalState,
+  elapsedTime: number,
+  territory: ReturnType<typeof getRealmGuardianTerritory>
+): { x: number; z: number } {
+  const seed = Math.sin(elapsedTime * 0.43 + a.id * 4.17) * 43758.5453;
+  const frac = seed - Math.floor(seed);
+  const angle = frac * Math.PI * 2;
+  const dist = territory.groundRadius * (0.28 + ((Math.floor(frac * 100) % 45) / 100));
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const tryAngle = angle + attempt * 1.05;
+    const wx = territory.centerX + Math.cos(tryAngle) * dist;
+    const wz = territory.centerZ + Math.sin(tryAngle) * dist;
+    if (dragonRealmWalkableHeightAt(wx, wz) !== null) {
+      return { x: wx, z: wz };
+    }
+  }
+  return { x: territory.centerX, z: territory.centerZ };
 }
 
 function stepDragonRealmGuardianAI(
@@ -2865,10 +3005,14 @@ function stepDragonRealmGuardianAI(
   const plazaCz = DRAGON_REALM_ORIGIN.z + DRAGON_REALM_PLAZA.lz;
 
   if (!playerInRealm) {
+    if (a.species === 'skeleton_dragon') {
+      stepSkeletonDragonBoneShield(a, safeDt, false, true, elapsedTime);
+    }
     a.fireBreath = undefined;
     a.realmFlightPhase = 'grounded';
     a.realmFlightAltitude = 0;
     a.realmFlightTimer = 0;
+    a.realmAirSubphase = undefined;
     a.vx = 0;
     a.vz = 0;
     a.alertLevel = 'grazing';
@@ -2879,110 +3023,301 @@ function stepDragonRealmGuardianAI(
     return true;
   }
 
-  const engaged = distP <= 46.0 || (a.wokenUpTimer ?? 0) > 0;
+  const territory = getRealmGuardianTerritory(a);
+  const aggroRange = a.species === 'skeleton_dragon' ? 74.0 : 62.0;
+  const engaged = distP <= aggroRange || (a.wokenUpTimer ?? 0) > 0;
   const approachBlocked = elapsedTime < (a.realmApproachBlockedUntil ?? 0);
-  let targetX = a.homeX;
-  let targetZ = a.homeZ;
+  let targetX = territory.centerX;
+  let targetZ = territory.centerZ;
   let moveSpeed = 0;
+
+  if (a.species === 'skeleton_dragon') {
+    const groundedNow =
+      (a.realmFlightPhase ?? 'grounded') === 'grounded' &&
+      (a.realmFlightAltitude ?? 0) <= 0.05;
+    const boneShield = stepSkeletonDragonBoneShield(
+      a,
+      safeDt,
+      engaged,
+      groundedNow,
+      elapsedTime
+    );
+    if (boneShield.shieldActive) {
+      const currentAlt = a.realmFlightAltitude ?? 0;
+      const nextAlt = currentAlt > 0.05 ? Math.max(0, currentAlt - safeDt * 18.0) : 0;
+      a.realmFlightAltitude = nextAlt;
+      a.realmFlightPhase = nextAlt > 0.05 ? 'landing' : 'grounded';
+      a.realmFlightTimer = 0;
+      a.realmAirSubphase = undefined;
+      a.fireBreath = undefined;
+      a.actionTimer = 0;
+      a.vx = 0;
+      a.vz = 0;
+      a.alertLevel = 'fleeing';
+      a.aiBehavior = boneShield.isLaughingRoar ? 'roaring' : 'grazing';
+      if (distP > 1.5) {
+        const facePlayerYaw = Math.atan2(playerX - a.x, playerZ - a.z);
+        a.yaw = rotateYawSmoothlyToward(a.yaw, facePlayerYaw, 2.2, safeDt);
+      }
+      const groundBaseY = dragonRealmWalkableHeightAt(a.x, a.z) ?? a.y;
+      a.y = groundBaseY + nextAlt;
+      return true;
+    }
+  }
 
   const flightPhase = stepRealmGuardianFlightPhase(a, elapsedTime, safeDt, engaged, approachBlocked);
   const altitude = stepRealmGuardianAltitude(a, flightPhase, safeDt);
 
   if (altitude > 0.05) {
-    // Airborne: the walkable grid no longer applies, which is the whole point of flying.
     a.alertLevel = 'fleeing';
     a.isResting = false;
-    const toPlayerYawAir = Math.atan2(playerX - a.x, playerZ - a.z);
-    a.yaw = rotateYawSmoothlyToward(a.yaw, toPlayerYawAir, 2.2, safeDt);
 
-    const orbitAngle = elapsedTime * REALM_GUARDIAN_HOVER_ORBIT_RATE + a.id * 1.9;
-    let hoverX = playerX + Math.sin(orbitAngle) * REALM_GUARDIAN_HOVER_STANDOFF;
-    let hoverZ = playerZ + Math.cos(orbitAngle) * REALM_GUARDIAN_HOVER_STANDOFF;
-    // Coming down, aim for ground it can actually walk on. Setting down past the walkable
-    // rim would strand it exactly as a refused charge used to: every later step rejected.
-    const rangeLimit =
-      flightPhase === 'landing' ? REALM_GUARDIAN_GROUND_RADIUS : REALM_GUARDIAN_FLIGHT_RADIUS;
-    const offCentreX = hoverX - plazaCx;
-    const offCentreZ = hoverZ - plazaCz;
-    const offCentre = Math.hypot(offCentreX, offCentreZ);
-    if (offCentre > rangeLimit) {
-      hoverX = plazaCx + (offCentreX / offCentre) * rangeLimit;
-      hoverZ = plazaCz + (offCentreZ / offCentre) * rangeLimit;
-    }
+    const orbitDir = a.species === 'skeleton_dragon' ? 1 : -1;
+    let airSpeed = REALM_GUARDIAN_FLIGHT_SPEED;
+    let destX = a.x;
+    let destZ = a.z;
 
-    const toHoverX = hoverX - a.x;
-    const toHoverZ = hoverZ - a.z;
-    const toHoverLen = Math.hypot(toHoverX, toHoverZ) || 1;
-    const glide = Math.min(toHoverLen, REALM_GUARDIAN_FLIGHT_SPEED * safeDt);
-    a.vx = (toHoverX / toHoverLen) * REALM_GUARDIAN_FLIGHT_SPEED;
-    a.vz = (toHoverZ / toHoverLen) * REALM_GUARDIAN_FLIGHT_SPEED;
-    a.x += (toHoverX / toHoverLen) * glide;
-    a.z += (toHoverZ / toHoverLen) * glide;
-    a.y = (a.realmFlightBaseY ?? a.y) + altitude;
-
-    const breathing = a.aiBehavior === 'attacking' && (a.actionTimer ?? 0) > 0;
-    if (breathing) {
-      a.fireBreath = {
-        x: a.x + Math.sin(a.yaw) * 3.0,
-        z: a.z + Math.cos(a.yaw) * 3.0,
-        dirX: Math.sin(a.yaw),
-        dirZ: Math.cos(a.yaw),
-        range: 14.5,
-        halfAngle: 0.34,
-      };
-    } else if (
-      flightPhase === 'airborne' &&
-      (a.realmAttackCooldownTimer ?? 0) <= 0 &&
-      distP <= REALM_GUARDIAN_STRIKE_RANGE
-    ) {
-      // Strafing run: no roar wind-up in the air, the dive is the tell.
-      a.aiBehavior = 'attacking';
-      a.actionTimer = REALM_GUARDIAN_AIR_BREATH_SECONDS;
-      a.realmAttackCooldownTimer = REALM_GUARDIAN_ATTACK_INTERVAL;
-      a.fireBreath = undefined;
-    } else {
-      a.fireBreath = undefined;
+    if (flightPhase === 'landing') {
+      // Descend toward walkable ground inside the guardian's grounded territory.
+      const clampedHome = clampToCircle(
+        a.x,
+        a.z,
+        territory.centerX,
+        territory.centerZ,
+        territory.groundRadius * 0.9
+      );
+      const walkableAim = dragonRealmWalkableHeightAt(clampedHome.x, clampedHome.z);
+      destX = walkableAim !== null ? clampedHome.x : territory.centerX;
+      destZ = walkableAim !== null ? clampedHome.z : territory.centerZ;
       a.aiBehavior = 'stalking';
+      a.fireBreath = undefined;
+      a.yaw = rotateYawSmoothlyToward(
+        a.yaw,
+        Math.atan2(playerX - a.x, playerZ - a.z),
+        2.8,
+        safeDt
+      );
+    } else if (flightPhase === 'takeoff') {
+      const orbitAngle = elapsedTime * REALM_GUARDIAN_HOVER_ORBIT_RATE + a.id * 1.9;
+      destX = playerX + Math.sin(orbitAngle) * REALM_GUARDIAN_HOVER_STANDOFF;
+      destZ = playerZ + Math.cos(orbitAngle) * REALM_GUARDIAN_HOVER_STANDOFF;
+      a.aiBehavior = 'stalking';
+      a.fireBreath = undefined;
+      a.yaw = rotateYawSmoothlyToward(
+        a.yaw,
+        Math.atan2(destX - a.x, destZ - a.z),
+        3.0,
+        safeDt
+      );
+    } else {
+      // Airborne combat: overhead circling -> windup lock -> diving swoop charge with fire -> pull up.
+      const sub = a.realmAirSubphase ?? 'circle';
+      const subTimer = Math.max(0, (a.realmAirSubphaseTimer ?? 0) - safeDt);
+      a.realmAirSubphaseTimer = subTimer;
+
+      if (sub === 'circle') {
+        const orbitAngle = elapsedTime * REALM_GUARDIAN_HOVER_ORBIT_RATE * orbitDir + a.id * 1.9;
+        destX = playerX + Math.sin(orbitAngle) * REALM_GUARDIAN_HOVER_STANDOFF;
+        destZ = playerZ + Math.cos(orbitAngle) * REALM_GUARDIAN_HOVER_STANDOFF;
+        a.aiBehavior = 'stalking';
+        a.fireBreath = undefined;
+        a.yaw = rotateYawSmoothlyToward(
+          a.yaw,
+          Math.atan2(destX - a.x, destZ - a.z),
+          3.4,
+          safeDt
+        );
+        if (subTimer <= 0 && distP <= 56.0 && (a.realmFlightTimer ?? 0) > 2.2) {
+          a.realmAirSubphase = 'swoop_windup';
+          a.realmAirSubphaseTimer = REALM_GUARDIAN_AIR_WINDUP_SECONDS;
+          const dx = playerX - a.x;
+          const dz = playerZ - a.z;
+          const d = Math.hypot(dx, dz) || 1;
+          const pastPlayer = clampToCircle(
+            playerX + (dx / d) * 18.0,
+            playerZ + (dz / d) * 18.0,
+            territory.centerX,
+            territory.centerZ,
+            territory.flightRadius
+          );
+          a.realmSwoopTargetX = pastPlayer.x;
+          a.realmSwoopTargetZ = pastPlayer.z;
+          a.aiBehavior = 'attacking';
+          a.actionTimer = REALM_GUARDIAN_AIR_BREATH_SECONDS;
+          a.realmAttackDuration = REALM_GUARDIAN_AIR_BREATH_SECONDS;
+        }
+      } else if (sub === 'swoop_windup') {
+        const dx = playerX - a.x;
+        const dz = playerZ - a.z;
+        const d = Math.hypot(dx, dz) || 1;
+        const pastPlayer = clampToCircle(
+          playerX + (dx / d) * 18.0,
+          playerZ + (dz / d) * 18.0,
+          territory.centerX,
+          territory.centerZ,
+          territory.flightRadius
+        );
+        a.realmSwoopTargetX = pastPlayer.x;
+        a.realmSwoopTargetZ = pastPlayer.z;
+        destX = pastPlayer.x;
+        destZ = pastPlayer.z;
+        airSpeed = REALM_GUARDIAN_FLIGHT_SPEED * 0.72;
+        a.aiBehavior = 'attacking';
+        a.yaw = rotateYawSmoothlyToward(
+          a.yaw,
+          Math.atan2(playerX - a.x, playerZ - a.z),
+          5.2,
+          safeDt
+        );
+        a.fireBreath = undefined;
+        if (subTimer <= 0) {
+          a.realmAirSubphase = 'swoop_charge';
+          a.realmAirSubphaseTimer = REALM_GUARDIAN_AIR_SWOOP_SECONDS;
+        }
+      } else if (sub === 'swoop_charge') {
+        destX = a.realmSwoopTargetX ?? playerX;
+        destZ = a.realmSwoopTargetZ ?? playerZ;
+        airSpeed = REALM_GUARDIAN_SWOOP_SPEED;
+        a.aiBehavior = 'attacking';
+        a.yaw = rotateYawSmoothlyToward(
+          a.yaw,
+          Math.atan2(destX - a.x, destZ - a.z),
+          4.2,
+          safeDt
+        );
+        const airDuration = a.realmAttackDuration ?? REALM_GUARDIAN_AIR_BREATH_SECONDS;
+        const airNorm = Math.max(0, Math.min(1, 1 - (a.actionTimer ?? 0) / airDuration));
+        if (
+          airNorm >= REALM_GUARDIAN_AIR_BREATH_WINDOW[0] &&
+          airNorm <= REALM_GUARDIAN_AIR_BREATH_WINDOW[1]
+        ) {
+          a.fireBreath = {
+            x: a.x + Math.sin(a.yaw) * 3.0,
+            z: a.z + Math.cos(a.yaw) * 3.0,
+            dirX: Math.sin(a.yaw),
+            dirZ: Math.cos(a.yaw),
+            range: 16.5,
+            halfAngle: 0.36,
+          };
+        } else {
+          a.fireBreath = undefined;
+        }
+        if (subTimer <= 0 || Math.hypot(destX - a.x, destZ - a.z) <= 3.5) {
+          a.realmAirSubphase = 'pull_up';
+          a.realmAirSubphaseTimer = REALM_GUARDIAN_AIR_PULLUP_SECONDS;
+          a.fireBreath = undefined;
+          a.aiBehavior = 'stalking';
+          a.actionTimer = 0;
+        }
+      } else {
+        // Pull up back to high circle altitude while banking into next orbit pass.
+        const orbitAngle = elapsedTime * REALM_GUARDIAN_HOVER_ORBIT_RATE * orbitDir + a.id * 1.9;
+        destX = playerX + Math.sin(orbitAngle) * REALM_GUARDIAN_HOVER_STANDOFF;
+        destZ = playerZ + Math.cos(orbitAngle) * REALM_GUARDIAN_HOVER_STANDOFF;
+        a.aiBehavior = 'stalking';
+        a.fireBreath = undefined;
+        a.yaw = rotateYawSmoothlyToward(
+          a.yaw,
+          Math.atan2(destX - a.x, destZ - a.z),
+          3.2,
+          safeDt
+        );
+        if (subTimer <= 0) {
+          a.realmAirSubphase = 'circle';
+          a.realmAirSubphaseTimer = REALM_GUARDIAN_AIR_CIRCLE_SECONDS;
+        }
+      }
     }
+
+    const clampedDest = clampToCircle(
+      destX,
+      destZ,
+      territory.centerX,
+      territory.centerZ,
+      flightPhase === 'landing' ? territory.groundRadius : territory.flightRadius
+    );
+    const toHoverX = clampedDest.x - a.x;
+    const toHoverZ = clampedDest.z - a.z;
+    const toHoverLen = Math.hypot(toHoverX, toHoverZ);
+    if (toHoverLen > 0.15) {
+      const glide = Math.min(toHoverLen, airSpeed * safeDt);
+      a.vx = (toHoverX / toHoverLen) * airSpeed;
+      a.vz = (toHoverZ / toHoverLen) * airSpeed;
+      a.x += (toHoverX / toHoverLen) * glide;
+      a.z += (toHoverZ / toHoverLen) * glide;
+    } else {
+      a.vx = 0;
+      a.vz = 0;
+    }
+    a.y = (a.realmFlightBaseY ?? a.y) + altitude;
     a.hopPhase += safeDt * 3.0;
     return true;
   }
 
   if (engaged) {
     a.alertLevel = 'fleeing';
-    const toPlayerYaw = Math.atan2(playerX - a.x, playerZ - a.z);
-    const turnRate = a.aiBehavior === 'attacking' ? 1.45 : 2.85;
-    a.yaw = rotateYawSmoothlyToward(a.yaw, toPlayerYaw, turnRate, safeDt);
+    const toPlayerYaw = distP > 1.5 ? Math.atan2(playerX - a.x, playerZ - a.z) : a.yaw;
+    const turnRate = a.aiBehavior === 'attacking' ? 1.55 : 3.0;
+    if (distP > 1.5) {
+      a.yaw = rotateYawSmoothlyToward(a.yaw, toPlayerYaw, turnRate, safeDt);
+    }
 
     if (a.aiBehavior === 'attacking' && (a.actionTimer ?? 0) > 0) {
       moveSpeed = 0;
-      a.fireBreath = {
-        x: a.x + Math.sin(a.yaw) * 3.0,
-        z: a.z + Math.cos(a.yaw) * 3.0,
-        dirX: Math.sin(a.yaw),
-        dirZ: Math.cos(a.yaw),
-        range: 14.5,
-        halfAngle: 0.34,
-      };
+      const slot = (((a.realmAttackIndex ?? 0) % 3) + 3) % 3;
+      const dur = a.realmAttackDuration ?? getGroundAttackDuration(slot);
+      const norm = Math.max(0, Math.min(1, 1 - (a.actionTimer ?? 0) / dur));
+      if (
+        slot === 0 &&
+        norm >= REALM_GUARDIAN_GROUND_BREATH_WINDOW[0] &&
+        norm <= REALM_GUARDIAN_GROUND_BREATH_WINDOW[1]
+      ) {
+        a.fireBreath = {
+          x: a.x + Math.sin(a.yaw) * 3.0,
+          z: a.z + Math.cos(a.yaw) * 3.0,
+          dirX: Math.sin(a.yaw),
+          dirZ: Math.cos(a.yaw),
+          range: 14.5,
+          halfAngle: 0.34,
+        };
+      } else {
+        a.fireBreath = undefined;
+      }
+
+      if ((a.actionTimer ?? 0) <= safeDt * 0.5) {
+        a.realmAttackIndex = (a.realmAttackIndex ?? 0) + 1;
+        a.fireBreath = undefined;
+        a.aiBehavior = 'stalking';
+        a.actionTimer = 0;
+      }
     } else if (a.aiBehavior === 'roaring' && (a.actionTimer ?? 0) > 0) {
       a.fireBreath = undefined;
       moveSpeed = 0;
-      if ((a.actionTimer ?? 0) <= safeDt * 1.5) {
-        // Transition seamlessly from roar windup into breath attack
+      if ((a.actionTimer ?? 0) <= safeDt * 0.5) {
+        const slot = (((a.realmAttackIndex ?? 0) % 3) + 3) % 3;
+        const dur = getGroundAttackDuration(slot);
         a.aiBehavior = 'attacking';
-        a.actionTimer = 2.2;
+        a.actionTimer = dur;
+        a.realmAttackDuration = dur;
       }
     } else {
       a.fireBreath = undefined;
-      // The strike is gated on its own cadence, not on attackHitCooldownTimer: that field is
-      // also reset by every melee hit the guardian lands, so sharing it made a guardian
-      // standing on top of the player refuse to strike for as long as the player stayed there.
       const readyToStrike = (a.realmAttackCooldownTimer ?? 0) <= 0;
-      const closeEnoughToCharge = distP > getPredatorAttackTriggerDist(a.species, a.isBoss);
+      const triggerDist = getPredatorAttackTriggerDist(a.species, a.isBoss);
+      const standoff = SPECIES_PROFILES[a.species].meleeStandoff;
+      const wasCharging = a.aiBehavior === 'charging';
+      const closeEnoughToCharge = wasCharging
+        ? distP > standoff + 0.6
+        : distP > triggerDist + 1.8;
 
       if (readyToStrike && distP <= REALM_GUARDIAN_STRIKE_RANGE) {
-        a.aiBehavior = 'roaring';
-        a.actionTimer = 1.25;
+        // Start directly into the strike clip so `fire_breath`'s own head-back inhale IS the
+        // wind-up, rather than playing a separate roar first and firing while lifting the head.
+        const slot = (((a.realmAttackIndex ?? 0) % 3) + 3) % 3;
+        const dur = getGroundAttackDuration(slot);
+        a.aiBehavior = 'attacking';
+        a.actionTimer = dur;
+        a.realmAttackDuration = dur;
         a.realmAttackCooldownTimer = REALM_GUARDIAN_ATTACK_INTERVAL;
         a.realmBlockedApproachTimer = 0;
         a.realmApproachBlockedUntil = 0;
@@ -2991,29 +3326,38 @@ function stepDragonRealmGuardianAI(
         a.aiBehavior = 'charging';
         targetX = playerX;
         targetZ = playerZ;
-        moveSpeed = SPECIES_PROFILES[a.species].chargeSpeed * 0.78;
+        moveSpeed = SPECIES_PROFILES[a.species].chargeSpeed * 0.85;
       } else {
-        // Orbit standoff cleanly around the player at ~7m while preparing next breath strike
         a.aiBehavior = 'stalking';
         const orbitDir = a.species === 'skeleton_dragon' ? 1 : -1;
         const tangentX = Math.cos(toPlayerYaw) * orbitDir;
         const tangentZ = -Math.sin(toPlayerYaw) * orbitDir;
-        targetX = a.x + tangentX * 5.0;
-        targetZ = a.z + tangentZ * 5.0;
+        targetX = a.x + tangentX * 6.0;
+        targetZ = a.z + tangentZ * 6.0;
         moveSpeed = SPECIES_PROFILES[a.species].stalkSpeed;
       }
     }
   } else {
     a.fireBreath = undefined;
     a.alertLevel = 'grazing';
-    // Gentle territorial prowl near home dais
-    const orbitPhase = elapsedTime * 0.35 + (a.species === 'hydra_dragon' ? Math.PI : 0);
-    targetX = a.homeX + Math.cos(orbitPhase) * 4.2;
-    targetZ = a.homeZ + Math.sin(orbitPhase) * 4.2;
-    const dHomeTarget = Math.hypot(targetX - a.x, targetZ - a.z);
-    if (dHomeTarget > 0.4) {
+    if (a.realmPatrolTargetX === undefined || a.realmPatrolTargetZ === undefined) {
+      const wp = pickRealmPatrolWaypoint(a, elapsedTime, territory);
+      a.realmPatrolTargetX = wp.x;
+      a.realmPatrolTargetZ = wp.z;
+    }
+    targetX = a.realmPatrolTargetX;
+    targetZ = a.realmPatrolTargetZ;
+    const dPatrolTarget = Math.hypot(targetX - a.x, targetZ - a.z);
+    if (dPatrolTarget <= 5.5) {
+      const wp = pickRealmPatrolWaypoint(a, elapsedTime + 13.7, territory);
+      a.realmPatrolTargetX = wp.x;
+      a.realmPatrolTargetZ = wp.z;
+      targetX = wp.x;
+      targetZ = wp.z;
+    }
+    if (Math.hypot(targetX - a.x, targetZ - a.z) > 1.0) {
       a.aiBehavior = 'wandering';
-      moveSpeed = 1.5;
+      moveSpeed = 2.6;
       a.yaw = rotateYawSmoothlyToward(
         a.yaw,
         Math.atan2(targetX - a.x, targetZ - a.z),
@@ -3034,9 +3378,11 @@ function stepDragonRealmGuardianAI(
     a.vz = (dz / dLen) * moveSpeed;
     const candX = a.x + a.vx * safeDt;
     const candZ = a.z + a.vz * safeDt;
-    const distFromPlaza = Math.hypot(candX - plazaCx, candZ - plazaCz);
+    const distFromTerritory = Math.hypot(candX - territory.centerX, candZ - territory.centerZ);
     const candY =
-      distFromPlaza <= REALM_GUARDIAN_GROUND_RADIUS ? dragonRealmWalkableHeightAt(candX, candZ) : null;
+      distFromTerritory <= territory.groundRadius
+        ? dragonRealmWalkableHeightAt(candX, candZ)
+        : null;
     if (candY !== null) {
       a.x = candX;
       a.z = candZ;
@@ -3045,9 +3391,11 @@ function stepDragonRealmGuardianAI(
     } else {
       a.vx = 0;
       a.vz = 0;
-      // The grid refused the step. Only a charge counts as being stuck; an orbit that clips a
-      // hole simply waits for the next frame to point somewhere else.
-      if (a.aiBehavior === 'charging') {
+      if (a.aiBehavior === 'wandering') {
+        const wp = pickRealmPatrolWaypoint(a, elapsedTime + 7.3, territory);
+        a.realmPatrolTargetX = wp.x;
+        a.realmPatrolTargetZ = wp.z;
+      } else if (a.aiBehavior === 'charging') {
         const blockedFor = (a.realmBlockedApproachTimer ?? 0) + safeDt;
         a.realmBlockedApproachTimer = blockedFor;
         if (blockedFor >= REALM_GUARDIAN_BLOCKED_APPROACH_SECONDS) {

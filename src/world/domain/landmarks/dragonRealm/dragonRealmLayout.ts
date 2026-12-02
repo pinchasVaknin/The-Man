@@ -183,20 +183,10 @@ export const DRAGON_SHRINE_CRATER_LADDERS: readonly IDragonShrineCraterLadderDef
 });
 
 /**
- * Summary: Walkable carved stone cliffside stairway & lakeside jetty ascending the South-East
- *          crater wall back up to the circumferential mountain pass.
+ * Summary: Polar angles (in local shrine space from South) where the 4 crater waterfalls
+ *          cascade down through carved mountain cliff gorges into the crater lake.
  */
-export const DRAGON_SHRINE_CRATER_STAIRWAY = {
-  angleRad: 0.56,
-  dirX: Math.sin(0.56),
-  dirZ: Math.cos(0.56),
-  jettyStartRadius: 52.5,
-  stairStartRadius: 56.5,
-  stairEndRadius: 96.0,
-  halfWidth: 2.35,
-  jettyHeightY: DRAGON_PORTAL_SHRINE_POS.craterWaterY + 0.35,
-  topHeightY: DRAGON_PORTAL_SHRINE_POS.targetH,
-} as const;
+export const DRAGON_SHRINE_WATERFALL_ANGLES = [-2.78, -2.38, 2.38, 2.78] as const;
 
 /**
  * Summary: Glacial ice spires & waterfall plunge rock clusters in the crater basin
@@ -366,40 +356,43 @@ export const DRAGON_REALM_ORIGIN = {
   z: 0,
 } as const;
 
-/** Summary: Spatial containment bounds for the Dragon Mirror Sanctum. */
+/**
+ * Summary: Spatial containment bounds for the expansive Dragon Mirror Sanctum.
+ * Kept strictly east of x = 1325 (> PLAYABLE_RADIUS = 1260) for full isolation.
+ */
 export const DRAGON_REALM_BOUNDS = {
-  minX: DRAGON_REALM_ORIGIN.x - 140,
-  maxX: DRAGON_REALM_ORIGIN.x + 140,
-  minZ: DRAGON_REALM_ORIGIN.z - 150,
-  maxZ: DRAGON_REALM_ORIGIN.z + 130,
+  minX: DRAGON_REALM_ORIGIN.x - 265,
+  maxX: DRAGON_REALM_ORIGIN.x + 395,
+  minZ: DRAGON_REALM_ORIGIN.z - 255,
+  maxZ: DRAGON_REALM_ORIGIN.z + 255,
   minY: DRAGON_REALM_ORIGIN.y - 30,
-  maxY: DRAGON_REALM_ORIGIN.y + 110,
+  maxY: DRAGON_REALM_ORIGIN.y + 135,
   fallRecoveryY: DRAGON_REALM_ORIGIN.y - 16,
-  maxArenaRadius: 96,
+  maxArenaRadius: 375,
 } as const;
 
-/** Summary: Arrival & Return Dais inside the Dragon Realm (south edge looking north). */
+/** Summary: Arrival & Return Mirror Dais perched on the southern volcanic overlook. */
 export const DRAGON_REALM_ARRIVAL_DAIS = {
   lx: 0,
-  lz: 48,
-  radius: 11.5,
-  topLy: 0.0,
+  lz: 142,
+  radius: 13.5,
+  topLy: 4.5,
 } as const;
 
-/** Summary: Player teleport landing point inside the Dragon Realm facing the sanctuary & dragons. */
+/** Summary: Player teleport landing point inside the Dragon Realm facing north over the vast scorched realm. */
 export const DRAGON_REALM_SPAWN_POS = {
   x: DRAGON_REALM_ORIGIN.x + 0,
-  y: DRAGON_REALM_ORIGIN.y + 0.12,
-  z: DRAGON_REALM_ORIGIN.z + 37.5,
-  yaw: 0.0, // Facing -Z (north toward the Astral Causeway and Sanctuary Plaza)
-  pitch: -0.04,
+  y: DRAGON_REALM_ORIGIN.y + DRAGON_REALM_ARRIVAL_DAIS.topLy + 0.12,
+  z: DRAGON_REALM_ORIGIN.z + 131.5,
+  yaw: 0.0, // Facing -Z (north toward the Obsidian Causeway, Crossroads, and Citadel)
+  pitch: -0.05,
 } as const;
 
 /** Summary: Return Mirror Gate positioned behind the arrival pad inside the Dragon Realm with a walk-in ramp. */
 export const DRAGON_REALM_RETURN_GATE = {
   lx: 0,
-  ly: 0.0,
-  lz: 53.5,
+  ly: DRAGON_REALM_ARRIVAL_DAIS.topLy,
+  lz: 150.5,
   statueScale: 16.0,
   mirrorCenterLx: 0.31,
   mirrorCenterLy: 9.86,
@@ -407,89 +400,135 @@ export const DRAGON_REALM_RETURN_GATE = {
   mirrorRadius: 0.94,
   mirrorOvalScaleY: 1.045,
   mirrorYawOffset: 0.16,
-  rampStartLz: 39.5,
-  rampTopLz: 50.8,
-  deckEndLz: 55.2,
+  rampStartLz: 136.5,
+  rampTopLz: 147.8,
+  deckEndLz: 152.2,
   bridgeHalfWidth: 2.4,
   bridgeTopLy: 8.8,
   interactRadius: 5.5,
   portalPlaneDepthTol: 1.45,
 } as const;
 
-/** Summary: Glowing Astral Causeway Bridge connecting Arrival Dais to Sanctuary Plaza. */
+/** Summary: Grand Southern Scorched Obsidian Causeway descending from Arrival Overlook to Central Crossroads. */
 export const DRAGON_REALM_CAUSEWAY = {
-  halfWidth: 4.2,
-  minLz: 18.0,
-  maxLz: 38.0,
-  baseLy: 0.0,
+  halfWidth: 5.5,
+  minLz: 26.0,
+  maxLz: 129.0,
+  baseLy: DRAGON_REALM_ARRIVAL_DAIS.topLy,
   plazaLy: 0.8,
-  archHeight: 1.15,
+  archHeight: 0.0,
 } as const;
 
-/** Summary: Central Obsidian Sanctuary Plaza hosting the astral sigil and flanking dragon arenas. */
+/** Summary: Central Obsidian Crossroads Junction linking the Arrival Overlook, North Citadel, Frostfire Wasteland, and Eastern Hydra Pass. */
 export const DRAGON_REALM_PLAZA = {
   lx: 0,
-  lz: -10.0,
-  radius: 32.0,
+  lz: 0.0,
+  radius: 26.0,
   topLy: 0.8,
 } as const;
 
-/** Summary: Western Necropolis Bone Dais where the Skeleton Dragon dwells. */
+/** Summary: Western Frostfire Bone Necropolis landmark & Skeleton Dragon roaming territory across the main scorched continent. */
 export const DRAGON_REALM_WEST_DAIS = {
-  lx: -21.0,
-  lz: -12.0,
-  radius: 10.5,
-  rampOuterRadius: 14.5,
-  topLy: 1.8,
+  lx: -102.0,
+  lz: -18.0,
+  radius: 14.0,
+  arenaRadius: 135.0,
+  rampOuterRadius: 20.0,
+  topLy: 2.0,
 } as const;
 
-/** Summary: Eastern Abyssal Crystal Basin Dais where the Hydra Dragon dwells. */
+/** Summary: Full roaming domain of the Skeletal Dragon across the main scorched volcanic continent. */
+export const DRAGON_REALM_SKELETON_TERRITORY = {
+  lx: -24.0,
+  lz: -14.0,
+  roamRadius: 135.0,
+} as const;
+
+/** Summary: Volcanic chasm bridge & mountain pass linking the main scorched continent eastward to the Hydra Expanse. */
+export const DRAGON_REALM_EAST_BRIDGE = {
+  startLx: 88.0,
+  endLx: 178.0,
+  lz: -18.0,
+  halfWidth: 8.5,
+  deckLy: 2.0,
+} as const;
+
+/** Summary: Separate Eastern Sulfuric Expanse region built specifically for the Astral Hydra boss. */
 export const DRAGON_REALM_EAST_DAIS = {
-  lx: 21.0,
-  lz: -12.0,
-  radius: 10.5,
-  rampOuterRadius: 14.5,
-  topLy: 1.8,
+  lx: 256.0,
+  lz: -18.0,
+  radius: 14.0,
+  arenaRadius: 82.0,
+  rampOuterRadius: 20.0,
+  topLy: 2.0,
 } as const;
 
-/** Summary: Northern Astral Crown Spire staircase and elevated astrolabe dais. */
+/** Summary: Full roaming domain of the Astral Hydra inside its separate eastern Sulfuric Expanse. */
+export const DRAGON_REALM_HYDRA_TERRITORY = {
+  lx: DRAGON_REALM_EAST_DAIS.lx,
+  lz: DRAGON_REALM_EAST_DAIS.lz,
+  roamRadius: DRAGON_REALM_EAST_DAIS.arenaRadius,
+} as const;
+
+/** Summary: Northern Ashcrown Citadel & Grand Ceremonial Staircase overlooking the scorched continent. */
 export const DRAGON_REALM_NORTH_THRONE = {
   lx: 0,
-  lz: -51.0,
-  radius: 12.0,
-  topLy: 4.8,
-  stairHalfWidth: 4.6,
-  stairStartLz: -35.0,
-  stairEndLz: -43.0,
+  lz: -136.0,
+  radius: 18.0,
+  topLy: 9.5,
+  stairHalfWidth: 5.5,
+  stairStartLz: -104.0,
+  stairEndLz: -120.0,
 } as const;
 
-/** Summary: Decorative floating crystal islands around the perimeter of the Other World. */
-export const DRAGON_REALM_FLOATING_ISLANDS = [
-  { id: 'isle-nw', lx: -46, ly: 8.5, lz: -48, radius: 9.5, height: 11.0, phase: 0.2 },
-  { id: 'isle-ne', lx: 46, ly: 10.2, lz: -46, radius: 10.2, height: 12.5, phase: 1.4 },
-  { id: 'isle-w-outer', lx: -56, ly: 3.5, lz: 12, radius: 8.2, height: 9.5, phase: 2.3 },
-  { id: 'isle-e-outer', lx: 56, ly: 4.8, lz: 10, radius: 8.8, height: 10.0, phase: 3.1 },
-  { id: 'isle-sw', lx: -34, ly: -3.2, lz: 46, radius: 7.4, height: 8.4, phase: 4.0 },
-  { id: 'isle-se', lx: 34, ly: -2.4, lz: 46, radius: 7.4, height: 8.4, phase: 4.9 },
-  { id: 'isle-north-apex', lx: 0, ly: 18.0, lz: -84, radius: 13.5, height: 18.0, phase: 5.5 },
+/** Summary: Named burnt & scorched ashland zones surrounding the roads and regions (ready for future wildlife). */
+export const DRAGON_REALM_SCORCHED_ZONES = [
+  { id: 'sw-ashlands', name: 'Charred Ashlands', lx: -86, lz: 92, radius: 52, heat: 0.85 },
+  { id: 'se-cinder-wastes', name: 'Cinder Wastes', lx: 82, lz: 86, radius: 52, heat: 0.9 },
+  { id: 'nw-burnt-timber', name: 'Scorched Petrified Reach', lx: -96, lz: -112, radius: 54, heat: 0.78 },
+  { id: 'ne-slag-basin', name: 'Obsidian Slag Basin', lx: 84, lz: -108, radius: 50, heat: 0.95 },
+  { id: 'east-hydra-expanse', name: 'Emerald Sulfur Expanse', lx: 256, lz: -18, radius: 92, heat: 0.82 },
 ] as const;
 
-/** Summary: World coordinates where the two new dragons spawn inside the Dragon Realm. */
+/** Summary: Volcanic lava fissure vents & cinder pools decorating the burnt ashlands and Hydra expanse. */
+export const DRAGON_REALM_LAVA_VENTS = [
+  { id: 'vent-sw-1', lx: -68, lz: 72, radius: 9.5 },
+  { id: 'vent-sw-2', lx: -124, lz: 96, radius: 11.0 },
+  { id: 'vent-se-1', lx: 72, lz: 76, radius: 10.0 },
+  { id: 'vent-se-2', lx: 122, lz: 98, radius: 11.0 },
+  { id: 'vent-nw-1', lx: -76, lz: -108, radius: 10.5 },
+  { id: 'vent-ne-1', lx: 78, lz: -106, radius: 11.0 },
+  { id: 'vent-hydra-n', lx: 248, lz: -72, radius: 10.5 },
+  { id: 'vent-hydra-s', lx: 266, lz: 38, radius: 11.0 },
+] as const;
+
+/** Summary: Floating island remnants intentionally removed so no floating or buried rocks clutter the horizon. */
+export const DRAGON_REALM_FLOATING_ISLANDS: ReadonlyArray<{
+  readonly id: string;
+  readonly lx: number;
+  readonly ly: number;
+  readonly lz: number;
+  readonly radius: number;
+  readonly height: number;
+  readonly phase: number;
+}> = [];
+
+/** Summary: World coordinates where the two Dragon Realm bosses dwell in their respective vast territories. */
 export const DRAGON_REALM_GUARDIAN_SPAWNS = {
   skeletonDragon: {
-    x: DRAGON_REALM_ORIGIN.x + DRAGON_REALM_WEST_DAIS.lx,
+    x: DRAGON_REALM_ORIGIN.x - 62.0,
     y: DRAGON_REALM_ORIGIN.y + DRAGON_REALM_WEST_DAIS.topLy,
-    z: DRAGON_REALM_ORIGIN.z + DRAGON_REALM_WEST_DAIS.lz,
+    z: DRAGON_REALM_ORIGIN.z - 18.0,
     yaw: Math.PI * 0.42,
-    patrolRadius: 16.0,
+    patrolRadius: DRAGON_REALM_SKELETON_TERRITORY.roamRadius,
     level: 16,
   },
   hydraDragon: {
     x: DRAGON_REALM_ORIGIN.x + DRAGON_REALM_EAST_DAIS.lx,
     y: DRAGON_REALM_ORIGIN.y + DRAGON_REALM_EAST_DAIS.topLy,
     z: DRAGON_REALM_ORIGIN.z + DRAGON_REALM_EAST_DAIS.lz,
-    yaw: -Math.PI * 0.42,
-    patrolRadius: 16.0,
+    yaw: -Math.PI * 0.45,
+    patrolRadius: DRAGON_REALM_HYDRA_TERRITORY.roamRadius,
     level: 18,
   },
 } as const;

@@ -59,12 +59,21 @@ export interface IRealmDragonClipRequest {
 }
 
 /**
- * The realm AI holds 'attacking' for roughly 2.4 seconds, measured in the Sanctum against a
- * stationary player. fire_breath is baked at 4.0 seconds, so at rate 1 the state ends during the
- * wind-up and the fire itself never reads. Compressing it to ~2.7 seconds lands the breath
- * inside the bout. The melee clips (1.67s and 2.67s) already fit and play at their baked rate.
+ * The realm AI holds 'attacking' for roughly 2.67 seconds. `fire_breath` is baked at 4.0 seconds,
+ * so compressing it by 1.5x lands the entire breath inside the bout while keeping the head-lowering
+ * timing intact. Takeoff and landing (2.333s baked) are also briskly paced so flight transitions
+ * feel snappy rather than sluggish.
  */
 export const DRAGON_BREATH_CLIP_TIME_SCALE = 1.5;
+export const DRAGON_TAKEOFF_CLIP_TIME_SCALE = 1.85;
+export const DRAGON_LAND_CLIP_TIME_SCALE = 1.9;
+
+/**
+ * Normalized clip-time windows `[start, end]` where the dragon's head is actually lowered/aimed
+ * and jaws are open, omitting the deep-inhale wind-up where the head rears backward.
+ */
+export const DRAGON_GROUND_BREATH_ACTIVE_WINDOW: readonly [number, number] = [0.36, 0.88];
+export const DRAGON_AIR_BREATH_ACTIVE_WINDOW: readonly [number, number] = [0.28, 0.82];
 
 export interface IRealmDragonAnimationInput {
   /** `ISmallAnimalState.aiBehavior`, or 'grazing' when the AI has not set one. */
@@ -96,6 +105,8 @@ export interface IRealmDragonAnimator {
   /** True once a non-looping active clip has reached its final frame. */
   readonly isActiveClipFinished: () => boolean;
   readonly activeClipName: () => string | null;
+  /** Normalized `[0, 1]` progress through the active clip, or `null` when idle. */
+  readonly activeClipNormalizedTime: () => number | null;
   readonly update: (dt: number) => void;
   /** Releases the mixer's cached bindings; the instance's meshes are disposed by their owner. */
   readonly dispose: () => void;
@@ -128,10 +139,18 @@ export function resolveSkeletonDragonClip(
   // Off the ground, the flight clips own the body outright: a walk cycle under a hovering
   // dragon reads as running on air, and the ground attacks plant feet that are not there.
   if (flightPhase === 'takeoff') {
-    return { clipName: SKELETON_DRAGON_FLIGHT_CLIP_NAMES.takeoff, loop: false, timeScale: 1 };
+    return {
+      clipName: SKELETON_DRAGON_FLIGHT_CLIP_NAMES.takeoff,
+      loop: false,
+      timeScale: DRAGON_TAKEOFF_CLIP_TIME_SCALE,
+    };
   }
   if (flightPhase === 'landing') {
-    return { clipName: SKELETON_DRAGON_FLIGHT_CLIP_NAMES.land, loop: false, timeScale: 1 };
+    return {
+      clipName: SKELETON_DRAGON_FLIGHT_CLIP_NAMES.land,
+      loop: false,
+      timeScale: DRAGON_LAND_CLIP_TIME_SCALE,
+    };
   }
   if (flightPhase === 'airborne') {
     return aiState === 'attacking'
@@ -173,12 +192,28 @@ export function resolveSkeletonDragonClip(
 }
 
 /**
- * Summary: Reports whether the breath cone VFX should be lit for the given clip.
- * Design: The cone is keyed to the breath clips only, so a claw swipe or ground slam no longer
- *         emits fire the animation does not show.
+ * Summary: Reports whether the breath cone VFX should be lit for the given clip and progress.
+ * Design: `fire_breath` begins with the dragon rearing its head back for a deep inhale before
+ *         plunging its head forward/downward; gating on `normalizedTime` keeps fire suppressed
+ *         until the jaws actually drop and open.
  */
-export function clipEmitsDragonBreath(clipName: string | null): boolean {
-  return clipName === 'fire_breath' || clipName === 'fire_breath_air';
+export function clipEmitsDragonBreath(
+  clipName: string | null,
+  normalizedTime?: number
+): boolean {
+  if (clipName === 'fire_breath') {
+    return normalizedTime === undefined
+      ? true
+      : normalizedTime >= DRAGON_GROUND_BREATH_ACTIVE_WINDOW[0] &&
+          normalizedTime <= DRAGON_GROUND_BREATH_ACTIVE_WINDOW[1];
+  }
+  if (clipName === 'fire_breath_air') {
+    return normalizedTime === undefined
+      ? true
+      : normalizedTime >= DRAGON_AIR_BREATH_ACTIVE_WINDOW[0] &&
+          normalizedTime <= DRAGON_AIR_BREATH_ACTIVE_WINDOW[1];
+  }
+  return false;
 }
 // #endregion
 
@@ -225,7 +260,7 @@ export function createRealmDragonAnimator(
     next.reset();
 
     if (activeAction !== null) {
-      next.crossFadeFrom(activeAction, fade, true);
+      next.crossFadeFrom(activeAction, fade, false);
     } else {
       next.fadeIn(fade);
     }
@@ -242,11 +277,19 @@ export function createRealmDragonAnimator(
     return !activeAction.isRunning() || activeAction.time >= duration - MIN_CLIP_DURATION;
   };
 
+  const activeClipNormalizedTime = (): number | null => {
+    if (activeAction === null) return null;
+    const duration = activeAction.getClip().duration;
+    if (duration <= MIN_CLIP_DURATION) return 1;
+    return Math.max(0, Math.min(1, activeAction.time / duration));
+  };
+
   return {
     clipNames: [...byName.keys()],
     play,
     isActiveClipFinished,
     activeClipName: () => activeName,
+    activeClipNormalizedTime,
     update: (dt: number) => {
       if (dt > 0) mixer.update(dt);
     },

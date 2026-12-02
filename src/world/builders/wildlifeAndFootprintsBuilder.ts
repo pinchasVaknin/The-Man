@@ -10,10 +10,19 @@
 import * as THREE from 'three';
 import {
   createInitialWildlifeState,
+  getSkeletonDragonShieldState,
+  SKELETON_DRAGON_MAJOR_SHIELD_RADIUS,
+  SKELETON_DRAGON_SHIELD_RADIUS,
   stepBoidsAndWildlife,
   type IBoidBirdState,
   type ISmallAnimalState,
 } from '../systems/boidsAndWildlifeSystem';
+import {
+  createSkeletonBoneDomeRig,
+  createSkeletonBoneSpirePool,
+  type ISkeletonBoneDomeRig,
+  type ISkeletonBoneShieldVisualResources,
+} from '../models/structures/skeletonBoneShieldMesh';
 import {
   createFootprintTrailTracker,
   stepFootprintTrailSystem,
@@ -322,20 +331,27 @@ export function buildWildlifeAndFootprintsLayer(
     smoothSpeed?: number;
     smoothTurn?: number;
     prevYaw?: number;
+    prevSimX?: number;
+    prevSimY?: number;
+    prevSimZ?: number;
+    prevSimYaw?: number;
     lastAnimState?: string;
     stateHoldTimer?: number;
     pawBearTrapGroup?: THREE.Group;
     tailMesh?: THREE.Mesh;
     realmDragonFire?: IDragonFireBreathVfx;
     realmDragonHeadBone?: THREE.Object3D;
-    realmDragonAuraRing?: THREE.Mesh;
     realmDragonCoreGlow?: THREE.Mesh;
     realmDragonAnimator?: IRealmDragonAnimator;
     realmDragonAttackIndex?: number;
     realmDragonWasAttacking?: boolean;
+    boneShieldGroup?: THREE.Group;
+    boneShieldRig?: ISkeletonBoneDomeRig;
   }
   const animalMeshes: IAnimalMeshRig[] = [];
   const tmpPawWorldPos = new THREE.Vector3();
+  const tmpBeamStart = new THREE.Vector3();
+  const tmpBeamEnd = new THREE.Vector3();
 
   const isStationaryActionClip = (st: string): boolean =>
     st === 'attack' || st === 'roar' || st === 'stomp' || st === 'howl';
@@ -695,22 +711,6 @@ export function buildWildlifeAndFootprintsLayer(
       const isSkeleton = a.species === 'skeleton_dragon';
       const auraColor = isSkeleton ? 0x38bdf8 : 0x34d399;
 
-      const auraRingGeo = new THREE.RingGeometry(2.6, 3.65, 36);
-      auraRingGeo.rotateX(-Math.PI / 2);
-      const auraRingMat = new THREE.MeshBasicMaterial({
-        color: auraColor,
-        transparent: true,
-        opacity: 0.42,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
-      disposableGeometries.push(auraRingGeo);
-      disposableMaterials.push(auraRingMat);
-      const auraRing = new THREE.Mesh(auraRingGeo, auraRingMat);
-      auraRing.position.y = 0.08;
-      root.add(auraRing);
-
       const coreGeo = new THREE.OctahedronGeometry(0.45, 0);
       const coreMat = new THREE.MeshBasicMaterial({
         color: auraColor,
@@ -736,14 +736,29 @@ export function buildWildlifeAndFootprintsLayer(
       disposableMaterials.push(...realmFire.materials);
       posePivot.add(realmFire.group);
 
+      const boneShieldTextures: THREE.Texture[] = [];
+      let boneShieldGroup: THREE.Group | undefined;
+      let boneShieldRig: ISkeletonBoneDomeRig | undefined;
+      if (isSkeleton) {
+        const shieldResources: ISkeletonBoneShieldVisualResources = {
+          geometries: disposableGeometries,
+          materials: disposableMaterials,
+          textures: boneShieldTextures,
+        };
+        boneShieldRig = createSkeletonBoneDomeRig(shieldResources);
+        boneShieldGroup = boneShieldRig.group;
+        root.add(boneShieldGroup);
+      }
+
       const realmDragonRig: IAnimalMeshRig = {
         root,
         posePivot,
         smoothHeadDip: 0,
         smoothLegAmp: 0,
         realmDragonFire: realmFire,
-        realmDragonAuraRing: auraRing,
         realmDragonCoreGlow: coreGlow,
+        boneShieldGroup,
+        boneShieldRig,
       };
 
       const attachRealmDragonModel = (asset: IDragonRealmModelAsset) => {
@@ -847,7 +862,15 @@ export function buildWildlifeAndFootprintsLayer(
     }
   }
 
-  // --- 3. FOOTPRINT TRAIL RING-BUFFER DECALS ---
+  // --- 3. SKELETON DRAGON ERUPTED BONE SPIRES & REGEN TETHER BEAMS ---
+  const boneSpireTextures: THREE.Texture[] = [];
+  const boneSpirePool = createSkeletonBoneSpirePool(layerGroup, {
+    geometries: disposableGeometries,
+    materials: disposableMaterials,
+    textures: boneSpireTextures,
+  });
+
+  // --- 4. FOOTPRINT TRAIL RING-BUFFER DECALS ---
   const footprintGeo = new THREE.PlaneGeometry(0.24, 0.42);
   footprintGeo.rotateX(-Math.PI * 0.5);
   disposableGeometries.push(footprintGeo);
@@ -880,6 +903,16 @@ export function buildWildlifeAndFootprintsLayer(
       if (typeof window !== 'undefined') {
         window.removeEventListener('lab-overrides-saved', onLabOverridesSaved);
       }
+      for (let t = 0; t < boneSpireTextures.length; t++) {
+        boneSpireTextures[t].dispose();
+      }
+      for (let r = 0; r < animalMeshes.length; r++) {
+        const rig = animalMeshes[r];
+        if (rig.boneShieldRig?.groundCrackDisc) {
+          const mat = rig.boneShieldRig.groundCrackDisc.material as THREE.MeshBasicMaterial;
+          mat.map?.dispose();
+        }
+      }
     },
     simulate: (
       dt: number,
@@ -897,8 +930,18 @@ export function buildWildlifeAndFootprintsLayer(
       }
       const prevFleeingIds = new Set<number>();
       for (let i = 0; i < animals.length; i++) {
-        if (animals[i].alertLevel === 'fleeing') {
-          prevFleeingIds.add(animals[i].id);
+        const a = animals[i];
+        if (a.alertLevel === 'fleeing') {
+          prevFleeingIds.add(a.id);
+        }
+        if (a.species === 'skeleton_dragon' || a.species === 'hydra_dragon') {
+          const rig = animalMeshes[i];
+          if (rig) {
+            rig.prevSimX = a.x;
+            rig.prevSimY = a.y;
+            rig.prevSimZ = a.z;
+            rig.prevSimYaw = a.yaw;
+          }
         }
       }
 
@@ -1084,10 +1127,33 @@ export function buildWildlifeAndFootprintsLayer(
             isInsideDragonRealm(renderPlayer.x, renderPlayer.z, renderPlayer.y);
           rig.root.visible = inRealm;
           if (!inRealm) {
+            if (rig.boneShieldGroup) rig.boneShieldGroup.visible = false;
+            if (a.species === 'skeleton_dragon') {
+              for (let p = 0; p < boneSpirePool.length; p++) {
+                boneSpirePool[p].root.visible = false;
+                boneSpirePool[p].beam.visible = false;
+              }
+            }
             continue;
           }
-          rig.root.position.set(a.x, a.y, a.z);
-          rig.root.rotation.set(0, a.yaw, 0, 'YXZ');
+
+          const interpT = Math.max(0, Math.min(1, alpha));
+          const hasPrevSim =
+            rig.prevSimX !== undefined &&
+            rig.prevSimY !== undefined &&
+            rig.prevSimZ !== undefined &&
+            rig.prevSimYaw !== undefined &&
+            Math.hypot(a.x - rig.prevSimX, a.y - rig.prevSimY, a.z - rig.prevSimZ) < 12;
+          const renderX = hasPrevSim ? rig.prevSimX! + (a.x - rig.prevSimX!) * interpT : a.x;
+          const renderY = hasPrevSim ? rig.prevSimY! + (a.y - rig.prevSimY!) * interpT : a.y;
+          const renderZ = hasPrevSim ? rig.prevSimZ! + (a.z - rig.prevSimZ!) * interpT : a.z;
+          const simYawDelta = hasPrevSim
+            ? Math.atan2(Math.sin(a.yaw - rig.prevSimYaw!), Math.cos(a.yaw - rig.prevSimYaw!))
+            : 0;
+          const renderYaw = hasPrevSim ? rig.prevSimYaw! + simYawDelta * interpT : a.yaw;
+
+          rig.root.position.set(renderX, renderY, renderZ);
+          rig.root.rotation.set(0, renderYaw, 0, 'YXZ');
 
           if (a.isDead) {
             // No death clip is baked, so the pose freezes on its last animated frame and the
@@ -1096,8 +1162,14 @@ export function buildWildlifeAndFootprintsLayer(
             rig.posePivot.rotation.set(0, 0, Math.PI * 0.42);
             rig.posePivot.scale.set(1, 1, 1);
             rig.realmDragonFire?.setVisible(false);
-            if (rig.realmDragonAuraRing) rig.realmDragonAuraRing.visible = false;
             if (rig.realmDragonCoreGlow) rig.realmDragonCoreGlow.visible = false;
+            if (rig.boneShieldGroup) rig.boneShieldGroup.visible = false;
+            if (a.species === 'skeleton_dragon') {
+              for (let p = 0; p < boneSpirePool.length; p++) {
+                boneSpirePool[p].root.visible = false;
+                boneSpirePool[p].beam.visible = false;
+              }
+            }
             continue;
           }
 
@@ -1106,14 +1178,24 @@ export function buildWildlifeAndFootprintsLayer(
           const isSkeleton = a.species === 'skeleton_dragon';
           const animator = rig.realmDragonAnimator;
           const floatPhase = elapsedTime * (isSkeleton ? 2.35 : 1.95) + i * 1.4;
-          const bankRoll = Math.max(-0.18, Math.min(0.18, (a.yaw - (rig.prevYaw ?? a.yaw)) * -2.0));
-          rig.prevYaw = a.yaw;
+          const prevRenderYaw = rig.prevYaw ?? renderYaw;
+          const frameYawDelta = Math.atan2(
+            Math.sin(renderYaw - prevRenderYaw),
+            Math.cos(renderYaw - prevRenderYaw)
+          );
+          const yawRate = dt > 0.0005 ? frameYawDelta / Math.max(dt, 0.016) : 0;
+          const rawTurn = Math.max(-1.0, Math.min(1.0, yawRate * -0.14));
+          const turnDamp = dt > 0 ? 1 - Math.exp(-8.0 * dt) : 1;
+          rig.smoothTurn = (rig.smoothTurn ?? 0) + (rawTurn - (rig.smoothTurn ?? 0)) * turnDamp;
+          rig.prevYaw = renderYaw;
+          const flying = (a.realmFlightAltitude ?? 0) > 0.05;
+          const bankRoll = flying
+            ? rig.smoothTurn * 0.24
+            : rawSpd > 1.5
+              ? rig.smoothTurn * 0.06
+              : 0;
 
           if (animator !== undefined) {
-            // The attack cycle advances on whichever comes first: the bout ending, or the
-            // one-shot playing out inside a long bout. The realm AI holds 'attacking' for about
-            // 2.4 seconds, shorter than some clips, so waiting only on the clip would pin the
-            // dragon to a single strike for the whole fight.
             const isAttacking = aiState === 'attacking';
             const playingName = animator.activeClipName();
             const oneShotPlayedOut =
@@ -1125,11 +1207,12 @@ export function buildWildlifeAndFootprintsLayer(
             }
             rig.realmDragonWasAttacking = isAttacking;
 
+            const effectiveAttackIndex = a.realmAttackIndex ?? rig.realmDragonAttackIndex ?? 0;
             const clipRequest = resolveSkeletonDragonClip({
               aiState,
               flightPhase: a.realmFlightPhase ?? 'grounded',
               speed: rawSpd,
-              attackIndex: rig.realmDragonAttackIndex ?? 0,
+              attackIndex: effectiveAttackIndex,
               idleIndex: Math.floor(elapsedTime / SKELETON_DRAGON_IDLE_VARIANT_SECONDS) + i,
             });
             animator.play(clipRequest.clipName, {
@@ -1142,9 +1225,8 @@ export function buildWildlifeAndFootprintsLayer(
             // keeps only a fixed ground clearance plus the turn banking no clip can know about.
             // Airborne, the clearance is meaningless (a.y already holds the altitude) and the
             // bank reads stronger, because a flying body leans into its turns.
-            const flying = (a.realmFlightAltitude ?? 0) > 0.05;
             rig.posePivot.position.set(0, flying ? 0 : SKELETON_DRAGON_GROUND_CLEARANCE, 0);
-            rig.posePivot.rotation.set(0, 0, flying ? bankRoll * 2.2 : bankRoll);
+            rig.posePivot.rotation.set(0, 0, bankRoll);
             rig.posePivot.scale.set(1, 1, 1);
           } else {
             // Static GLB guardians have no baked motion, so the whole performance is procedural.
@@ -1173,33 +1255,149 @@ export function buildWildlifeAndFootprintsLayer(
             rig.posePivot.scale.set(1, breathe, 1);
           }
 
+          let skeletonShieldCrimsonActive = false;
+          if (isSkeleton) {
+            const shield = getSkeletonDragonShieldState();
+            const shieldBelongsHere =
+              shield.dragonId === null || shield.dragonId === a.id;
+            const shieldScale = shieldBelongsHere ? shield.shieldExpandProgress : 0;
+            const isMajorTier = shield.tier === 'major';
+            const radiusScale = isMajorTier
+              ? SKELETON_DRAGON_MAJOR_SHIELD_RADIUS / SKELETON_DRAGON_SHIELD_RADIUS
+              : 1.0;
+            skeletonShieldCrimsonActive = shieldBelongsHere && shieldScale > 0.02;
+
+            if (rig.boneShieldGroup && rig.boneShieldRig) {
+              rig.boneShieldGroup.visible = skeletonShieldCrimsonActive;
+              if (rig.boneShieldGroup.visible) {
+                rig.boneShieldGroup.scale.set(
+                  radiusScale,
+                  Math.max(0.05, shieldScale) * radiusScale,
+                  radiusScale
+                );
+                // Counter-rotate root Y yaw slightly so dome feels anchored to ground while veins pulse
+                rig.boneShieldRig.runeRing.rotation.y = elapsedTime * (isMajorTier ? 0.45 : 0.3);
+                rig.boneShieldRig.groundCrackDisc.rotation.y = -elapsedTime * 0.08;
+                const crackMat = rig.boneShieldRig.groundCrackDisc
+                  .material as THREE.MeshBasicMaterial;
+                crackMat.opacity =
+                  (0.75 + Math.sin(elapsedTime * 4.2) * 0.18) * shieldScale;
+                const auraMat = rig.boneShieldRig.auraDome.material as THREE.MeshBasicMaterial;
+                auraMat.opacity =
+                  ((isMajorTier ? 0.14 : 0.1) + Math.sin(elapsedTime * 5.0) * 0.03) *
+                  shieldScale;
+                const veinMat = rig.boneShieldRig.coreVeins
+                  .material as THREE.MeshStandardMaterial;
+                veinMat.emissiveIntensity =
+                  (isMajorTier ? 2.1 : 1.65) + Math.sin(elapsedTime * 6.5) * 0.35;
+              }
+            }
+
+            if (shieldBelongsHere && shield.pillars.length > 0) {
+              tmpBeamEnd.set(
+                renderX,
+                renderY + (isMajorTier ? 6.8 : 5.2),
+                renderZ
+              );
+              for (let p = 0; p < boneSpirePool.length; p++) {
+                const spireMesh = boneSpirePool[p];
+                const pillar = shield.pillars[p];
+                if (!pillar || (pillar.broken && pillar.collapseProgress >= 1)) {
+                  spireMesh.root.visible = false;
+                  spireMesh.beam.visible = false;
+                  continue;
+                }
+                spireMesh.root.visible = true;
+                spireMesh.root.position.set(pillar.x, pillar.y, pillar.z);
+                if (pillar.broken) {
+                  const rem = Math.max(0.02, 1 - pillar.collapseProgress);
+                  spireMesh.eruptGroup.position.y = -7.4 * pillar.collapseProgress;
+                  spireMesh.eruptGroup.scale.set(rem, rem, rem);
+                  spireMesh.groundCrack.visible = false;
+                  spireMesh.crownOrb.visible = false;
+                  spireMesh.crownHalo.visible = false;
+                  spireMesh.beam.visible = false;
+                } else {
+                  const rise = Math.max(0.05, pillar.riseProgress);
+                  spireMesh.eruptGroup.position.y = (rise - 1) * 7.6;
+                  spireMesh.eruptGroup.scale.set(1, 1, 1);
+                  spireMesh.groundCrack.visible = true;
+                  spireMesh.groundCrack.rotation.y = elapsedTime * 0.14 + p;
+                  spireMesh.crownOrb.visible = true;
+                  spireMesh.crownHalo.visible = true;
+                  const haloScale = 0.88 + Math.sin(elapsedTime * 6.0 + p * 1.1) * 0.22;
+                  spireMesh.crownHalo.scale.setScalar(haloScale);
+
+                  const isHitFlashing = pillar.hitFlashTimer > 0;
+                  spireMesh.crownOrbMat.color.setHex(
+                    isHitFlashing ? 0xffffff : 0xffb4a2
+                  );
+                  spireMesh.crownOrb.rotation.y = elapsedTime * 3.0 + p;
+                  spireMesh.crownOrb.scale.setScalar(
+                    isHitFlashing ? 1.7 : 1.0 + Math.sin(elapsedTime * 8.0 + p) * 0.2
+                  );
+                  spireMesh.marrowMat.emissive.setHex(
+                    isHitFlashing ? 0xffedd5 : 0xff2424
+                  );
+                  spireMesh.marrowMat.emissiveIntensity = isHitFlashing
+                    ? 3.2
+                    : 1.7 + Math.sin(elapsedTime * 5.2 + p) * 0.35;
+
+                  tmpBeamStart.set(
+                    pillar.x,
+                    pillar.y + spireMesh.eruptGroup.position.y + spireMesh.crownOrb.position.y,
+                    pillar.z
+                  );
+                  const beamLen = tmpBeamStart.distanceTo(tmpBeamEnd);
+                  if (rise > 0.35 && beamLen > 0.2) {
+                    spireMesh.beam.visible = true;
+                    spireMesh.beam.position.copy(tmpBeamStart);
+                    spireMesh.beam.lookAt(tmpBeamEnd);
+                    const pulse = 0.9 + Math.sin(elapsedTime * 9.5 + p * 1.4) * 0.24;
+                    spireMesh.beam.scale.set(pulse, pulse, beamLen);
+                    spireMesh.beamMat.opacity =
+                      0.72 + Math.sin(elapsedTime * 11.0 + p) * 0.18;
+                  } else {
+                    spireMesh.beam.visible = false;
+                  }
+                }
+              }
+            } else {
+              for (let p = 0; p < boneSpirePool.length; p++) {
+                boneSpirePool[p].root.visible = false;
+                boneSpirePool[p].beam.visible = false;
+              }
+            }
+          }
+
           if (rig.realmDragonCoreGlow) {
             rig.realmDragonCoreGlow.visible = true;
             rig.realmDragonCoreGlow.rotation.y = elapsedTime * 2.2;
+            if (isSkeleton) {
+              const coreMat = rig.realmDragonCoreGlow.material as THREE.MeshBasicMaterial;
+              coreMat.color.setHex(skeletonShieldCrimsonActive ? 0xff2424 : 0x38bdf8);
+            }
             rig.realmDragonCoreGlow.scale.setScalar(
-              aiState === 'roaring' || aiState === 'attacking'
-                ? 1.35 + Math.sin(elapsedTime * 14) * 0.25
+              aiState === 'roaring' || aiState === 'attacking' || skeletonShieldCrimsonActive
+                ? 1.45 + Math.sin(elapsedTime * 14) * 0.28
                 : 0.85 + Math.sin(elapsedTime * 3.5) * 0.12
             );
           }
-          if (rig.realmDragonAuraRing) {
-            rig.realmDragonAuraRing.visible = true;
-            rig.realmDragonAuraRing.rotation.z = elapsedTime * (isSkeleton ? 0.5 : -0.45);
-            const ringScale = 1 + Math.sin(elapsedTime * 3.0 + i) * 0.06;
-            rig.realmDragonAuraRing.scale.set(ringScale, ringScale, 1);
-          }
           const fire = rig.realmDragonFire;
           if (fire) {
-            // An animated guardian keys the plume to its breath clip, so a claw swipe or a
-            // ground slam no longer emits fire the animation does not show.
+            // Gate breath emission on normalized clip progress so fire only ignites after the
+            // head drops downward out of the deep-inhale wind-up.
             const breathing =
               animator !== undefined
-                ? clipEmitsDragonBreath(animator.activeClipName())
-                : aiState === 'attacking';
+                ? clipEmitsDragonBreath(
+                    animator.activeClipName(),
+                    animator.activeClipNormalizedTime() ?? undefined
+                  )
+                : aiState === 'attacking' && a.fireBreath !== undefined;
             fire.setVisible(breathing);
             if (breathing) {
-              // Ride the head bone so the plume leaves the jaws wherever the clip has put
-              // them. The plume keeps the guardian's own facing: bone axes are arbitrary.
+              // Ensure bone matrices reflect this frame's animator update before sampling jaw world position.
+              rig.root.updateMatrixWorld(true);
               const headBone = rig.realmDragonHeadBone;
               if (headBone) {
                 headBone.getWorldPosition(tmpPawWorldPos);
@@ -1207,9 +1405,6 @@ export function buildWildlifeAndFootprintsLayer(
                 tmpPawWorldPos.z += GUARDIAN_JAW_FORWARD_LEAD;
                 fire.group.position.copy(tmpPawWorldPos);
               }
-              // Tip the jet down onto the player. The jaws sit about two player-heights up, so
-              // firing level along +Z sends the plume over their head even while the damage
-              // cone, which ignores pitch, still registers a hit.
               let pitch = 0;
               if (renderPlayer !== undefined) {
                 const groundGap = Math.hypot(a.x - renderPlayer.x, a.z - renderPlayer.z);
@@ -1223,8 +1418,6 @@ export function buildWildlifeAndFootprintsLayer(
                 0,
                 elapsedTime * 4.5
               );
-              // Stop the jet at the player. Drawn at full length it runs straight through
-              // them, and from close range or overhead that means through the camera.
               const reach =
                 renderPlayer === undefined
                   ? 1

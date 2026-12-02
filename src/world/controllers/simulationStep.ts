@@ -860,11 +860,21 @@ export function createSimulationStep(ctx: ISimulationStepContext): (rawDt: numbe
             playerState.lastArrowHitTarget = String(arrowRes.hitAnimal.id);
             hudFeedback.hitAnimal = arrowRes.hitAnimal;
             hudFeedback.hitAnimalTimer = arrowRes.killedAnimal ? 1.8 : 6.0;
-            hudFeedback.arrowHitTargetName = arrowRes.killedAnimal
-              ? t('notifications.animal_hunted', { species: spName, key: formatKeyCodeLabel(gameSettingsRef.current.keybindings.interactDoor) })
-              : t('notifications.animal_hit', { species: spName });
+            hudFeedback.arrowHitTargetName =
+              arrowRes.statusMessage ??
+              (arrowRes.killedAnimal
+                ? t('notifications.animal_hunted', { species: spName, key: formatKeyCodeLabel(gameSettingsRef.current.keybindings.interactDoor) })
+                : t('notifications.animal_hit', { species: spName }));
             hudFeedback.arrowHitTimer = arrowRes.killedAnimal ? 4.0 : 2.5;
-            awardSkillXp(playerState, 'archery', arrowRes.killedAnimal ? 36 : 18);
+            if (!arrowRes.statusMessage) {
+              awardSkillXp(playerState, 'archery', arrowRes.killedAnimal ? 36 : 18);
+            }
+            soundEngine.playArrowHit(true);
+            emitHudSnapshot();
+          } else if (arrowRes.statusMessage) {
+            hudFeedback.arrowHitTargetName = arrowRes.statusMessage;
+            hudFeedback.arrowHitTimer = 3.2;
+            awardSkillXp(playerState, 'archery', 18);
             soundEngine.playArrowHit(true);
             emitHudSnapshot();
           } else if (arrowRes.hitTarget) {

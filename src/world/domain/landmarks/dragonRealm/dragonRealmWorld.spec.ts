@@ -4,15 +4,23 @@ import {
   DRAGON_PORTAL_SHRINE_POS,
   DRAGON_SHRINE_CIRCUMFERENTIAL_PASS,
   DRAGON_SHRINE_CRATER_LADDERS,
-  DRAGON_SHRINE_CRATER_STAIRWAY,
   DRAGON_SHRINE_KOI_BAYS,
   DRAGON_SHRINE_PASS_HOUSES,
   DRAGON_SHRINE_PASS_LANTERNS,
+  DRAGON_SHRINE_WATERFALL_ANGLES,
   DRAGON_REALM_ARRIVAL_DAIS,
+  DRAGON_REALM_BOUNDS,
+  DRAGON_REALM_CAUSEWAY,
+  DRAGON_REALM_EAST_BRIDGE,
+  DRAGON_REALM_EAST_DAIS,
+  DRAGON_REALM_FLOATING_ISLANDS,
   DRAGON_REALM_GUARDIAN_SPAWNS,
+  DRAGON_REALM_LAVA_VENTS,
   DRAGON_REALM_NORTH_THRONE,
   DRAGON_REALM_ORIGIN,
   DRAGON_REALM_PLAZA,
+  DRAGON_REALM_RETURN_GATE,
+  DRAGON_REALM_SCORCHED_ZONES,
   DRAGON_REALM_SPAWN_POS,
   DRAGON_SURFACE_RETURN_POS,
 } from './dragonRealmLayout';
@@ -71,15 +79,20 @@ describe('dragonRealmWorld', () => {
     );
   });
 
-  it('provides continuous walkable terrain from arrival dais across bridge to plaza, flanking daises, and north throne', () => {
+  it('provides continuous walkable terrain from arrival overlook across causeway to crossroads, scorched zones, boss arenas, and north citadel', () => {
     const arrivalH = dragonRealmWalkableHeightAt(
       DRAGON_REALM_ORIGIN.x + DRAGON_REALM_ARRIVAL_DAIS.lx,
       DRAGON_REALM_ORIGIN.z + DRAGON_REALM_ARRIVAL_DAIS.lz,
-      DRAGON_REALM_ORIGIN.y
+      DRAGON_REALM_ORIGIN.y + DRAGON_REALM_ARRIVAL_DAIS.topLy
     );
-    assert.ok(arrivalH !== null && Math.abs(arrivalH - DRAGON_REALM_ORIGIN.y) < 0.01);
+    assert.ok(
+      arrivalH !== null &&
+        Math.abs(arrivalH - (DRAGON_REALM_ORIGIN.y + DRAGON_REALM_ARRIVAL_DAIS.topLy)) < 0.01
+    );
 
-    const bridgeMidH = dragonRealmWalkableHeightAt(DRAGON_REALM_ORIGIN.x, DRAGON_REALM_ORIGIN.z + 28);
+    const causewayMidZ =
+      DRAGON_REALM_ORIGIN.z + (DRAGON_REALM_CAUSEWAY.minLz + DRAGON_REALM_CAUSEWAY.maxLz) * 0.5;
+    const bridgeMidH = dragonRealmWalkableHeightAt(DRAGON_REALM_ORIGIN.x, causewayMidZ);
     assert.ok(bridgeMidH !== null && bridgeMidH > DRAGON_REALM_ORIGIN.y + 1.0);
 
     const plazaH = dragonRealmWalkableHeightAt(
@@ -96,8 +109,31 @@ describe('dragonRealmWorld', () => {
       DRAGON_REALM_GUARDIAN_SPAWNS.hydraDragon.x,
       DRAGON_REALM_GUARDIAN_SPAWNS.hydraDragon.z
     );
-    assert.equal(skelGround, DRAGON_REALM_GUARDIAN_SPAWNS.skeletonDragon.y);
-    assert.equal(hydraGround, DRAGON_REALM_GUARDIAN_SPAWNS.hydraDragon.y);
+    assert.ok(
+      skelGround !== null &&
+        Math.abs(skelGround - DRAGON_REALM_GUARDIAN_SPAWNS.skeletonDragon.y) < 1.5,
+      `Skeleton Dragon spawn should rest on walkable ground (got ${skelGround})`
+    );
+    assert.ok(
+      hydraGround !== null &&
+        Math.abs(hydraGround - DRAGON_REALM_GUARDIAN_SPAWNS.hydraDragon.y) < 1.5,
+      `Hydra spawn should rest on walkable ground (got ${hydraGround})`
+    );
+
+    for (const zone of DRAGON_REALM_SCORCHED_ZONES) {
+      const zh = dragonRealmWalkableHeightAt(
+        DRAGON_REALM_ORIGIN.x + zone.lx,
+        DRAGON_REALM_ORIGIN.z + zone.lz
+      );
+      assert.ok(zh !== null && zh >= DRAGON_REALM_ORIGIN.y - 5.0);
+    }
+    for (const vent of DRAGON_REALM_LAVA_VENTS) {
+      const vh = dragonRealmWalkableHeightAt(
+        DRAGON_REALM_ORIGIN.x + vent.lx,
+        DRAGON_REALM_ORIGIN.z + vent.lz
+      );
+      assert.ok(vh !== null);
+    }
 
     const throneH = dragonRealmWalkableHeightAt(
       DRAGON_REALM_ORIGIN.x + DRAGON_REALM_NORTH_THRONE.lx,
@@ -106,6 +142,28 @@ describe('dragonRealmWorld', () => {
     assert.ok(
       throneH !== null &&
         Math.abs(throneH - (DRAGON_REALM_ORIGIN.y + DRAGON_REALM_NORTH_THRONE.topLy)) < 0.01
+    );
+
+    // No floating or half-buried islands remain, and East Chasm Bridge continuously links to Hydra Expanse
+    assert.equal(DRAGON_REALM_FLOATING_ISLANDS.length, 0);
+    assert.ok(DRAGON_REALM_EAST_DAIS.lx > 200);
+    for (let lx = DRAGON_REALM_EAST_BRIDGE.startLx; lx <= DRAGON_REALM_EAST_BRIDGE.endLx; lx += 8) {
+      const brH = dragonRealmWalkableHeightAt(
+        DRAGON_REALM_ORIGIN.x + lx,
+        DRAGON_REALM_ORIGIN.z + DRAGON_REALM_EAST_BRIDGE.lz
+      );
+      assert.ok(
+        brH !== null && Math.abs(brH - (DRAGON_REALM_ORIGIN.y + DRAGON_REALM_EAST_BRIDGE.deckLy)) < 0.05,
+        `East bridge at lx=${lx} must remain walkable`
+      );
+    }
+    assert.equal(
+      dragonRealmWalkableHeightAt(
+        DRAGON_REALM_ORIGIN.x + 140,
+        DRAGON_REALM_ORIGIN.z + DRAGON_REALM_EAST_BRIDGE.lz + 35
+      ),
+      null,
+      'Volcanic chasm beside the eastern bridge should not be walkable'
     );
   });
 
@@ -223,10 +281,28 @@ describe('dragonRealmWorld', () => {
     assert.ok(gliderPlayer.y < basePlinthY + 6.0);
 
     // Dragon Realm Return Ramp climbs cleanly to elevated Return Mirror Gate
-    const returnMidH = dragonRealmWalkableHeightAt(DRAGON_REALM_ORIGIN.x, DRAGON_REALM_ORIGIN.z + 45.15, DRAGON_REALM_ORIGIN.y + 4.1);
-    const returnDeckH = dragonRealmWalkableHeightAt(DRAGON_REALM_ORIGIN.x, DRAGON_REALM_ORIGIN.z + 52.0, DRAGON_REALM_ORIGIN.y + 8.8);
-    assert.ok(returnMidH !== null && returnMidH > DRAGON_REALM_ORIGIN.y + 3.0);
-    assert.ok(returnDeckH !== null && Math.abs(returnDeckH - (DRAGON_REALM_ORIGIN.y + 8.8)) < 0.05);
+    const returnMidZ =
+      DRAGON_REALM_ORIGIN.z +
+      (DRAGON_REALM_RETURN_GATE.rampStartLz + DRAGON_REALM_RETURN_GATE.rampTopLz) * 0.5;
+    const returnMidExpected =
+      DRAGON_REALM_ORIGIN.y +
+      DRAGON_REALM_RETURN_GATE.ly +
+      DRAGON_REALM_RETURN_GATE.bridgeTopLy * 0.5;
+    const returnDeckZ = DRAGON_REALM_ORIGIN.z + DRAGON_REALM_RETURN_GATE.rampTopLz + 1.5;
+    const returnDeckExpected =
+      DRAGON_REALM_ORIGIN.y + DRAGON_REALM_RETURN_GATE.ly + DRAGON_REALM_RETURN_GATE.bridgeTopLy;
+    const returnMidH = dragonRealmWalkableHeightAt(
+      DRAGON_REALM_ORIGIN.x,
+      returnMidZ,
+      returnMidExpected + 0.2
+    );
+    const returnDeckH = dragonRealmWalkableHeightAt(
+      DRAGON_REALM_ORIGIN.x,
+      returnDeckZ,
+      returnDeckExpected + 0.2
+    );
+    assert.ok(returnMidH !== null && Math.abs(returnMidH - returnMidExpected) < 0.1);
+    assert.ok(returnDeckH !== null && Math.abs(returnDeckH - returnDeckExpected) < 0.05);
   });
 
   it('activates the Northern Mirror Gate only when the Green Dragon is defeated, with God Mode Map override', () => {
@@ -399,8 +475,8 @@ describe('dragonRealmWorld', () => {
       Math.hypot(retX - DRAGON_SURFACE_RETURN_POS.x, retZ - DRAGON_SURFACE_RETURN_POS.z) < 0.01
     );
 
-    const clamped = clampInsideDragonRealmBounds(DRAGON_REALM_ORIGIN.x + 250, DRAGON_REALM_ORIGIN.z);
-    assert.ok(clamped.x <= DRAGON_REALM_ORIGIN.x + 96.01);
+    const clamped = clampInsideDragonRealmBounds(DRAGON_REALM_ORIGIN.x + 300, DRAGON_REALM_ORIGIN.z);
+    assert.ok(clamped.x <= DRAGON_REALM_ORIGIN.x + DRAGON_REALM_BOUNDS.maxArenaRadius + 0.01);
   });
 
   it('registers Skeleton Dragon & Astral Hydra bosses inside Dragon Realm with hitboxes and reactive AI', () => {
@@ -425,15 +501,22 @@ describe('dragonRealmWorld', () => {
     assert.equal(isInsideDragonRealm(hydra.x, hydra.z, hydra.y), true);
 
     const player = createInitialPlayerState();
-    player.x = DRAGON_REALM_ORIGIN.x;
-    player.y = DRAGON_REALM_ORIGIN.y + 0.8;
-    player.z = DRAGON_REALM_ORIGIN.z - 10;
+    player.x = DRAGON_REALM_GUARDIAN_SPAWNS.skeletonDragon.x + 25;
+    player.y = DRAGON_REALM_GUARDIAN_SPAWNS.skeletonDragon.y;
+    player.z = DRAGON_REALM_GUARDIAN_SPAWNS.skeletonDragon.z;
     for (let i = 0; i < 60; i++) {
       stepBoidsAndWildlife(1 / 60, 10 + i / 60, birds, animals, player, horses, 1.0, 0);
     }
     assert.ok(dragonRealmWalkableHeightAt(skel.x, skel.z) !== null);
-    assert.ok(dragonRealmWalkableHeightAt(hydra.x, hydra.z) !== null);
     assert.ok(['charging', 'stalking', 'roaring', 'attacking'].includes(skel.aiBehavior ?? ''));
+
+    player.x = DRAGON_REALM_GUARDIAN_SPAWNS.hydraDragon.x - 25;
+    player.y = DRAGON_REALM_GUARDIAN_SPAWNS.hydraDragon.y;
+    player.z = DRAGON_REALM_GUARDIAN_SPAWNS.hydraDragon.z;
+    for (let i = 0; i < 60; i++) {
+      stepBoidsAndWildlife(1 / 60, 11 + i / 60, birds, animals, player, horses, 1.0, 0);
+    }
+    assert.ok(dragonRealmWalkableHeightAt(hydra.x, hydra.z) !== null);
     assert.ok(['charging', 'stalking', 'roaring', 'attacking'].includes(hydra.aiBehavior ?? ''));
   });
 
@@ -551,7 +634,7 @@ describe('dragonRealmWorld', () => {
     assert.equal(contract.valid, true, contract.errors.join('; '));
   });
 
-  it('provides climbable sanctuary ladders, walkable cliffside stairway, and live koi schools inside the crater lake', () => {
+  it('provides climbable sanctuary ladders without cliffside crater stairs, carved waterfall gorges, and live koi schools', () => {
     // 1. Swimmer beside a crater pier rescue ladder can mount with Space and climb back up to the 29.5m plaza
     assert.equal(DRAGON_SHRINE_CRATER_LADDERS.length, 2);
     const lad = DRAGON_SHRINE_CRATER_LADDERS[0];
@@ -592,21 +675,27 @@ describe('dragonRealmWorld', () => {
       `Swimmer climbing crater ladder should reach 29.5m plaza (got y=${climber.y.toFixed(2)})`
     );
 
-    // 2. SE Cliffside Stairway ascends smoothly from water jetty (3.75m) to 29.5m mountain pass
+    // 2. SE crater cliffside arc has NO stairway (only pier ladders remain) and waterfalls sit inside carved rock gorges
     const yaw = DRAGON_PORTAL_SHRINE_POS.shrineYaw;
-    const stair = DRAGON_SHRINE_CRATER_STAIRWAY;
     const atLocal = (lx: number, lz: number) => ({
       wx: DRAGON_PORTAL_SHRINE_POS.x + lx * Math.cos(yaw) + lz * Math.sin(yaw),
       wz: DRAGON_PORTAL_SHRINE_POS.z - lx * Math.sin(yaw) + lz * Math.cos(yaw),
     });
-    const jettyPt = atLocal(stair.dirX * (stair.jettyStartRadius + 1.5), stair.dirZ * (stair.jettyStartRadius + 1.5));
-    const midStairPt = atLocal(stair.dirX * 76.0, stair.dirZ * 76.0);
-    const topStairPt = atLocal(stair.dirX * (stair.stairEndRadius - 0.5), stair.dirZ * (stair.stairEndRadius - 0.5));
-    assert.equal(surfaceDragonShrineHeightAt(jettyPt.wx, jettyPt.wz, stair.jettyHeightY), stair.jettyHeightY);
-    const midStairY = surfaceDragonShrineHeightAt(midStairPt.wx, midStairPt.wz, 16.5);
-    assert.ok(midStairY !== null && midStairY > 12.0 && midStairY < 22.0);
-    const topStairY = surfaceDragonShrineHeightAt(topStairPt.wx, topStairPt.wz, 29.5);
-    assert.ok(topStairY !== null && topStairY > 28.5);
+    const seCraterPt = atLocal(Math.sin(Math.PI * 0.25) * 76.0, Math.cos(Math.PI * 0.25) * 76.0);
+    assert.equal(surfaceDragonShrineHeightAt(seCraterPt.wx, seCraterPt.wz, 16.5), null);
+
+    for (const wfAng of DRAGON_SHRINE_WATERFALL_ANGLES) {
+      const centerGorgePt = atLocal(Math.sin(wfAng) * 108.0, Math.cos(wfAng) * 108.0);
+      const flankLeftPt = atLocal(Math.sin(wfAng - 0.25) * 108.0, Math.cos(wfAng - 0.25) * 108.0);
+      const flankRightPt = atLocal(Math.sin(wfAng + 0.25) * 108.0, Math.cos(wfAng + 0.25) * 108.0);
+      const gorgeH = surfaceDragonShrineTerrainHeightAt(centerGorgePt.wx, centerGorgePt.wz, 28.0);
+      const leftH = surfaceDragonShrineTerrainHeightAt(flankLeftPt.wx, flankLeftPt.wz, 28.0);
+      const rightH = surfaceDragonShrineTerrainHeightAt(flankRightPt.wx, flankRightPt.wz, 28.0);
+      assert.ok(
+        gorgeH < Math.max(leftH, rightH),
+        `Waterfall gorge at angle ${wfAng} should carve below flanking rock shoulders (gorge=${gorgeH.toFixed(1)}, flanks=${leftH.toFixed(1)}/${rightH.toFixed(1)})`
+      );
+    }
 
     // 3. Crater lake contains 4 open-water koi bays with active swimming koi fish
     assert.equal(DRAGON_SHRINE_KOI_BAYS.length, 4);

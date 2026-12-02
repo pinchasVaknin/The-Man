@@ -61,6 +61,10 @@ import {
   getActiveWorldAnimals,
   getActiveWorldBirds,
   damageGroundAnimal,
+  damageSkeletonDragonBonePillarAt,
+  getActiveBonePillarCount,
+  getSkeletonDragonShieldState,
+  isSkeletonDragonShielded,
   type ISmallAnimalState,
   type IBoidBirdState,
 } from './boidsAndWildlifeSystem';
@@ -1287,6 +1291,10 @@ export interface ISwordSlashHitResult {
   readonly killedAnimal?: boolean;
   readonly choppedTree?: ITreeFellingRecord | null;
   readonly felledTree?: boolean;
+  readonly hitBoneSpire?: boolean;
+  readonly shieldBroken?: boolean;
+  readonly shieldedBossHit?: boolean;
+  readonly statusMessage?: string;
   readonly hitAnySurface: boolean;
 }
 
@@ -1453,6 +1461,37 @@ export function evaluateSwordStrikeWindowHit(
       };
     }
 
+    const spireHit = damageSkeletonDragonBonePillarAt(
+      sx,
+      sy,
+      sz,
+      strikeDamage,
+      isHeavy ? 0.65 : 0.45
+    );
+    if (spireHit) {
+      state.lastSwordHitPoint = { x: sx, y: sy, z: sz, age: 0, kind: 'target' };
+      state.lastArrowHitTarget = spireHit.pillar.id;
+      state.swordHitStopTimer = 0.046;
+      awardSkillXp(state, 'swordsmanship', spireHit.destroyed ? 30 : 14);
+      const statusMessage = spireHit.shieldBroken
+        ? spireHit.brokenTier === 'major'
+          ? 'Enlarged Bone Shield Shattered! HP Unlocked!'
+          : 'Bone Shield Shattered!'
+        : spireHit.destroyed
+          ? `Bone Spire Shattered! (${spireHit.remainingCount} left)`
+          : `Bone Spire (${Math.ceil(spireHit.pillar.hp)}/${spireHit.pillar.maxHp})`;
+      return {
+        comboIndex,
+        isHeavy,
+        hitKind: 'target',
+        hitTarget: null,
+        hitBoneSpire: true,
+        shieldBroken: spireHit.shieldBroken,
+        statusMessage,
+        hitAnySurface: true,
+      };
+    }
+
     for (let a = 0; a < activeAnimals.length; a++) {
       const anim = activeAnimals[a];
       if (anim.isDead || anim.isLooted || anim.isTamed || anim.isMountedByPlayer) continue;
@@ -1521,23 +1560,42 @@ export function evaluateSwordStrikeWindowHit(
         Math.hypot(sx - anim.x, sz - anim.z) <= animRad + (isHeavy ? 0.45 : 0.25) &&
         Math.abs(sy - animCenterY) <= animHalfH
       ) {
+        const wasShieldedBeforeHit =
+          strikeDamage < GODSLAYER_BLADE_DAMAGE && isSkeletonDragonShielded(anim);
         const dmgRes = damageGroundAnimal(
           anim,
           strikeDamage,
           state.x,
           state.z
         );
-        state.lastSwordHitPoint = { x: sx, y: animCenterY, z: sz, age: 0, kind: 'target' };
+        const justTriggeredMajorShield =
+          !wasShieldedBeforeHit &&
+          strikeDamage < GODSLAYER_BLADE_DAMAGE &&
+          isSkeletonDragonShielded(anim) &&
+          getSkeletonDragonShieldState().tier === 'major';
+        const shieldedBossHit = wasShieldedBeforeHit;
+        state.lastSwordHitPoint = { x: sx, y: animCenterY, z: sz, age: 0, kind: shieldedBossHit ? 'obstacle' : 'target' };
         state.lastArrowHitTarget = String(anim.id);
         state.swordHitStopTimer = 0.045;
-        awardSkillXp(state, 'swordsmanship', dmgRes.killed ? 28 : 14);
+        if (!shieldedBossHit) {
+          awardSkillXp(state, 'swordsmanship', dmgRes.killed ? 28 : 14);
+        }
+        const activeShield = getSkeletonDragonShieldState();
         return {
           comboIndex,
           isHeavy,
-          hitKind: 'target',
+          hitKind: shieldedBossHit ? 'obstacle' : 'target',
           hitTarget: null,
           hitAnimal: anim,
           killedAnimal: dmgRes.killed,
+          shieldedBossHit,
+          statusMessage: justTriggeredMajorShield
+            ? `Enlarged Bone Shield! HP Locked (${getActiveBonePillarCount()} Spires)`
+            : shieldedBossHit
+              ? activeShield.tier === 'major'
+                ? `Enlarged Shield Locked! (${getActiveBonePillarCount()} Spires remaining)`
+                : `Bone Shield Active! (${getActiveBonePillarCount()} Spires remaining)`
+              : undefined,
           hitAnySurface: true,
         };
       }
@@ -1841,12 +1899,14 @@ export function stepArrowsPhysics(
   hitTarget: IArcheryTargetDef | null;
   hitAnimal?: ISmallAnimalState | null;
   killedAnimal?: boolean;
+  statusMessage?: string;
   hitAnySurface: boolean;
 } {
   const dt = Math.min(Math.max(rawDt, 0.001), 0.1);
   let hitTarget: IArcheryTargetDef | null = null;
   let hitAnimal: ISmallAnimalState | null = null;
   let killedAnimal = false;
+  let statusMessage: string | undefined;
   let hitAnySurface = false;
   const activeAnimals = getActiveWorldAnimals();
 
@@ -2071,6 +2131,34 @@ export function stepArrowsPhysics(
             break;
           }
 
+          const spireArrowHit =
+            damageSkeletonDragonBonePillarAt(
+              (prevX + arr.x) * 0.5,
+              (prevY + arr.y) * 0.5,
+              (prevZ + arr.z) * 0.5,
+              arrowDmg,
+              0.3
+            ) ?? damageSkeletonDragonBonePillarAt(arr.x, arr.y, arr.z, arrowDmg, 0.3);
+          if (spireArrowHit) {
+            arr.stuck = true;
+            arr.vx = 0;
+            arr.vy = 0;
+            arr.vz = 0;
+            arr.hitKind = 'obstacle';
+            arr.hitTargetId = spireArrowHit.pillar.id;
+            arr.trail.push({ x: arr.x, y: arr.y, z: arr.z, age: 0 });
+            statusMessage = spireArrowHit.shieldBroken
+              ? spireArrowHit.brokenTier === 'major'
+                ? 'Enlarged Bone Shield Shattered! HP Unlocked!'
+                : 'Bone Shield Shattered!'
+              : spireArrowHit.destroyed
+                ? `Bone Spire Shattered! (${spireArrowHit.remainingCount} left)`
+                : `Bone Spire (${Math.ceil(spireArrowHit.pillar.hp)}/${spireArrowHit.pillar.maxHp})`;
+            hitAnySurface = true;
+            struck = true;
+            break;
+          }
+
           for (let a = 0; a < activeAnimals.length; a++) {
             const anim = activeAnimals[a];
             if (anim.isDead || anim.isLooted || anim.isTamed || anim.isMountedByPlayer) continue;
@@ -2094,12 +2182,17 @@ export function stepArrowsPhysics(
               // G12: the volcano boss can only be hurt from inside its sanctum; arrows from the corridors do no damage.
               const bossShieldedFromHere =
                 anim.species === 'lion' && anim.isBoss && !isInsideVolcanoSanctum(arr.x, arr.z);
+              const wasShieldedBeforeArrow = isSkeletonDragonShielded(anim);
               const dmgRes = damageGroundAnimal(
                 anim,
                 bossShieldedFromHere ? 0 : arrowDmg,
                 arr.x - arr.vx * 0.25,
                 arr.z - arr.vz * 0.25
               );
+              const justTriggeredMajorArrow =
+                !wasShieldedBeforeArrow &&
+                isSkeletonDragonShielded(anim) &&
+                getSkeletonDragonShieldState().tier === 'major';
               arr.stuck = true;
               arr.vx = 0;
               arr.vy = 0;
@@ -2122,6 +2215,15 @@ export function stepArrowsPhysics(
               arr.trail.push({ x: arr.x, y: arr.y, z: arr.z, age: 0 });
               hitAnimal = anim;
               killedAnimal = dmgRes.killed;
+              if (justTriggeredMajorArrow) {
+                statusMessage = `Enlarged Bone Shield! HP Locked (${getActiveBonePillarCount()} Spires)`;
+              } else if (wasShieldedBeforeArrow) {
+                const activeShield = getSkeletonDragonShieldState();
+                statusMessage =
+                  activeShield.tier === 'major'
+                    ? `Enlarged Shield Locked! (${getActiveBonePillarCount()} Spires remaining)`
+                    : `Bone Shield Active! (${getActiveBonePillarCount()} Spires remaining)`;
+              }
               hitAnySurface = true;
               struck = true;
               break;
@@ -2293,7 +2395,7 @@ export function stepArrowsPhysics(
     }
   }
 
-  return { hitTarget, hitAnimal, killedAnimal, hitAnySurface };
+  return { hitTarget, hitAnimal, killedAnimal, statusMessage, hitAnySurface };
 }
 
 /**

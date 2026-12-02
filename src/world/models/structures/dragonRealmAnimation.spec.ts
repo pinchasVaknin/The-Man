@@ -13,7 +13,11 @@ import { fileURLToPath } from 'node:url';
 import {
   clipEmitsDragonBreath,
   resolveSkeletonDragonClip,
+  DRAGON_AIR_BREATH_ACTIVE_WINDOW,
   DRAGON_BREATH_CLIP_TIME_SCALE,
+  DRAGON_GROUND_BREATH_ACTIVE_WINDOW,
+  DRAGON_LAND_CLIP_TIME_SCALE,
+  DRAGON_TAKEOFF_CLIP_TIME_SCALE,
   REALM_DRAGON_RUN_SPEED,
   REALM_DRAGON_WALK_SPEED,
   SKELETON_DRAGON_ATTACK_CYCLE,
@@ -194,18 +198,20 @@ describe('resolveSkeletonDragonClip', () => {
 
 describe('resolveSkeletonDragonClip in flight', () => {
   it('hands the body to the flight clips while off the ground', () => {
-    assert.equal(
-      resolveSkeletonDragonClip({ ...baseInput, flightPhase: 'takeoff' }).clipName,
-      'takeoff'
-    );
+    const takeoff = resolveSkeletonDragonClip({ ...baseInput, flightPhase: 'takeoff' });
+    assert.equal(takeoff.clipName, 'takeoff');
+    assert.equal(takeoff.timeScale, DRAGON_TAKEOFF_CLIP_TIME_SCALE);
+    assert.ok(DRAGON_TAKEOFF_CLIP_TIME_SCALE > 1);
+
     assert.equal(
       resolveSkeletonDragonClip({ ...baseInput, flightPhase: 'airborne' }).clipName,
       'fly_loop'
     );
-    assert.equal(
-      resolveSkeletonDragonClip({ ...baseInput, flightPhase: 'landing' }).clipName,
-      'land'
-    );
+
+    const landing = resolveSkeletonDragonClip({ ...baseInput, flightPhase: 'landing' });
+    assert.equal(landing.clipName, 'land');
+    assert.equal(landing.timeScale, DRAGON_LAND_CLIP_TIME_SCALE);
+    assert.ok(DRAGON_LAND_CLIP_TIME_SCALE > 1);
   });
 
   it('breathes the airborne variant while hovering', () => {
@@ -245,9 +251,26 @@ describe('resolveSkeletonDragonClip in flight', () => {
 });
 
 describe('clipEmitsDragonBreath', () => {
-  it('lights the breath cone only for the breath clips', () => {
+  it('lights the breath cone only for the breath clips and after the head-lowering wind-up', () => {
     assert.equal(clipEmitsDragonBreath('fire_breath'), true);
+    assert.equal(clipEmitsDragonBreath('fire_breath', 0.1), false);
+    assert.equal(
+      clipEmitsDragonBreath('fire_breath', DRAGON_GROUND_BREATH_ACTIVE_WINDOW[0] - 0.02),
+      false
+    );
+    assert.equal(
+      clipEmitsDragonBreath('fire_breath', DRAGON_GROUND_BREATH_ACTIVE_WINDOW[0] + 0.05),
+      true
+    );
+    assert.equal(clipEmitsDragonBreath('fire_breath', 0.95), false);
+
     assert.equal(clipEmitsDragonBreath('fire_breath_air'), true);
+    assert.equal(clipEmitsDragonBreath('fire_breath_air', 0.1), false);
+    assert.equal(
+      clipEmitsDragonBreath('fire_breath_air', DRAGON_AIR_BREATH_ACTIVE_WINDOW[0] + 0.05),
+      true
+    );
+
     assert.equal(clipEmitsDragonBreath('fly_loop'), false);
     assert.equal(clipEmitsDragonBreath('takeoff'), false);
     assert.equal(clipEmitsDragonBreath('attack_claw'), false);

@@ -36,11 +36,16 @@ import {
   CHINESE_BAGUA_PLATFORM_POS,
   DRAGON_PORTAL_SHRINE_POS,
   DRAGON_REALM_ORIGIN,
+  DRAGON_REALM_ARRIVAL_DAIS,
+  DRAGON_REALM_CAUSEWAY,
+  DRAGON_REALM_EAST_BRIDGE,
   DRAGON_REALM_RETURN_GATE,
   DRAGON_REALM_WEST_DAIS,
   DRAGON_REALM_EAST_DAIS,
   DRAGON_REALM_NORTH_THRONE,
   DRAGON_REALM_PLAZA,
+  DRAGON_REALM_SCORCHED_ZONES,
+  DRAGON_REALM_LAVA_VENTS,
   isInsideDragonRealm,
 } from '../world/domain/landmarksRegistry';
 
@@ -617,37 +622,91 @@ export const ExplorerMinimap = React.memo<IExplorerMinimapProps>(({
     dispCtx.clip();
 
     if (isPlayerInDragonRealm) {
-      // Render dedicated Astral Dragon Realm schematic radar
-      dispCtx.fillStyle = '#090616';
+      // Render dedicated two-wing Dragon Realm radar (Main Scorched Continent + East Chasm Bridge + Hydra Expanse)
+      const REALM_VIEW_WINDOW_M = 420;
+      dispCtx.fillStyle = '#0d0814';
       dispCtx.fillRect(0, 0, w, h);
 
       const toRadar = (wx: number, wz: number) => ({
-        rx: halfW + ((wx - playerX) / VIEW_WINDOW_M) * w,
-        rz: halfH + ((wz - playerZ) / VIEW_WINDOW_M) * h,
+        rx: halfW + ((wx - playerX) / REALM_VIEW_WINDOW_M) * w,
+        rz: halfH + ((wz - playerZ) / REALM_VIEW_WINDOW_M) * h,
       });
 
-      // Causeway bridge lane connecting Arrival Dais to Plaza
-      const causeTop = toRadar(DRAGON_REALM_ORIGIN.x - 4.2, DRAGON_REALM_ORIGIN.z + 18);
-      const causeBot = toRadar(DRAGON_REALM_ORIGIN.x + 4.2, DRAGON_REALM_ORIGIN.z + 38);
-      dispCtx.fillStyle = 'rgba(139, 92, 246, 0.28)';
-      dispCtx.fillRect(
-        causeTop.rx,
-        causeTop.rz,
-        causeBot.rx - causeTop.rx,
-        causeBot.rz - causeTop.rz
+      // Main Scorched Continent + Separate Eastern Hydra Expanse
+      const originPt = toRadar(DRAGON_REALM_ORIGIN.x, DRAGON_REALM_ORIGIN.z);
+      const mainContRadPx = (202 / REALM_VIEW_WINDOW_M) * w;
+      const eastWingPt = toRadar(
+        DRAGON_REALM_ORIGIN.x + DRAGON_REALM_EAST_DAIS.lx,
+        DRAGON_REALM_ORIGIN.z + DRAGON_REALM_EAST_DAIS.lz
       );
+      const eastWingRadPx = (90 / REALM_VIEW_WINDOW_M) * w;
 
-      // Sanctum platforms & boss daises
-      const platformCircles = [
-        { lx: DRAGON_REALM_PLAZA.lx, lz: DRAGON_REALM_PLAZA.lz, radius: DRAGON_REALM_PLAZA.radius, fill: 'rgba(88, 28, 135, 0.30)', stroke: 'rgba(168, 85, 247, 0.60)' },
-        { lx: 0, lz: 48, radius: 11.5, fill: 'rgba(56, 189, 248, 0.18)', stroke: 'rgba(56, 189, 248, 0.55)' },
-        { lx: DRAGON_REALM_WEST_DAIS.lx, lz: DRAGON_REALM_WEST_DAIS.lz, radius: DRAGON_REALM_WEST_DAIS.radius, fill: 'rgba(56, 189, 248, 0.22)', stroke: 'rgba(125, 211, 252, 0.72)' },
-        { lx: DRAGON_REALM_EAST_DAIS.lx, lz: DRAGON_REALM_EAST_DAIS.lz, radius: DRAGON_REALM_EAST_DAIS.radius, fill: 'rgba(16, 185, 129, 0.22)', stroke: 'rgba(52, 211, 153, 0.72)' },
-        { lx: DRAGON_REALM_NORTH_THRONE.lx, lz: DRAGON_REALM_NORTH_THRONE.lz, radius: DRAGON_REALM_NORTH_THRONE.radius, fill: 'rgba(245, 158, 11, 0.20)', stroke: 'rgba(251, 191, 36, 0.65)' },
+      dispCtx.fillStyle = 'rgba(38, 22, 20, 0.72)';
+      dispCtx.strokeStyle = 'rgba(234, 88, 12, 0.45)';
+      dispCtx.lineWidth = 2;
+      dispCtx.beginPath();
+      dispCtx.arc(originPt.rx, originPt.rz, mainContRadPx, 0, Math.PI * 2);
+      dispCtx.fill();
+      dispCtx.stroke();
+
+      dispCtx.fillStyle = 'rgba(20, 44, 36, 0.78)';
+      dispCtx.strokeStyle = 'rgba(52, 211, 153, 0.52)';
+      dispCtx.beginPath();
+      dispCtx.arc(eastWingPt.rx, eastWingPt.rz, eastWingRadPx, 0, Math.PI * 2);
+      dispCtx.fill();
+      dispCtx.stroke();
+
+      // Scorched & Burnt Ashland zones + Lava fissure vents
+      for (const zone of DRAGON_REALM_SCORCHED_ZONES) {
+        const pt = toRadar(DRAGON_REALM_ORIGIN.x + zone.lx, DRAGON_REALM_ORIGIN.z + zone.lz);
+        const radPx = (zone.radius / REALM_VIEW_WINDOW_M) * w;
+        dispCtx.fillStyle = zone.id === 'east-hydra-expanse' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(120, 42, 16, 0.28)';
+        dispCtx.beginPath();
+        dispCtx.arc(pt.rx, pt.rz, radPx, 0, Math.PI * 2);
+        dispCtx.fill();
+      }
+      for (const vent of DRAGON_REALM_LAVA_VENTS) {
+        const pt = toRadar(DRAGON_REALM_ORIGIN.x + vent.lx, DRAGON_REALM_ORIGIN.z + vent.lz);
+        const radPx = (vent.radius / REALM_VIEW_WINDOW_M) * w;
+        dispCtx.fillStyle = 'rgba(249, 115, 22, 0.55)';
+        dispCtx.beginPath();
+        dispCtx.arc(pt.rx, pt.rz, Math.max(2.5, radPx), 0, Math.PI * 2);
+        dispCtx.fill();
+      }
+
+      // Obsidian Roads + Volcanic Chasm Bridge linking Hydra Expanse
+      const drawRoad = (lx0: number, lz0: number, lx1: number, lz1: number, roadW: number, color = 'rgba(139, 92, 246, 0.36)') => {
+        const p0 = toRadar(DRAGON_REALM_ORIGIN.x + lx0, DRAGON_REALM_ORIGIN.z + lz0);
+        const p1 = toRadar(DRAGON_REALM_ORIGIN.x + lx1, DRAGON_REALM_ORIGIN.z + lz1);
+        dispCtx.strokeStyle = color;
+        dispCtx.lineWidth = Math.max(2.5, (roadW / REALM_VIEW_WINDOW_M) * w);
+        dispCtx.lineCap = 'round';
+        dispCtx.beginPath();
+        dispCtx.moveTo(p0.rx, p0.rz);
+        dispCtx.lineTo(p1.rx, p1.rz);
+        dispCtx.stroke();
+      };
+      drawRoad(0, DRAGON_REALM_CAUSEWAY.maxLz, 0, DRAGON_REALM_NORTH_THRONE.lz, 11);
+      drawRoad(-24, -6, DRAGON_REALM_WEST_DAIS.lx, DRAGON_REALM_WEST_DAIS.lz, 11);
+      drawRoad(22, -4, DRAGON_REALM_EAST_BRIDGE.startLx, DRAGON_REALM_EAST_BRIDGE.lz, 11);
+      drawRoad(
+        DRAGON_REALM_EAST_BRIDGE.startLx,
+        DRAGON_REALM_EAST_BRIDGE.lz,
+        DRAGON_REALM_EAST_BRIDGE.endLx,
+        DRAGON_REALM_EAST_BRIDGE.lz,
+        DRAGON_REALM_EAST_BRIDGE.halfWidth * 2,
+        'rgba(52, 211, 153, 0.62)'
+      );
+      drawRoad(DRAGON_REALM_EAST_BRIDGE.endLx, DRAGON_REALM_EAST_BRIDGE.lz, DRAGON_REALM_EAST_DAIS.lx, DRAGON_REALM_EAST_DAIS.lz, 11);
+
+      const landmarkMarkers = [
+        { lx: DRAGON_REALM_PLAZA.lx, lz: DRAGON_REALM_PLAZA.lz, radius: DRAGON_REALM_PLAZA.radius, fill: 'rgba(88, 28, 135, 0.34)', stroke: 'rgba(168, 85, 247, 0.65)' },
+        { lx: DRAGON_REALM_ARRIVAL_DAIS.lx, lz: DRAGON_REALM_ARRIVAL_DAIS.lz, radius: DRAGON_REALM_ARRIVAL_DAIS.radius, fill: 'rgba(56, 189, 248, 0.22)', stroke: 'rgba(56, 189, 248, 0.65)' },
+        { lx: DRAGON_REALM_NORTH_THRONE.lx, lz: DRAGON_REALM_NORTH_THRONE.lz, radius: DRAGON_REALM_NORTH_THRONE.radius, fill: 'rgba(245, 158, 11, 0.24)', stroke: 'rgba(251, 191, 36, 0.70)' },
       ];
-      for (const plat of platformCircles) {
+      for (const plat of landmarkMarkers) {
         const pt = toRadar(DRAGON_REALM_ORIGIN.x + plat.lx, DRAGON_REALM_ORIGIN.z + plat.lz);
-        const radPx = (plat.radius / VIEW_WINDOW_M) * w;
+        const radPx = (plat.radius / REALM_VIEW_WINDOW_M) * w;
         dispCtx.fillStyle = plat.fill;
         dispCtx.strokeStyle = plat.stroke;
         dispCtx.lineWidth = 1.5;

@@ -141,10 +141,21 @@ function handleSwordStrikeImpactFeedback(
       const spName = getAnimalSpeciesName(res.hitAnimal.species);
       hudFeedback.hitAnimal = res.hitAnimal;
       hudFeedback.hitAnimalTimer = res.killedAnimal ? 1.8 : 6.0;
-      hudFeedback.arrowHitTargetName = res.killedAnimal
-        ? t('notifications.animal_hunted', { species: spName, key: formatKeyCodeLabel(gameSettingsRef.current.keybindings.interactDoor) })
-        : t('notifications.animal_hit', { species: spName });
+      hudFeedback.arrowHitTargetName =
+        res.statusMessage ??
+        (res.killedAnimal
+          ? t('notifications.animal_hunted', { species: spName, key: formatKeyCodeLabel(gameSettingsRef.current.keybindings.interactDoor) })
+          : t('notifications.animal_hit', { species: spName }));
       hudFeedback.arrowHitTimer = res.killedAnimal ? 4.0 : 2.5;
+      if (res.shieldedBossHit) {
+        soundEngine.playSwordClash(true);
+      } else {
+        soundEngine.playArrowHit(true);
+      }
+      emitHudSnapshot();
+    } else if (res.hitBoneSpire && res.statusMessage) {
+      hudFeedback.arrowHitTargetName = res.statusMessage;
+      hudFeedback.arrowHitTimer = 3.2;
       soundEngine.playArrowHit(true);
       emitHudSnapshot();
     } else if (res.hitTarget) {

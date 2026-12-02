@@ -93,6 +93,9 @@ export interface ITelemetrySnapshot {
     maxHp: number;
     isBoss: boolean;
     isSubdued?: boolean;
+    shieldedSpires?: number;
+    shieldTier?: 'minor' | 'major';
+    shieldLockThresholdRatio?: number;
   } | null;
   lootNotification?: string | null;
   swordSwingProgress?: number;
@@ -179,6 +182,9 @@ export interface ITelemetrySnapshot {
     alertLevel: string;
     threatRating: 'easy' | 'moderate' | 'dangerous' | 'deadly';
     isBoss: boolean;
+    shieldedSpires?: number;
+    shieldTier?: 'minor' | 'major';
+    shieldLockThresholdRatio?: number;
   } | null;
   placedTrapsCount?: number;
   sprungTrapsCount?: number;

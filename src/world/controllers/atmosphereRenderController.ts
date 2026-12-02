@@ -135,7 +135,7 @@ function updateMineLightPool(
   const inDragonRealmNow = playerPos ? isInsideDragonRealm(playerPos.x, playerPos.z, playerPos.y) : false;
   const candidates: Array<{ light: THREE.PointLight; dist2: number; wx: number; wy: number; wz: number; inMine: boolean }> = [];
   const maxSurfaceDistSq = 75 * 75;
-  const maxMineDistSq = inDragonRealmNow ? 130 * 130 : 90 * 90;
+  const maxMineDistSq = inDragonRealmNow ? 280 * 280 : 90 * 90;
   for (let i = 0; i < lanterns.length; i++) {
     const src = lanterns[i];
     const isRealmLight = Boolean(src.userData.isDragonRealmLight);
@@ -356,17 +356,17 @@ export function applyDynamicAtmosphereToScene(
     sky.visible = false;
     sunDiscMesh.visible = false;
 
-    sunLight.color.setHex(0xc4b5fd);
-    sunLight.intensity = 1.95;
+    sunLight.color.setHex(0xd4c2fc);
+    sunLight.intensity = 2.05;
     hemiLight.color.setHex(0x8b5cf6);
-    hemiLight.groundColor.setHex(0x1f1433);
-    hemiLight.intensity = 1.35;
-    scene.environmentIntensity = 0.58;
+    hemiLight.groundColor.setHex(0x2e1518);
+    hemiLight.intensity = 1.48;
+    scene.environmentIntensity = 0.62;
 
-    fog.color.setHex(0x0b071a);
-    fog.density = 0.0022;
+    fog.color.setHex(0x110a1a);
+    fog.density = 0.00145;
     bgColor.copy(fog.color);
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.12;
   } else if (mineBlend > 0.001 && playerPos) {
     const target = mineAtmosphereAt(
       playerPos.x - ANCIENT_MINE_ORIGIN.x,

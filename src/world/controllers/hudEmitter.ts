@@ -12,7 +12,13 @@ import type { IHudFeedbackState } from '../domain/hudFeedbackState';
 import type { IMinecartRide } from '../domain/restAndRideState';
 import type { IPlayerState } from '../domain/worldTypes';
 import { findActiveCombatDwarf } from '../builders/dwarvenKingdomBuilder';
-import { getAnimalSpeciesName, getAnimalStrengthAndLevel } from '../systems/boidsAndWildlifeSystem';
+import {
+  getActiveBonePillarCount,
+  getAnimalSpeciesName,
+  getAnimalStrengthAndLevel,
+  getSkeletonDragonShieldState,
+  isSkeletonDragonShielded,
+} from '../systems/boidsAndWildlifeSystem';
 // #endregion
 
 // ======================== CONTRACTS ======================== \\
@@ -50,22 +56,49 @@ export function buildHudTelemetryInput(src: IHudEmitSources): IHudTelemetryInput
   const combatDwarf = !showEnemyBar ? findActiveCombatDwarf(player.x, player.z) : null;
 
   let activeEnemyHealthBar: IHudTelemetryInput['activeEnemyHealthBar'] = null;
-  if (showEnemyBar && hit) {
+  const activeShieldSpires = getActiveBonePillarCount();
+  const shieldedSkeletonDragon =
+    !showEnemyBar && activeShieldSpires > 0 && src.activeAnimals
+      ? src.activeAnimals.find(
+          (a) =>
+            a.species === 'skeleton_dragon' &&
+            !a.isDead &&
+            isSkeletonDragonShielded(a) &&
+            Math.hypot(a.x - player.x, a.z - player.z) <= 85
+        )
+      : undefined;
+  const displayedAnimal = showEnemyBar && hit ? hit : shieldedSkeletonDragon;
+
+  if (displayedAnimal) {
     const isDragonBoss =
-      hit.species === 'dragon' ||
-      hit.species === 'skeleton_dragon' ||
-      hit.species === 'hydra_dragon';
+      displayedAnimal.species === 'dragon' ||
+      displayedAnimal.species === 'skeleton_dragon' ||
+      displayedAnimal.species === 'hydra_dragon';
+    const spires =
+      displayedAnimal.species === 'skeleton_dragon' && isSkeletonDragonShielded(displayedAnimal)
+        ? activeShieldSpires
+        : 0;
+    const shieldState = spires > 0 ? getSkeletonDragonShieldState() : null;
     activeEnemyHealthBar = {
-      id: hit.id,
+      id: displayedAnimal.id,
       name:
-        hit.isBoss && !isDragonBoss
-          ? `King ${getAnimalSpeciesName(hit.species)}`
-          : getAnimalSpeciesName(hit.species),
-      level: getAnimalStrengthAndLevel(hit).level,
-      hp: Math.max(0, hit.hp ?? 0),
-      maxHp: Math.max(1, hit.maxHp ?? 1),
-      isBoss: Boolean(hit.isBoss || isDragonBoss),
-      isSubdued: Boolean(hit.isSubdued),
+        displayedAnimal.isBoss && !isDragonBoss
+          ? `King ${getAnimalSpeciesName(displayedAnimal.species)}`
+          : getAnimalSpeciesName(displayedAnimal.species),
+      level: getAnimalStrengthAndLevel(displayedAnimal).level,
+      hp: Math.max(0, displayedAnimal.hp ?? 0),
+      maxHp: Math.max(1, displayedAnimal.maxHp ?? 1),
+      isBoss: Boolean(displayedAnimal.isBoss || isDragonBoss),
+      isSubdued: Boolean(displayedAnimal.isSubdued),
+      ...(spires > 0 && shieldState
+        ? {
+            shieldedSpires: spires,
+            shieldTier: shieldState.tier,
+            ...(shieldState.lockedThresholdRatio !== null
+              ? { shieldLockThresholdRatio: shieldState.lockedThresholdRatio }
+              : {}),
+          }
+        : {}),
     };
   } else if (combatDwarf) {
     activeEnemyHealthBar = {

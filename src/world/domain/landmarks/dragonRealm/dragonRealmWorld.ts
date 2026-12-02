@@ -14,7 +14,9 @@ import {
   DRAGON_REALM_ARRIVAL_DAIS,
   DRAGON_REALM_BOUNDS,
   DRAGON_REALM_CAUSEWAY,
+  DRAGON_REALM_EAST_BRIDGE,
   DRAGON_REALM_EAST_DAIS,
+  DRAGON_REALM_LAVA_VENTS,
   DRAGON_REALM_NORTH_THRONE,
   DRAGON_REALM_ORIGIN,
   DRAGON_REALM_PLAZA,
@@ -24,9 +26,9 @@ import {
   DRAGON_SHRINE_CIRCUMFERENTIAL_PASS,
   DRAGON_SHRINE_CRATER_ICE_FORMATIONS,
   DRAGON_SHRINE_CRATER_LADDERS,
-  DRAGON_SHRINE_CRATER_STAIRWAY,
   DRAGON_SHRINE_PASS_HOUSES,
   DRAGON_SHRINE_PASS_LANTERNS,
+  DRAGON_SHRINE_WATERFALL_ANGLES,
 } from './dragonRealmLayout';
 // #endregion
 
@@ -261,6 +263,30 @@ export function surfaceDragonShrineTerrainHeightAt(x: number, z: number, baseH: 
     }
   }
 
+  // Carve rocky U-shaped waterfall gorges into the rear cliff faces so cascades pour from inside
+  // flanking mountain walls rather than emerging above mountain ridges or hitting mid-wall humps
+  for (let i = 0; i < DRAGON_SHRINE_WATERFALL_ANGLES.length; i++) {
+    const wfAng = DRAGON_SHRINE_WATERFALL_ANGLES[i];
+    const dAng = Math.atan2(Math.sin(angFromSouth - wfAng), Math.cos(angFromSouth - wfAng));
+    if (Math.abs(dAng) < 0.185 && d >= 68.0 && d <= 136.0) {
+      const angW = 1.0 - smoothstep01(0.038, 0.182, Math.abs(dAng));
+      const radW =
+        smoothstep01(68.0, 82.0, d) * (1.0 - smoothstep01(121.0, 136.0, d));
+      const carveW = angW * radW;
+      if (carveW > 0.001) {
+        const lipH = targetH + 22.0;
+        const sourceH = targetH + 34.0;
+        const channelFloorH =
+          d >= 93.0
+            ? lipH + (sourceH - lipH) * smoothstep01(93.0, 122.0, d)
+            : craterFloorY + (lipH - craterFloorY) * smoothstep01(70.0, 93.0, d);
+        if (h > channelFloorH) {
+          h = h * (1.0 - carveW) + channelFloorH * carveW;
+        }
+      }
+    }
+  }
+
   // Slightly recess terrain beneath outer bridge deck ends so snow never pokes through stone slabs
   for (let i = 0; i < DRAGON_SHRINE_BRIDGES.length; i++) {
     const br = DRAGON_SHRINE_BRIDGES[i];
@@ -320,86 +346,304 @@ export function isInsideDragonRealm(x: number, z: number, currentY?: number): bo
   return true;
 }
 
+function blendSegmentRoadHeight(
+  lx: number,
+  lz: number,
+  x0: number,
+  z0: number,
+  h0: number,
+  x1: number,
+  z1: number,
+  h1: number,
+  halfWidth: number,
+  skirtWidth: number,
+  baseH: number
+): number {
+  const vx = x1 - x0;
+  const vz = z1 - z0;
+  const lenSq = vx * vx + vz * vz;
+  if (lenSq < 1e-5) return baseH;
+  const tRaw = ((lx - x0) * vx + (lz - z0) * vz) / lenSq;
+  if (tRaw < -0.12 || tRaw > 1.12) return baseH;
+  const t = Math.max(0, Math.min(1, tRaw));
+  const px = x0 + vx * t;
+  const pz = z0 + vz * t;
+  const dist = Math.hypot(lx - px, lz - pz);
+  if (dist >= halfWidth + skirtWidth) return baseH;
+  const endFade =
+    tRaw < 0
+      ? smoothstep01(-0.12, 0.0, tRaw)
+      : tRaw > 1
+        ? 1.0 - smoothstep01(1.0, 1.12, tRaw)
+        : 1.0;
+  const w = (1.0 - smoothstep01(halfWidth, halfWidth + skirtWidth, dist)) * endFade;
+  const targetH = h0 + (h1 - h0) * smoothstep01(0.0, 1.0, t);
+  return baseH * (1.0 - w) + targetH * w;
+}
+
+export function signedDistToDragonRealmContinent(lx: number, lz: number): number {
+  const mainDist = Math.hypot(lx, lz) - 202.0;
+  const hydraDist = Math.hypot(lx - DRAGON_REALM_EAST_DAIS.lx, lz - DRAGON_REALM_EAST_DAIS.lz) - 90.0;
+  // Capsule bridge corridor linking the main continent eastward to Hydra Expanse
+  const bx = Math.max(DRAGON_REALM_EAST_BRIDGE.startLx - 12.0, Math.min(DRAGON_REALM_EAST_BRIDGE.endLx + 12.0, lx));
+  const passDist = Math.hypot(lx - bx, lz - DRAGON_REALM_EAST_BRIDGE.lz) - 16.0;
+  return Math.min(mainDist, hydraDist, passDist);
+}
+
+/**
+ * Summary: Pure analytical terrain elevation (relative to DRAGON_REALM_ORIGIN.y) for the
+ *          massive two-wing Dragon Realm continent: Main Scorched Volcanic Wasteland +
+ *          connected Eastern Sulfuric Expanse for the Astral Hydra (without flat arena circles).
+ */
+export function dragonRealmTerrainHeightAt(lx: number, lz: number): number {
+  const r = Math.hypot(lx, lz);
+  const ang = Math.atan2(lx, lz);
+
+  // Rolling volcanic & scorched ashland terrain (gentle walkable relief across both regions)
+  let h =
+    1.15 +
+    Math.sin(lx * 0.028 + lz * 0.019) * 1.45 +
+    Math.cos(lx * 0.017 - lz * 0.031) * 1.25 +
+    Math.sin(lx * 0.064 - lz * 0.052) * 0.45 +
+    Math.cos(r * 0.042 + ang * 2.0) * 0.75;
+
+  // Sunken scorched basins with flat molten floor centers around volcanic lava vents
+  for (let i = 0; i < DRAGON_REALM_LAVA_VENTS.length; i++) {
+    const vent = DRAGON_REALM_LAVA_VENTS[i];
+    const dVent = Math.hypot(lx - vent.lx, lz - vent.lz);
+    if (dVent < vent.radius + 11.0) {
+      const rimRidge =
+        Math.exp(-Math.pow((dVent - (vent.radius + 3.6)) / 3.4, 2.0)) * 2.2;
+      h += rimRidge;
+      const flatPoolW = 1.0 - smoothstep01(vent.radius * 0.84, vent.radius + 3.0, dVent);
+      if (flatPoolW > 0.001) {
+        const flatFloorH = -0.85;
+        h = h * (1.0 - flatPoolW) + flatFloorH * flatPoolW;
+      }
+    }
+  }
+
+  // Smooth Central Obsidian Crossroads Junction (r = 26m, topLy = 0.8)
+  const dPlaza = Math.hypot(lx - DRAGON_REALM_PLAZA.lx, lz - DRAGON_REALM_PLAZA.lz);
+  if (dPlaza < DRAGON_REALM_PLAZA.radius + 16.0) {
+    const wPlaza = 1.0 - smoothstep01(DRAGON_REALM_PLAZA.radius - 1.0, DRAGON_REALM_PLAZA.radius + 16.0, dPlaza);
+    h = h * (1.0 - wPlaza) + DRAGON_REALM_PLAZA.topLy * wPlaza;
+  }
+
+  // South Arrival Overlook Plateau (lz = 142, topLy = 4.5)
+  const dArrival = Math.hypot(lx - DRAGON_REALM_ARRIVAL_DAIS.lx, lz - DRAGON_REALM_ARRIVAL_DAIS.lz);
+  if (dArrival < DRAGON_REALM_ARRIVAL_DAIS.radius + 18.0) {
+    const wArr =
+      1.0 - smoothstep01(DRAGON_REALM_ARRIVAL_DAIS.radius + 1.0, DRAGON_REALM_ARRIVAL_DAIS.radius + 18.0, dArrival);
+    h = h * (1.0 - wArr) + DRAGON_REALM_ARRIVAL_DAIS.topLy * wArr;
+  }
+
+  // Northern Ashcrown Citadel Plateau & Stair Approach Slope
+  const dNorth = Math.hypot(lx - DRAGON_REALM_NORTH_THRONE.lx, lz - DRAGON_REALM_NORTH_THRONE.lz);
+  if (dNorth < DRAGON_REALM_NORTH_THRONE.radius + 20.0) {
+    const wNorth =
+      1.0 - smoothstep01(DRAGON_REALM_NORTH_THRONE.radius + 1.0, DRAGON_REALM_NORTH_THRONE.radius + 20.0, dNorth);
+    h = h * (1.0 - wNorth) + DRAGON_REALM_NORTH_THRONE.topLy * wNorth;
+  }
+
+  // Natural rolling Frostfire Bone Necropolis elevation (gentle organic hill, no flat circle rim)
+  const dWest = Math.hypot(lx - DRAGON_REALM_WEST_DAIS.lx, lz - DRAGON_REALM_WEST_DAIS.lz);
+  if (dWest < 38.0) {
+    const wNecro = (1.0 - smoothstep01(12.0, 38.0, dWest)) * 0.45;
+    h = h * (1.0 - wNecro) + DRAGON_REALM_WEST_DAIS.topLy * wNecro;
+  }
+
+  // Sprawling Eastern Hydra Sulfuric Basin gentle elevation (organic valley, no circle rim)
+  const dEast = Math.hypot(lx - DRAGON_REALM_EAST_DAIS.lx, lz - DRAGON_REALM_EAST_DAIS.lz);
+  if (dEast < 72.0) {
+    const wHydra = (1.0 - smoothstep01(24.0, 72.0, dEast)) * 0.55;
+    h = h * (1.0 - wHydra) + DRAGON_REALM_EAST_DAIS.topLy * wHydra;
+  }
+
+  // Grand Obsidian Roads linking Crossroads to Arrival, North Citadel, Frostfire Wasteland, and Eastern Hydra Pass
+  h = blendSegmentRoadHeight(
+    lx,
+    lz,
+    0,
+    DRAGON_REALM_CAUSEWAY.maxLz,
+    DRAGON_REALM_CAUSEWAY.baseLy,
+    0,
+    DRAGON_REALM_CAUSEWAY.minLz,
+    DRAGON_REALM_CAUSEWAY.plazaLy,
+    DRAGON_REALM_CAUSEWAY.halfWidth,
+    6.5,
+    h
+  );
+  h = blendSegmentRoadHeight(
+    lx,
+    lz,
+    0,
+    -DRAGON_REALM_PLAZA.radius + 2.0,
+    DRAGON_REALM_PLAZA.topLy,
+    0,
+    DRAGON_REALM_NORTH_THRONE.stairStartLz,
+    2.4,
+    5.2,
+    6.5,
+    h
+  );
+  h = blendSegmentRoadHeight(
+    lx,
+    lz,
+    0,
+    DRAGON_REALM_NORTH_THRONE.stairStartLz,
+    2.4,
+    0,
+    DRAGON_REALM_NORTH_THRONE.stairEndLz,
+    DRAGON_REALM_NORTH_THRONE.topLy,
+    DRAGON_REALM_NORTH_THRONE.stairHalfWidth,
+    5.5,
+    h
+  );
+  h = blendSegmentRoadHeight(
+    lx,
+    lz,
+    -24.0,
+    -4.0,
+    DRAGON_REALM_PLAZA.topLy,
+    DRAGON_REALM_WEST_DAIS.lx + 24.0,
+    DRAGON_REALM_WEST_DAIS.lz,
+    DRAGON_REALM_WEST_DAIS.topLy,
+    5.4,
+    6.5,
+    h
+  );
+  // Eastern Crossroads -> West Bridge Approach & East Bridge Landfall -> Hydra Sulfuric Expanse
+  h = blendSegmentRoadHeight(
+    lx,
+    lz,
+    24.0,
+    -4.0,
+    DRAGON_REALM_PLAZA.topLy,
+    DRAGON_REALM_EAST_BRIDGE.startLx + 2.0,
+    DRAGON_REALM_EAST_BRIDGE.lz,
+    DRAGON_REALM_EAST_BRIDGE.deckLy - 0.12,
+    5.4,
+    6.5,
+    h
+  );
+  h = blendSegmentRoadHeight(
+    lx,
+    lz,
+    DRAGON_REALM_EAST_BRIDGE.endLx - 2.0,
+    DRAGON_REALM_EAST_BRIDGE.lz,
+    DRAGON_REALM_EAST_BRIDGE.deckLy - 0.12,
+    DRAGON_REALM_EAST_BRIDGE.endLx + 28.0,
+    DRAGON_REALM_EAST_BRIDGE.lz,
+    DRAGON_REALM_EAST_DAIS.topLy,
+    DRAGON_REALM_EAST_BRIDGE.halfWidth,
+    5.0,
+    h
+  );
+
+  // Volcanic chasm gorge between Main Continent & Hydra Wing (drops cleanly below & beside the East Bridge)
+  const bridgeZDist = Math.abs(lz - DRAGON_REALM_EAST_BRIDGE.lz);
+  if (lx > 94.0 && lx < 174.0 && bridgeZDist < 68.0) {
+    const chasmX = smoothstep01(94.0, 112.0, lx) * (1.0 - smoothstep01(156.0, 174.0, lx));
+    const chasmZ = 1.0 - smoothstep01(50.0, 68.0, bridgeZDist);
+    h -= chasmX * chasmZ * 12.5;
+  }
+
+  // Outer Jagged Volcanic Rim Mountains encircling BOTH wings of the continent (leaving the Eastern Pass open)
+  const rimSignedDist = signedDistToDragonRealmContinent(lx, lz);
+  if (rimSignedDist > 0.0) {
+    const rimT = smoothstep01(0.0, 52.0, rimSignedDist);
+    const crags =
+      18.0 +
+      Math.pow(Math.abs(Math.sin(ang * 5.0 + 0.6)), 1.3) * 14.0 +
+      Math.pow(Math.abs(Math.cos(ang * 9.0 - 0.9)), 1.4) * 9.0 +
+      Math.sin(lx * 0.08 + lz * 0.07) * 3.5;
+    h += rimT * crags;
+  }
+
+  return h;
+}
+
+/**
+ * Summary: Returns true when local (lx, lz) lies inside the playable Dragon Realm continent
+ *          (Main Scorched Wasteland, Eastern Chasm Pass, or Eastern Hydra Expanse).
+ */
+export function isDragonRealmPlayablePoint(lx: number, lz: number): boolean {
+  return signedDistToDragonRealmContinent(lx, lz) <= 14.0;
+}
+
 /**
  * Summary: Analytical walkable height inside the Dragon Mirror Sanctum dimension.
- * Returns null over empty void gaps (falling triggers safety recovery), or the top surface Y.
+ * Returns null only past outer continent cliffs, or the walkable floor/ramp Y in world coordinates.
  */
 export function dragonRealmWalkableHeightAt(x: number, z: number, currentY?: number): number | null {
   const lx = x - DRAGON_REALM_ORIGIN.x;
   const lz = z - DRAGON_REALM_ORIGIN.z;
-  let bestY: number | null = null;
+  if (!isDragonRealmPlayablePoint(lx, lz)) {
+    return null;
+  }
+
+  const terrainLy = dragonRealmTerrainHeightAt(lx, lz);
+  const onEastBridge =
+    lx >= DRAGON_REALM_EAST_BRIDGE.startLx &&
+    lx <= DRAGON_REALM_EAST_BRIDGE.endLx &&
+    Math.abs(lz - DRAGON_REALM_EAST_BRIDGE.lz) <= DRAGON_REALM_EAST_BRIDGE.halfWidth;
+  if (
+    !onEastBridge &&
+    Math.abs(lz - DRAGON_REALM_EAST_BRIDGE.lz) < 62.0 &&
+    lx > 110.0 &&
+    lx < 172.0 &&
+    terrainLy < -4.2
+  ) {
+    return null;
+  }
+
+  let bestY: number = DRAGON_REALM_ORIGIN.y + terrainLy;
 
   const take = (y: number) => {
-    if (bestY === null || y > bestY) {
+    if (y > bestY) {
       bestY = y;
     }
   };
 
-  // 1. Arrival & Return Mirror Dais (circular basalt sanctuary pad)
+  // Arrival Overlook Dais
   const dArrival = Math.hypot(lx - DRAGON_REALM_ARRIVAL_DAIS.lx, lz - DRAGON_REALM_ARRIVAL_DAIS.lz);
   if (dArrival <= DRAGON_REALM_ARRIVAL_DAIS.radius) {
     take(DRAGON_REALM_ORIGIN.y + DRAGON_REALM_ARRIVAL_DAIS.topLy);
   }
 
-  // 1B. Walkable Return Mirror Ramp rising from Arrival Dais up into the Return Mirror Gate aperture
+  // Walkable Return Mirror Ramp rising from Arrival Dais up into the Return Mirror Gate aperture
   if (
     Math.abs(lx) <= DRAGON_REALM_RETURN_GATE.bridgeHalfWidth &&
     lz >= DRAGON_REALM_RETURN_GATE.rampStartLz &&
     lz <= DRAGON_REALM_RETURN_GATE.deckEndLz
   ) {
     const t = linear01(DRAGON_REALM_RETURN_GATE.rampStartLz, DRAGON_REALM_RETURN_GATE.rampTopLz, lz);
-    const rampY = DRAGON_REALM_ORIGIN.y + DRAGON_REALM_RETURN_GATE.bridgeTopLy * t;
+    const rampY =
+      DRAGON_REALM_ORIGIN.y +
+      DRAGON_REALM_RETURN_GATE.ly +
+      DRAGON_REALM_RETURN_GATE.bridgeTopLy * t;
     if (currentY === undefined || currentY >= rampY - 2.6) {
       take(rampY);
     }
   }
 
-  // 2. Astral Causeway Bridge with smooth arch and bridge ramps (lz: 18..38)
-  if (
-    Math.abs(lx) <= DRAGON_REALM_CAUSEWAY.halfWidth &&
-    lz >= DRAGON_REALM_CAUSEWAY.minLz &&
-    lz <= DRAGON_REALM_CAUSEWAY.maxLz
-  ) {
-    const t = smoothstep01(DRAGON_REALM_CAUSEWAY.maxLz, DRAGON_REALM_CAUSEWAY.minLz, lz);
-    const linearSlope =
-      DRAGON_REALM_CAUSEWAY.baseLy + (DRAGON_REALM_CAUSEWAY.plazaLy - DRAGON_REALM_CAUSEWAY.baseLy) * t;
-    const arch = Math.sin(t * Math.PI) * DRAGON_REALM_CAUSEWAY.archHeight;
-    take(DRAGON_REALM_ORIGIN.y + linearSlope + arch);
-  }
-
-  // 3. Central Sanctuary Plaza (large obsidian & rune arena)
+  // Central Crossroads Junction
   const dPlaza = Math.hypot(lx - DRAGON_REALM_PLAZA.lx, lz - DRAGON_REALM_PLAZA.lz);
   if (dPlaza <= DRAGON_REALM_PLAZA.radius) {
     take(DRAGON_REALM_ORIGIN.y + DRAGON_REALM_PLAZA.topLy);
   }
 
-  // 4. Western Necropolis Bone Dais (with smooth 360-degree stepped ramp collar)
-  const dWest = Math.hypot(lx - DRAGON_REALM_WEST_DAIS.lx, lz - DRAGON_REALM_WEST_DAIS.lz);
-  if (dWest <= DRAGON_REALM_WEST_DAIS.radius) {
-    take(DRAGON_REALM_ORIGIN.y + DRAGON_REALM_WEST_DAIS.topLy);
-  } else if (dWest <= DRAGON_REALM_WEST_DAIS.rampOuterRadius) {
-    const t = 1 - smoothstep01(DRAGON_REALM_WEST_DAIS.radius, DRAGON_REALM_WEST_DAIS.rampOuterRadius, dWest);
-    take(
-      DRAGON_REALM_ORIGIN.y +
-        DRAGON_REALM_PLAZA.topLy +
-        (DRAGON_REALM_WEST_DAIS.topLy - DRAGON_REALM_PLAZA.topLy) * t
-    );
+  // Eastern Chasm Bridge Deck
+  if (
+    lx >= DRAGON_REALM_EAST_BRIDGE.startLx &&
+    lx <= DRAGON_REALM_EAST_BRIDGE.endLx &&
+    Math.abs(lz - DRAGON_REALM_EAST_BRIDGE.lz) <= DRAGON_REALM_EAST_BRIDGE.halfWidth
+  ) {
+    take(DRAGON_REALM_ORIGIN.y + DRAGON_REALM_EAST_BRIDGE.deckLy);
   }
 
-  // 5. Eastern Abyssal Crystal Basin Dais (with smooth 360-degree stepped ramp collar)
-  const dEast = Math.hypot(lx - DRAGON_REALM_EAST_DAIS.lx, lz - DRAGON_REALM_EAST_DAIS.lz);
-  if (dEast <= DRAGON_REALM_EAST_DAIS.radius) {
-    take(DRAGON_REALM_ORIGIN.y + DRAGON_REALM_EAST_DAIS.topLy);
-  } else if (dEast <= DRAGON_REALM_EAST_DAIS.rampOuterRadius) {
-    const t = 1 - smoothstep01(DRAGON_REALM_EAST_DAIS.radius, DRAGON_REALM_EAST_DAIS.rampOuterRadius, dEast);
-    take(
-      DRAGON_REALM_ORIGIN.y +
-        DRAGON_REALM_PLAZA.topLy +
-        (DRAGON_REALM_EAST_DAIS.topLy - DRAGON_REALM_PLAZA.topLy) * t
-    );
-  }
-
-  // 6. Northern Astral Crown Spire & Grand Ceremonial Staircase
+  // Northern Ashcrown Citadel & Ceremonial Staircase
   const dNorth = Math.hypot(lx - DRAGON_REALM_NORTH_THRONE.lx, lz - DRAGON_REALM_NORTH_THRONE.lz);
   if (dNorth <= DRAGON_REALM_NORTH_THRONE.radius) {
     take(DRAGON_REALM_ORIGIN.y + DRAGON_REALM_NORTH_THRONE.topLy);
@@ -416,8 +660,8 @@ export function dragonRealmWalkableHeightAt(x: number, z: number, currentY?: num
     );
     take(
       DRAGON_REALM_ORIGIN.y +
-        DRAGON_REALM_PLAZA.topLy +
-        (DRAGON_REALM_NORTH_THRONE.topLy - DRAGON_REALM_PLAZA.topLy) * t
+        2.4 +
+        (DRAGON_REALM_NORTH_THRONE.topLy - 2.4) * t
     );
   }
 
@@ -531,39 +775,32 @@ export function surfaceDragonShrineHeightAt(
     }
   }
 
-  // 5. Walkable Carved Stone Cliffside Stairway & Lakeside Jetty ascending SE crater wall
-  const stair = DRAGON_SHRINE_CRATER_STAIRWAY;
-  const stairAlong = lx * stair.dirX + lz * stair.dirZ;
-  const stairAcross = Math.abs(-lx * stair.dirZ + lz * stair.dirX);
-  if (
-    stairAcross <= stair.halfWidth + 0.2 &&
-    stairAlong >= stair.jettyStartRadius &&
-    stairAlong <= stair.stairEndRadius + 0.8
-  ) {
-    const stairT = linear01(stair.stairStartRadius, stair.stairEndRadius, stairAlong);
-    const stairY = stair.jettyHeightY + (stair.topHeightY - stair.jettyHeightY) * stairT;
-    if (currentY === undefined || currentY >= stairY - 2.6) {
-      return stairY;
-    }
-  }
-
   return null;
 }
 
 /**
- * Summary: Clamps a horizontal coordinate safely inside the Dragon Realm containment circle.
+ * Summary: Clamps a horizontal coordinate safely inside the two-wing Dragon Realm playable floor.
  */
 export function clampInsideDragonRealmBounds(x: number, z: number): { x: number; z: number } {
-  const dx = x - DRAGON_REALM_ORIGIN.x;
-  const dz = z - DRAGON_REALM_ORIGIN.z;
-  const dist = Math.hypot(dx, dz);
-  if (dist <= DRAGON_REALM_BOUNDS.maxArenaRadius || dist < 1e-6) {
+  const lx = x - DRAGON_REALM_ORIGIN.x;
+  const lz = z - DRAGON_REALM_ORIGIN.z;
+  if (isDragonRealmPlayablePoint(lx, lz)) {
     return { x, z };
   }
-  const s = DRAGON_REALM_BOUNDS.maxArenaRadius / dist;
+  // Project onto whichever wing (Main Scorched Continent vs Eastern Hydra Expanse) is closer
+  const dMain = Math.hypot(lx, lz);
+  const dHydra = Math.hypot(lx - DRAGON_REALM_EAST_DAIS.lx, lz - DRAGON_REALM_EAST_DAIS.lz);
+  if (dHydra < dMain) {
+    const s = 100.0 / (dHydra || 1);
+    return {
+      x: DRAGON_REALM_ORIGIN.x + DRAGON_REALM_EAST_DAIS.lx + (lx - DRAGON_REALM_EAST_DAIS.lx) * s,
+      z: DRAGON_REALM_ORIGIN.z + DRAGON_REALM_EAST_DAIS.lz + (lz - DRAGON_REALM_EAST_DAIS.lz) * s,
+    };
+  }
+  const s = 212.0 / (dMain || 1);
   return {
-    x: DRAGON_REALM_ORIGIN.x + dx * s,
-    z: DRAGON_REALM_ORIGIN.z + dz * s,
+    x: DRAGON_REALM_ORIGIN.x + lx * s,
+    z: DRAGON_REALM_ORIGIN.z + lz * s,
   };
 }
 // #endregion
@@ -1000,7 +1237,7 @@ export const DRAGON_REALM_COLLIDER_BOXES: readonly ISolidBuildingBox[] = [
   makePillarCollider(
     'dragon-realm-return-pillar-west',
     DRAGON_REALM_ORIGIN.x - 4.2,
-    DRAGON_REALM_ORIGIN.y,
+    DRAGON_REALM_ORIGIN.y + DRAGON_REALM_RETURN_GATE.ly,
     DRAGON_REALM_ORIGIN.z + DRAGON_REALM_RETURN_GATE.lz,
     0.75,
     10.5
@@ -1008,7 +1245,7 @@ export const DRAGON_REALM_COLLIDER_BOXES: readonly ISolidBuildingBox[] = [
   makePillarCollider(
     'dragon-realm-return-pillar-east',
     DRAGON_REALM_ORIGIN.x + 4.2,
-    DRAGON_REALM_ORIGIN.y,
+    DRAGON_REALM_ORIGIN.y + DRAGON_REALM_RETURN_GATE.ly,
     DRAGON_REALM_ORIGIN.z + DRAGON_REALM_RETURN_GATE.lz,
     0.75,
     10.5
@@ -1020,8 +1257,8 @@ export const DRAGON_REALM_COLLIDER_BOXES: readonly ISolidBuildingBox[] = [
     maxX: DRAGON_REALM_ORIGIN.x - DRAGON_REALM_RETURN_GATE.bridgeHalfWidth - 0.05,
     minZ: DRAGON_REALM_ORIGIN.z + DRAGON_REALM_RETURN_GATE.rampTopLz - 1.5,
     maxZ: DRAGON_REALM_ORIGIN.z + DRAGON_REALM_RETURN_GATE.deckEndLz,
-    minY: DRAGON_REALM_ORIGIN.y + DRAGON_REALM_RETURN_GATE.bridgeTopLy - 1.0,
-    maxY: DRAGON_REALM_ORIGIN.y + DRAGON_REALM_RETURN_GATE.bridgeTopLy + 2.4,
+    minY: DRAGON_REALM_ORIGIN.y + DRAGON_REALM_RETURN_GATE.ly + DRAGON_REALM_RETURN_GATE.bridgeTopLy - 1.0,
+    maxY: DRAGON_REALM_ORIGIN.y + DRAGON_REALM_RETURN_GATE.ly + DRAGON_REALM_RETURN_GATE.bridgeTopLy + 2.4,
   },
   {
     id: 'dragon-realm-return-rail-east',
@@ -1029,50 +1266,67 @@ export const DRAGON_REALM_COLLIDER_BOXES: readonly ISolidBuildingBox[] = [
     maxX: DRAGON_REALM_ORIGIN.x + DRAGON_REALM_RETURN_GATE.bridgeHalfWidth + 0.65,
     minZ: DRAGON_REALM_ORIGIN.z + DRAGON_REALM_RETURN_GATE.rampTopLz - 1.5,
     maxZ: DRAGON_REALM_ORIGIN.z + DRAGON_REALM_RETURN_GATE.deckEndLz,
-    minY: DRAGON_REALM_ORIGIN.y + DRAGON_REALM_RETURN_GATE.bridgeTopLy - 1.0,
-    maxY: DRAGON_REALM_ORIGIN.y + DRAGON_REALM_RETURN_GATE.bridgeTopLy + 2.4,
+    minY: DRAGON_REALM_ORIGIN.y + DRAGON_REALM_RETURN_GATE.ly + DRAGON_REALM_RETURN_GATE.bridgeTopLy - 1.0,
+    maxY: DRAGON_REALM_ORIGIN.y + DRAGON_REALM_RETURN_GATE.ly + DRAGON_REALM_RETURN_GATE.bridgeTopLy + 2.4,
   },
-  // Causeway bridge side guard curbstones (prevents accidental step-off while keeping wide 8.4m lane)
-  {
-    id: 'dragon-realm-causeway-rail-west',
-    minX: DRAGON_REALM_ORIGIN.x - 4.7,
-    maxX: DRAGON_REALM_ORIGIN.x - 4.15,
-    minZ: DRAGON_REALM_ORIGIN.z + DRAGON_REALM_CAUSEWAY.minLz,
-    maxZ: DRAGON_REALM_ORIGIN.z + DRAGON_REALM_CAUSEWAY.maxLz,
-    minY: DRAGON_REALM_ORIGIN.y,
-    maxY: DRAGON_REALM_ORIGIN.y + 3.2,
-  },
-  {
-    id: 'dragon-realm-causeway-rail-east',
-    minX: DRAGON_REALM_ORIGIN.x + 4.15,
-    maxX: DRAGON_REALM_ORIGIN.x + 4.7,
-    minZ: DRAGON_REALM_ORIGIN.z + DRAGON_REALM_CAUSEWAY.minLz,
-    maxZ: DRAGON_REALM_ORIGIN.z + DRAGON_REALM_CAUSEWAY.maxLz,
-    minY: DRAGON_REALM_ORIGIN.y,
-    maxY: DRAGON_REALM_ORIGIN.y + 3.2,
-  },
-  // Ring of 8 Sanctuary Obelisk Pillars around outer plaza perimeter (radius ~29.5m)
+  // Ring of 8 Sanctuary Obelisk Pillars around outer Crossroads Plaza perimeter (radius ~24.5m)
   ...Array.from({ length: 8 }, (_, idx) => {
     const angle = (idx / 8) * Math.PI * 2 + Math.PI / 8;
-    const wx = DRAGON_REALM_ORIGIN.x + Math.cos(angle) * 29.2;
-    const wz = DRAGON_REALM_ORIGIN.z + DRAGON_REALM_PLAZA.lz + Math.sin(angle) * 29.2;
+    const wx = DRAGON_REALM_ORIGIN.x + Math.cos(angle) * 24.5;
+    const wz = DRAGON_REALM_ORIGIN.z + DRAGON_REALM_PLAZA.lz + Math.sin(angle) * 24.5;
     return makePillarCollider(
       `dragon-realm-plaza-obelisk-${idx}`,
       wx,
-      DRAGON_REALM_ORIGIN.y + DRAGON_REALM_PLAZA.topLy,
+      DRAGON_REALM_ORIGIN.y + DRAGON_REALM_PLAZA.topLy - 0.3,
       wz,
       0.9,
       8.5
     );
   }),
-  // Astral Crown Spire crystal core pedestal (back of northern throne dais)
+  // Western Frostfire Bone Necropolis scattered rib monoliths (no enclosing circle)
+  ...[
+    { lx: -136.0, lz: -54.0 },
+    { lx: -144.0, lz: -22.0 },
+    { lx: -134.0, lz: 18.0 },
+    { lx: -88.0, lz: -58.0 },
+    { lx: -90.0, lz: 28.0 },
+  ].map((pt, idx) => {
+    const gy = DRAGON_REALM_ORIGIN.y + dragonRealmTerrainHeightAt(pt.lx, pt.lz) - 0.5;
+    return makePillarCollider(
+      `dragon-realm-west-arena-pillar-${idx}`,
+      DRAGON_REALM_ORIGIN.x + pt.lx,
+      gy,
+      DRAGON_REALM_ORIGIN.z + pt.lz,
+      1.25,
+      11.0
+    );
+  }),
+  // Eastern Sulfuric Expanse Hydra Monoliths scattered organically across the eastern wing
+  ...[
+    { lx: 222.0, lz: -66.0 },
+    { lx: 294.0, lz: -64.0 },
+    { lx: 312.0, lz: -18.0 },
+    { lx: 292.0, lz: 32.0 },
+    { lx: 224.0, lz: 36.0 },
+  ].map((pt, idx) => {
+    const gy = DRAGON_REALM_ORIGIN.y + dragonRealmTerrainHeightAt(pt.lx, pt.lz) - 0.5;
+    return makePillarCollider(
+      `dragon-realm-east-arena-pillar-${idx}`,
+      DRAGON_REALM_ORIGIN.x + pt.lx,
+      gy,
+      DRAGON_REALM_ORIGIN.z + pt.lz,
+      1.25,
+      11.0
+    );
+  }),
+  // Astral Crown Spire crystal core pedestal (back of northern citadel dais)
   makePillarCollider(
     'dragon-realm-north-throne-core',
     DRAGON_REALM_ORIGIN.x,
-    DRAGON_REALM_ORIGIN.y + DRAGON_REALM_NORTH_THRONE.topLy,
+    DRAGON_REALM_ORIGIN.y + DRAGON_REALM_NORTH_THRONE.topLy - 0.3,
     DRAGON_REALM_ORIGIN.z + DRAGON_REALM_NORTH_THRONE.lz - 5.2,
     1.6,
-    9.0
+    9.5
   ),
 ];
 // #endregion

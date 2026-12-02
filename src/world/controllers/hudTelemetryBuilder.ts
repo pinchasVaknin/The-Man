@@ -45,9 +45,12 @@ import { findNearestRideableHorse } from '../systems/playerPhysicsSystem';
 import {
   findNearestDeadLootableAnimal,
   findTargetedLiveAnimal,
+  getActiveBonePillarCount,
   getAnimalSpeciesName,
   getAnimalStrengthAndLevel,
   getOrInitAnimalCorpseLoot,
+  getSkeletonDragonShieldState,
+  isSkeletonDragonShielded,
   type ISmallAnimalState,
 } from '../systems/boidsAndWildlifeSystem';
 import {
@@ -91,6 +94,9 @@ export interface IHudTelemetryInput {
     readonly maxHp: number;
     readonly isBoss: boolean;
     readonly isSubdued?: boolean;
+    readonly shieldedSpires?: number;
+    readonly shieldTier?: 'minor' | 'major';
+    readonly shieldLockThresholdRatio?: number;
   } | null;
   readonly isSleepingInBed: boolean;
   readonly worldHours: number;
@@ -185,6 +191,11 @@ export function buildTelemetrySnapshot(input: IHudTelemetryInput): ITelemetrySna
   const targetedCreature = targetedLive
     ? (() => {
         const stats = getAnimalStrengthAndLevel(targetedLive);
+        const shieldedSpires =
+          targetedLive.species === 'skeleton_dragon' && isSkeletonDragonShielded(targetedLive)
+            ? getActiveBonePillarCount()
+            : 0;
+        const shieldState = shieldedSpires > 0 ? getSkeletonDragonShieldState() : null;
         return {
           id: targetedLive.id,
           species: targetedLive.species,
@@ -195,6 +206,15 @@ export function buildTelemetrySnapshot(input: IHudTelemetryInput): ITelemetrySna
           alertLevel: targetedLive.aiBehavior ?? targetedLive.alertLevel,
           threatRating: stats.threatRating,
           isBoss: Boolean(targetedLive.isBoss),
+          ...(shieldedSpires > 0 && shieldState
+            ? {
+                shieldedSpires,
+                shieldTier: shieldState.tier,
+                ...(shieldState.lockedThresholdRatio !== null
+                  ? { shieldLockThresholdRatio: shieldState.lockedThresholdRatio }
+                  : {}),
+              }
+            : {}),
         };
       })()
     : targetedDwarf

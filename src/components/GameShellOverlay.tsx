@@ -1351,21 +1351,25 @@ export const GameShellOverlay = React.memo<IGameShellOverlayProps>(({
               {telemetry.targetedCreature && !telemetry.activeEnemyHealthBar && (
                 <div
                   data-testid="targeted-creature-hud"
-                  className="w-64 sm:w-80 px-3.5 py-2 rounded-xl flex flex-col gap-1.5 shadow-2xl backdrop-blur-md"
+                  className="w-80 sm:w-[440px] px-3.5 py-2 rounded-xl flex flex-col gap-1.5 shadow-2xl"
                   style={{
-                    backgroundColor: 'rgba(15, 12, 10, 0.94)',
+                    backgroundColor: 'rgba(15, 10, 10, 0.94)',
                     border:
-                      telemetry.targetedCreature.threatRating === 'deadly'
-                        ? '1px solid rgba(239, 68, 68, 0.85)'
-                        : telemetry.targetedCreature.threatRating === 'dangerous'
-                          ? '1px solid rgba(245, 158, 11, 0.75)'
-                          : '1px solid rgba(52, 211, 153, 0.55)',
+                      (telemetry.targetedCreature.shieldedSpires ?? 0) > 0
+                        ? telemetry.targetedCreature.shieldTier === 'major'
+                          ? '1.5px solid rgba(248, 113, 113, 0.95)'
+                          : '1px solid rgba(239, 68, 68, 0.85)'
+                        : telemetry.targetedCreature.threatRating === 'deadly'
+                          ? '1px solid rgba(239, 68, 68, 0.85)'
+                          : telemetry.targetedCreature.threatRating === 'dangerous'
+                            ? '1px solid rgba(245, 158, 11, 0.75)'
+                            : '1px solid rgba(52, 211, 153, 0.55)',
                   }}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
+                  <div className="flex items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-1.5 min-w-0 flex-1">
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[11px] font-mono font-bold ${
+                        className={`px-1.5 py-0.5 rounded text-[11px] font-mono font-bold whitespace-nowrap shrink-0 ${
                           telemetry.targetedCreature.level >= 10
                             ? 'bg-rose-500/25 text-rose-300 border border-rose-500/50'
                             : telemetry.targetedCreature.level >= 7
@@ -1377,25 +1381,35 @@ export const GameShellOverlay = React.memo<IGameShellOverlayProps>(({
                       >
                         Lv. {telemetry.targetedCreature.level}
                       </span>
-                      <span className="text-xs font-bold text-amber-100 uppercase tracking-wide">
+                      <span className="text-xs font-bold text-amber-100 uppercase tracking-wide whitespace-nowrap truncate">
                         {telemetry.targetedCreature.speciesName ||
                           getAnimalSpeciesName(telemetry.targetedCreature.species as never)}
                       </span>
                     </div>
-                    <span
-                      className={`text-[10px] font-semibold uppercase tracking-wider ${
-                        telemetry.targetedCreature.threatRating === 'deadly'
-                          ? 'text-rose-400'
-                          : telemetry.targetedCreature.threatRating === 'dangerous'
-                            ? 'text-amber-400'
-                            : 'text-emerald-400'
-                      }`}
-                    >
-                      {telemetry.targetedCreature.threatRating}
-                    </span>
+                    {(telemetry.targetedCreature.shieldedSpires ?? 0) > 0 ? (
+                      <span className="px-2 py-0.5 rounded bg-red-500/25 border border-red-400/70 text-red-200 text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap shrink-0">
+                        {telemetry.targetedCreature.shieldTier === 'major'
+                          ? 'ENLARGED SHIELD'
+                          : 'SHIELDED'}{' '}
+                        · {telemetry.targetedCreature.shieldedSpires}{' '}
+                        {telemetry.targetedCreature.shieldedSpires === 1 ? 'SPIRE' : 'SPIRES'}
+                      </span>
+                    ) : (
+                      <span
+                        className={`text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap shrink-0 ${
+                          telemetry.targetedCreature.threatRating === 'deadly'
+                            ? 'text-rose-400'
+                            : telemetry.targetedCreature.threatRating === 'dangerous'
+                              ? 'text-amber-400'
+                              : 'text-emerald-400'
+                        }`}
+                      >
+                        {telemetry.targetedCreature.threatRating}
+                      </span>
+                    )}
                   </div>
                   <div
-                    className="w-full h-2 rounded-full overflow-hidden"
+                    className="relative w-full h-2 rounded-full overflow-hidden"
                     style={{
                       backgroundColor: 'rgba(28, 22, 18, 0.95)',
                       border: '1px solid rgba(255, 255, 255, 0.12)',
@@ -1414,13 +1428,25 @@ export const GameShellOverlay = React.memo<IGameShellOverlayProps>(({
                           )
                         )}%`,
                         backgroundColor:
-                          telemetry.targetedCreature.threatRating === 'deadly'
-                            ? '#dc2626'
-                            : telemetry.targetedCreature.threatRating === 'dangerous'
-                              ? '#f59e0b'
-                              : '#10b981',
+                          (telemetry.targetedCreature.shieldedSpires ?? 0) > 0
+                            ? '#ef4444'
+                            : telemetry.targetedCreature.threatRating === 'deadly'
+                              ? '#dc2626'
+                              : telemetry.targetedCreature.threatRating === 'dangerous'
+                                ? '#f59e0b'
+                                : '#10b981',
                       }}
                     />
+                    {telemetry.targetedCreature.shieldLockThresholdRatio !== undefined && (
+                      <div
+                        className="absolute top-0 bottom-0 w-0.5 bg-amber-200"
+                        style={{
+                          left: `${Math.round(
+                            telemetry.targetedCreature.shieldLockThresholdRatio * 100
+                          )}%`,
+                        }}
+                      />
+                    )}
                   </div>
                 </div>
               )}
@@ -1428,33 +1454,48 @@ export const GameShellOverlay = React.memo<IGameShellOverlayProps>(({
               {telemetry.activeEnemyHealthBar && (
                 <div
                   data-testid="enemy-health-bar"
-                  className="w-64 sm:w-80 px-3.5 py-2 rounded-xl flex flex-col gap-1.5 shadow-2xl"
+                  className="w-80 sm:w-[440px] px-3.5 py-2 rounded-xl flex flex-col gap-1.5 shadow-2xl"
                   style={{
-                    backgroundColor: 'rgba(14, 11, 9, 0.90)',
-                    border: telemetry.activeEnemyHealthBar.isBoss
-                      ? '1px solid rgba(251, 191, 36, 0.72)'
-                      : '1px solid rgba(239, 68, 68, 0.55)',
+                    backgroundColor: 'rgba(14, 10, 10, 0.92)',
+                    border: (telemetry.activeEnemyHealthBar.shieldedSpires ?? 0) > 0
+                      ? telemetry.activeEnemyHealthBar.shieldTier === 'major'
+                        ? '1.5px solid rgba(248, 113, 113, 0.95)'
+                        : '1px solid rgba(239, 68, 68, 0.85)'
+                      : telemetry.activeEnemyHealthBar.isBoss
+                        ? '1px solid rgba(251, 191, 36, 0.72)'
+                        : '1px solid rgba(239, 68, 68, 0.55)',
                   }}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
+                  <div className="flex items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-1.5 min-w-0 flex-1">
                       {telemetry.activeEnemyHealthBar.level !== undefined && (
-                        <span className="px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-rose-500/25 text-rose-300 border border-rose-500/50">
+                        <span className="px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-rose-500/25 text-rose-300 border border-rose-500/50 whitespace-nowrap shrink-0">
                           Lv. {telemetry.activeEnemyHealthBar.level}
                         </span>
                       )}
-                      <span className="text-xs font-bold tracking-wide text-stone-100 uppercase">
+                      <span className="text-xs font-bold tracking-wide text-stone-100 uppercase whitespace-nowrap truncate">
                         {telemetry.activeEnemyHealthBar.name}
                       </span>
                     </div>
-                    {telemetry.activeEnemyHealthBar.isSubdued && (
-                      <span className="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">
+                    {(telemetry.activeEnemyHealthBar.shieldedSpires ?? 0) > 0 ? (
+                      <span
+                        data-testid="enemy-shielded-badge"
+                        className="px-2 py-0.5 rounded bg-red-500/25 border border-red-400/70 text-red-200 text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap shrink-0"
+                      >
+                        {telemetry.activeEnemyHealthBar.shieldTier === 'major'
+                          ? 'ENLARGED SHIELD'
+                          : 'SHIELDED'}{' '}
+                        · {telemetry.activeEnemyHealthBar.shieldedSpires}{' '}
+                        {telemetry.activeEnemyHealthBar.shieldedSpires === 1 ? 'SPIRE' : 'SPIRES'}
+                      </span>
+                    ) : telemetry.activeEnemyHealthBar.isSubdued ? (
+                      <span className="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold whitespace-nowrap shrink-0">
                         SUBDUED
                       </span>
-                    )}
+                    ) : null}
                   </div>
                   <div
-                    className="w-full h-2.5 rounded-full overflow-hidden"
+                    className="relative w-full h-2.5 rounded-full overflow-hidden"
                     style={{
                       backgroundColor: 'rgba(28, 22, 18, 0.95)',
                       border: '1px solid rgba(255, 255, 255, 0.14)',
@@ -1473,13 +1514,27 @@ export const GameShellOverlay = React.memo<IGameShellOverlayProps>(({
                               100
                           )
                         )}%`,
-                        backgroundColor: telemetry.activeEnemyHealthBar.isSubdued
-                          ? '#f59e0b'
-                          : telemetry.activeEnemyHealthBar.isBoss
-                            ? '#dc2626'
-                            : '#ef4444',
+                        backgroundColor:
+                          (telemetry.activeEnemyHealthBar.shieldedSpires ?? 0) > 0
+                            ? '#ef4444'
+                            : telemetry.activeEnemyHealthBar.isSubdued
+                              ? '#f59e0b'
+                              : telemetry.activeEnemyHealthBar.isBoss
+                                ? '#dc2626'
+                                : '#ef4444',
                       }}
                     />
+                    {telemetry.activeEnemyHealthBar.shieldLockThresholdRatio !== undefined && (
+                      <div
+                        data-testid="enemy-hp-lock-marker"
+                        className="absolute top-0 bottom-0 w-0.5 bg-amber-200"
+                        style={{
+                          left: `${Math.round(
+                            telemetry.activeEnemyHealthBar.shieldLockThresholdRatio * 100
+                          )}%`,
+                        }}
+                      />
+                    )}
                   </div>
                 </div>
               )}

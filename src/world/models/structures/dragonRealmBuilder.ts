@@ -17,27 +17,31 @@ import {
   DRAGON_SHRINE_CIRCUMFERENTIAL_PASS,
   DRAGON_SHRINE_CRATER_ICE_FORMATIONS,
   DRAGON_SHRINE_CRATER_LADDERS,
-  DRAGON_SHRINE_CRATER_STAIRWAY,
   DRAGON_SHRINE_PASS_HOUSES,
   DRAGON_SHRINE_PASS_LANTERNS,
+  DRAGON_SHRINE_WATERFALL_ANGLES,
   DRAGON_REALM_ARRIVAL_DAIS,
   DRAGON_REALM_CAUSEWAY,
+  DRAGON_REALM_EAST_BRIDGE,
   DRAGON_REALM_EAST_DAIS,
-  DRAGON_REALM_FLOATING_ISLANDS,
+  DRAGON_REALM_LAVA_VENTS,
   DRAGON_REALM_NORTH_THRONE,
   DRAGON_REALM_ORIGIN,
   DRAGON_REALM_PLAZA,
   DRAGON_REALM_RETURN_GATE,
+  DRAGON_REALM_SCORCHED_ZONES,
   DRAGON_REALM_WEST_DAIS,
 } from '../../domain/landmarks/dragonRealm/dragonRealmLayout';
 import {
-  dragonRealmWalkableHeightAt,
+  dragonRealmTerrainHeightAt,
   isInsideDragonRealm,
   isSurfaceDragonPortalActive,
+  signedDistToDragonRealmContinent,
   surfaceDragonShrineHeightAt,
   surfaceDragonShrineTerrainHeightAt,
 } from '../../domain/landmarks/dragonRealm/dragonRealmWorld';
 import { getActiveWorldAnimals } from '../../systems/boidsAndWildlifeSystem';
+import { groundHeightAt } from '../../systems/terrainAndBiomeSystem';
 import { VIEW_DISTANCE, isWithinViewDistance } from '../../terrainMath';
 import type { IWorldModelBuildContext } from '../types';
 import {
@@ -1215,8 +1219,8 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
   craterMistMesh.position.y = craterPoolLocalY + 5.8;
   surfaceShrineGroup.add(craterMistMesh);
 
-  // 4 Towering Cascading Waterfalls pouring from high northern mountain ridges well clear of rock wall
-  const WATERFALL_ANGLES = [-2.78, -2.38, 2.38, 2.78] as const;
+  // 4 Towering Cascading Waterfalls emerging from sculpted rocky mountain gorges into the crater lake
+  const WATERFALL_ANGLES = DRAGON_SHRINE_WATERFALL_ANGLES;
   const sampleWaterfallGroundLocalY = (lx: number, lz: number): number => {
     const wx =
       DRAGON_PORTAL_SHRINE_POS.x +
@@ -1226,7 +1230,7 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
       DRAGON_PORTAL_SHRINE_POS.z -
       lx * Math.sin(DRAGON_PORTAL_SHRINE_POS.shrineYaw) +
       lz * Math.cos(DRAGON_PORTAL_SHRINE_POS.shrineYaw);
-    return surfaceDragonShrineTerrainHeightAt(wx, wz, 28.0) - DRAGON_PORTAL_SHRINE_POS.targetH;
+    return groundHeightAt(wx, wz) - DRAGON_PORTAL_SHRINE_POS.targetH;
   };
 
   const buildWaterfallRibbonGeometry = (
@@ -1246,45 +1250,36 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     const tanX = cosA;
     const tanZ = -sinA;
     const rLip = 93.0;
-    const sampleMaxGroundLocalY = (cx: number, cz: number): number =>
-      Math.max(
-        sampleWaterfallGroundLocalY(cx, cz),
-        sampleWaterfallGroundLocalY(cx + 4.5, cz),
-        sampleWaterfallGroundLocalY(cx - 4.5, cz),
-        sampleWaterfallGroundLocalY(cx, cz + 4.5),
-        sampleWaterfallGroundLocalY(cx, cz - 4.5)
-      );
     const lipCrestY =
-      Math.max(
-        sampleMaxGroundLocalY(sinA * (rLip + 4.0), cosA * (rLip + 4.0)),
-        sampleMaxGroundLocalY(sinA * (rLip + 11.0), cosA * (rLip + 11.0)) * 0.9
-      ) + 6.4;
+      sampleWaterfallGroundLocalY(sinA * (rLip + 0.5), cosA * (rLip + 0.5)) + 0.85;
 
     for (let rIdx = 0; rIdx <= rows; rIdx++) {
       const t = rIdx / rows;
       const rad = rTop + (rBot - rTop) * t;
       const halfW = (wTop + (wBot - wTop) * t) * 0.5;
+      // Keep spring source seated inside the mountain cleft while pouring clear over the gorge lip
+      const springEmbed = Math.min(1, Math.max(0, (rTop - rad) / 6.0));
 
       for (let cIdx = 0; cIdx <= cols; cIdx++) {
         const u = cIdx / cols;
         const offset = (u - 0.5) * 2.0 * halfW;
-        const archForward = Math.sin(u * Math.PI) * 3.0;
+        const archForward = Math.sin(u * Math.PI) * 1.45;
         const px = sinA * (rad - archForward) + tanX * offset;
         const pz = cosA * (rad - archForward) + tanZ * offset;
-        const terrainAtVertexY = sampleMaxGroundLocalY(px, pz) + 6.2;
+        const terrainAtVertexY = sampleWaterfallGroundLocalY(px, pz) + 0.55 + springEmbed * 0.75;
 
         let yVal: number;
         if (rIdx === rows) {
           yVal = craterPoolLocalY - 1.6;
         } else if (rad >= rLip) {
-          // Upper mountain cascade clearing coarse ridge triangles cleanly down to the cliff lip
           const upperT = (rTop - rad) / Math.max(1, rTop - rLip);
-          const ridgeAheadY = sampleMaxGroundLocalY(sinA * (rad + 5.0), cosA * (rad + 5.0)) + 6.2;
-          yVal = Math.max(terrainAtVertexY, ridgeAheadY * (1 - upperT * 0.15) + lipCrestY * (upperT * 0.15));
+          const sourceY = sampleWaterfallGroundLocalY(sinA * rTop, cosA * rTop) + 0.2;
+          const chuteProfileY = sourceY * (1 - upperT) + lipCrestY * upperT;
+          yVal = Math.max(terrainAtVertexY, chuteProfileY);
         } else {
-          // Parabolic free-fall arc leaping forward off the cliff lip straight into the crater lake
+          // Clean parabolic free-fall arc from cliff lip down into crater water
           const fallT = Math.min(1, Math.max(0, (rLip - rad) / Math.max(1, rLip - rBot)));
-          const fallArc = Math.pow(fallT, 2.35);
+          const fallArc = Math.pow(fallT, 2.05);
           const freeFallY = lipCrestY * (1 - fallArc) + (craterPoolLocalY - 1.6) * fallArc;
           yVal = Math.max(freeFallY, terrainAtVertexY);
         }
@@ -1313,11 +1308,14 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     return geo;
   };
 
+  const gorgeBoulderGeo = new THREE.DodecahedronGeometry(1.0, 0);
+  disposableGeometries.push(gorgeBoulderGeo);
+
   for (let w = 0; w < WATERFALL_ANGLES.length; w++) {
     const ang = WATERFALL_ANGLES[w];
-    const rTop = 132.0;
-    const rBot = 65.0;
-    const wfGeo = buildWaterfallRibbonGeometry(ang, rTop, rBot, 16.5, 22.0, 24);
+    const rTop = 120.0;
+    const rBot = 66.0;
+    const wfGeo = buildWaterfallRibbonGeometry(ang, rTop, rBot, 9.6, 16.5, 26);
     disposableGeometries.push(wfGeo);
     const wfMesh = new THREE.Mesh(wfGeo, glacialWaterfallMat);
     surfaceShrineGroup.add(wfMesh);
@@ -1325,6 +1323,33 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     const splashMesh = new THREE.Mesh(waterfallSplashGeo, craterMistMat);
     splashMesh.position.set(Math.sin(ang) * rBot, craterPoolLocalY + 0.4, Math.cos(ang) * rBot);
     surfaceShrineGroup.add(splashMesh);
+
+    // Sculpted mountain-cleft rock overhang & craggy boulders framing the waterfall mouth
+    const sinA = Math.sin(ang);
+    const cosA = Math.cos(ang);
+    const tanX = cosA;
+    const tanZ = -sinA;
+    const mouthY = sampleWaterfallGroundLocalY(sinA * (rTop - 1.0), cosA * (rTop - 1.0));
+    const capRock = new THREE.Mesh(gorgeBoulderGeo, graniteStoneMat);
+    capRock.position.set(sinA * (rTop + 3.0), mouthY + 1.2, cosA * (rTop + 3.0));
+    capRock.scale.set(7.2, 4.0, 5.8);
+    capRock.rotation.set(0.18, ang + 0.35, -0.12);
+    capRock.receiveShadow = true;
+    surfaceShrineGroup.add(capRock);
+
+    for (const side of [-1, 1] as const) {
+      for (const rOff of [100.0, 110.0, 119.0]) {
+        const bx = sinA * rOff + tanX * side * (6.2 + (rOff % 3) * 0.5);
+        const bz = cosA * rOff + tanZ * side * (6.2 + (rOff % 3) * 0.5);
+        const by = sampleWaterfallGroundLocalY(bx, bz);
+        const sideBoulder = new THREE.Mesh(gorgeBoulderGeo, graniteStoneMat);
+        sideBoulder.position.set(bx, by + 0.4, bz);
+        sideBoulder.scale.set(3.8, 3.2 + (rOff % 2) * 1.1, 3.6);
+        sideBoulder.rotation.set(side * 0.25, ang + rOff * 0.17, 0.22);
+        sideBoulder.receiveShadow = true;
+        surfaceShrineGroup.add(sideBoulder);
+      }
+    }
   }
 
   // Crater Plunge Boulders & Glacial Crystal Ice Spires (backed by DRAGON_SHRINE_CRATER_ICE_FORMATIONS colliders)
@@ -1450,60 +1475,6 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     }
   }
 
-  // Walkable Carved Granite Cliffside Stairway & Lakeside Jetty ascending the SE crater slope
-  {
-    const stair = DRAGON_SHRINE_CRATER_STAIRWAY;
-    const stairGrp = new THREE.Group();
-    stairGrp.rotation.y = stair.angleRad;
-    surfaceShrineGroup.add(stairGrp);
-
-    const jettyLocalY = stair.jettyHeightY - DRAGON_PORTAL_SHRINE_POS.targetH;
-    const jettyLen = stair.stairStartRadius - stair.jettyStartRadius + 1.0;
-    const jettyDeckGeo = new THREE.BoxGeometry(stair.halfWidth * 2 + 0.4, 0.85, jettyLen);
-    const treadCount = 46;
-    const stairSpan = stair.stairEndRadius - stair.stairStartRadius;
-    const stepDepth = stairSpan / treadCount + 0.28;
-    const stepGeo = new THREE.BoxGeometry(stair.halfWidth * 2, 1.35, stepDepth);
-    const kerbGeo = new THREE.BoxGeometry(0.32, 0.38, stepDepth);
-    disposableGeometries.push(jettyDeckGeo, stepGeo, kerbGeo);
-
-    const jettyDeck = new THREE.Mesh(jettyDeckGeo, slateFloorMat);
-    jettyDeck.position.set(0, jettyLocalY - 0.425, (stair.jettyStartRadius + stair.stairStartRadius) * 0.5);
-    jettyDeck.receiveShadow = true;
-    stairGrp.add(jettyDeck);
-
-    for (const px of [-stair.halfWidth + 0.3, stair.halfWidth - 0.3]) {
-      const jPile = new THREE.Mesh(dockPilingGeo, obsidianMat);
-      jPile.position.set(px, jettyLocalY - 1.6, stair.jettyStartRadius + 0.6);
-      stairGrp.add(jPile);
-    }
-
-    for (let st = 0; st < treadCount; st++) {
-      const t = (st + 0.5) / treadCount;
-      const rAlong = stair.stairStartRadius + t * stairSpan;
-      const treadLocalY = jettyLocalY * (1 - t);
-      const tread = new THREE.Mesh(stepGeo, st % 2 === 0 ? graniteStoneMat : slateFloorMat);
-      tread.position.set(0, treadLocalY - 0.675, rAlong);
-      tread.receiveShadow = true;
-      stairGrp.add(tread);
-
-      for (const side of [-1, 1] as const) {
-        const kerb = new THREE.Mesh(kerbGeo, obsidianMat);
-        kerb.position.set(side * (stair.halfWidth - 0.1), treadLocalY + 0.16, rAlong);
-        stairGrp.add(kerb);
-      }
-
-      if (st === 0 || st === 15 || st === 30 || st === treadCount - 2) {
-        const sPost = new THREE.Mesh(ladderArchPostGeo, obsidianMat);
-        sPost.position.set(stair.halfWidth + 0.15, treadLocalY + 0.72, rAlong);
-        const sLamp = new THREE.Mesh(new THREE.OctahedronGeometry(0.3, 0), flameCoreMat);
-        sLamp.position.set(stair.halfWidth + 0.15, treadLocalY + 1.48, rAlong);
-        disposableGeometries.push(sLamp.geometry);
-        stairGrp.add(sPost, sLamp);
-      }
-    }
-  }
-
   // E. Snow-Dusted Alpine Pine Trees Grounded Safely on Outer Mountain Slopes (InstancedMesh)
   const pinePositions: Array<{ lx: number; ly: number; lz: number; scale: number; rotY: number }> = [];
   const pineRings = [106, 120, 136, 154, 174];
@@ -1512,7 +1483,7 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     const sample = (sx: number, sz: number) => {
       const wx = DRAGON_PORTAL_SHRINE_POS.x + sx * Math.cos(shrineYaw) + sz * Math.sin(shrineYaw);
       const wz = DRAGON_PORTAL_SHRINE_POS.z - sx * Math.sin(shrineYaw) + sz * Math.cos(shrineYaw);
-      return surfaceDragonShrineTerrainHeightAt(wx, wz, 28.0);
+      return groundHeightAt(wx, wz);
     };
     const h0 = sample(lx, lz);
     const h1 = sample(lx + 3.4, lz);
@@ -2142,7 +2113,7 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
   }
 
   // =========================================================================
-  // 2. ISOLATED DRAGON MIRROR SANCTUM ("OTHER WORLD") AT DRAGON_REALM_ORIGIN
+  // 2. ISOLATED SCORCHED DRAGON REALM CONTINENT AT DRAGON_REALM_ORIGIN
   // =========================================================================
   const sanctumDimensionGroup = new THREE.Group();
   sanctumDimensionGroup.name = 'dragon-realm-root';
@@ -2154,47 +2125,258 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
   sanctumDimensionGroup.visible = false;
   scene.add(sanctumDimensionGroup);
 
-  // Cosmic Nebula Sky Dome (follows player or wraps whole realm cleanly at radius 240m)
-  const skyDomeGeo = new THREE.SphereGeometry(240, 48, 32);
+  // Player-centered Nebula Sky Dome (radius 310 < camera far plane 360)
+  const skyDomeGeo = new THREE.SphereGeometry(310, 48, 32);
   const skyDomeMat = createNebulaSkyDomeMaterial();
   disposableGeometries.push(skyDomeGeo);
   disposableMaterials.push(skyDomeMat);
   const skyDomeMesh = new THREE.Mesh(skyDomeGeo, skyDomeMat);
-  skyDomeMesh.position.set(0, 12, -10);
+  skyDomeMesh.position.set(0, 12, 0);
   sanctumDimensionGroup.add(skyDomeMesh);
 
-  // Swirling Astral Void Mist Sea far below the islands
-  const voidSeaGeo = new THREE.PlaneGeometry(420, 420);
+  // Swirling Astral Void Sea far below outer volcanic rim cliffs
+  const voidSeaGeo = new THREE.PlaneGeometry(980, 980);
   voidSeaGeo.rotateX(-Math.PI * 0.5);
   const voidSeaMat = createVoidMistPlaneMaterial();
   disposableGeometries.push(voidSeaGeo);
   disposableMaterials.push(voidSeaMat);
   const voidSeaMesh = new THREE.Mesh(voidSeaGeo, voidSeaMat);
-  voidSeaMesh.position.set(0, -18, -10);
+  voidSeaMesh.position.set(0, -26, 0);
   sanctumDimensionGroup.add(voidSeaMesh);
 
-  // Helper to build a sculpted obsidian floating platform with faceted crystal underside spire
-  const buildFloatingObsidianDais = (
+  // Procedural Tileable Volcanic Rock Bump Texture
+  const realmRockBumpCanvas = document.createElement('canvas');
+  realmRockBumpCanvas.width = 256;
+  realmRockBumpCanvas.height = 256;
+  const rockCtx = realmRockBumpCanvas.getContext('2d');
+  if (rockCtx) {
+    rockCtx.fillStyle = '#808080';
+    rockCtx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 480; i++) {
+      const rx = ((i * 73) % 256);
+      const ry = ((i * 137) % 256);
+      const rad = 2 + (i % 7);
+      const shade = i % 2 === 0 ? 'rgba(220,220,220,0.18)' : 'rgba(20,20,20,0.22)';
+      rockCtx.fillStyle = shade;
+      rockCtx.beginPath();
+      rockCtx.arc(rx, ry, rad, 0, Math.PI * 2);
+      rockCtx.fill();
+    }
+  }
+  const realmRockBumpTex = new THREE.CanvasTexture(realmRockBumpCanvas);
+  realmRockBumpTex.wrapS = THREE.RepeatWrapping;
+  realmRockBumpTex.wrapT = THREE.RepeatWrapping;
+  realmRockBumpTex.repeat.set(28, 24);
+  disposableTextures.push(realmRockBumpTex);
+
+  // Continuous Two-Wing Scorched Continent & Hydra Expanse Terrain Mesh (lx: -280..+420, lz: -270..+270)
+  const terrainSpanX = 700;
+  const terrainSpanZ = 540;
+  const terrainSegsX = isSoftwareGl ? 104 : 156;
+  const terrainSegsZ = isSoftwareGl ? 80 : 120;
+  const realmTerrainGeo = new THREE.PlaneGeometry(terrainSpanX, terrainSpanZ, terrainSegsX, terrainSegsZ);
+  realmTerrainGeo.rotateX(-Math.PI * 0.5);
+  realmTerrainGeo.translate(70, 0, 0);
+  const tPosAttr = realmTerrainGeo.attributes.position as THREE.BufferAttribute;
+  const tCount = tPosAttr.count;
+  const tColors = new Float32Array(tCount * 3);
+  const colCharcoal = new THREE.Color(0x181316);
+  const colAsh = new THREE.Color(0x2a1f1c);
+  const colScorchedEmber = new THREE.Color(0x471d12);
+  const colBasaltRim = new THREE.Color(0x1f1926);
+  const colObsidianRoad = new THREE.Color(0x171429);
+  const colWestFrost = new THREE.Color(0x22293a);
+  const colEastJade = new THREE.Color(0x142c24);
+  const tmpTerrainCol = new THREE.Color();
+
+  const smooth01 = (e0: number, e1: number, x: number) => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+  const segDist = (lx: number, lz: number, x0: number, z0: number, x1: number, z1: number) => {
+    const vx = x1 - x0;
+    const vz = z1 - z0;
+    const lenSq = vx * vx + vz * vz || 1;
+    const t = Math.max(0, Math.min(1, ((lx - x0) * vx + (lz - z0) * vz) / lenSq));
+    return Math.hypot(lx - (x0 + vx * t), lz - (z0 + vz * t));
+  };
+
+  for (let i = 0; i < tCount; i++) {
+    const lx = tPosAttr.getX(i);
+    const lz = tPosAttr.getZ(i);
+    const ly = dragonRealmTerrainHeightAt(lx, lz);
+    tPosAttr.setY(i, ly);
+
+    const sdCont = signedDistToDragonRealmContinent(lx, lz);
+    const nPatch = Math.sin(lx * 0.055 + lz * 0.04) * 0.5 + 0.5;
+    const nSoot = Math.cos(lx * 0.09 - lz * 0.08) * 0.5 + 0.5;
+    tmpTerrainCol.copy(colCharcoal).lerp(colAsh, nPatch * 0.72);
+    tmpTerrainCol.lerp(colScorchedEmber, Math.pow(nSoot, 2.0) * 0.45);
+
+    // Highlight scorched crater basins around volcanic vents
+    for (let v = 0; v < DRAGON_REALM_LAVA_VENTS.length; v++) {
+      const vent = DRAGON_REALM_LAVA_VENTS[v];
+      const dv = Math.hypot(lx - vent.lx, lz - vent.lz);
+      if (dv < vent.radius + 14.0) {
+        const vw = 1.0 - smooth01(vent.radius * 0.5, vent.radius + 14.0, dv);
+        tmpTerrainCol.lerp(colScorchedEmber, vw * 0.75);
+      }
+    }
+
+    // Gentle frosted-ash mineral tint near Western Necropolis ruins (no sharp circle edge)
+    const dWest = Math.hypot(lx - DRAGON_REALM_WEST_DAIS.lx, lz - DRAGON_REALM_WEST_DAIS.lz);
+    if (dWest < 64.0) {
+      const ww = 1.0 - smooth01(14.0, 64.0, dWest);
+      tmpTerrainCol.lerp(colWestFrost, ww * 0.6);
+    }
+
+    // Separate Eastern Hydra Expanse emerald sulfur rock palette
+    const dEast = Math.hypot(lx - DRAGON_REALM_EAST_DAIS.lx, lz - DRAGON_REALM_EAST_DAIS.lz);
+    if (dEast < 98.0) {
+      const ew = 1.0 - smooth01(48.0, 98.0, dEast);
+      tmpTerrainCol.lerp(colEastJade, ew * 0.85);
+    }
+
+    // Grand Obsidian Roads & East Bridge approaches
+    const dPlaza = Math.hypot(lx - DRAGON_REALM_PLAZA.lx, lz - DRAGON_REALM_PLAZA.lz);
+    const roadDist = Math.min(
+      segDist(lx, lz, 0, DRAGON_REALM_CAUSEWAY.maxLz, 0, DRAGON_REALM_NORTH_THRONE.lz),
+      segDist(lx, lz, -24, -6, DRAGON_REALM_WEST_DAIS.lx + 18, DRAGON_REALM_WEST_DAIS.lz),
+      segDist(
+        lx,
+        lz,
+        22,
+        -4,
+        DRAGON_REALM_EAST_BRIDGE.startLx + 4,
+        DRAGON_REALM_EAST_BRIDGE.lz
+      ),
+      segDist(
+        lx,
+        lz,
+        DRAGON_REALM_EAST_BRIDGE.endLx - 4,
+        DRAGON_REALM_EAST_BRIDGE.lz,
+        DRAGON_REALM_EAST_DAIS.lx - 10,
+        DRAGON_REALM_EAST_DAIS.lz
+      )
+    );
+    const roadBlend = Math.max(
+      1.0 - smooth01(DRAGON_REALM_PLAZA.radius - 2.0, DRAGON_REALM_PLAZA.radius + 9.0, dPlaza),
+      1.0 - smooth01(5.0, 10.5, roadDist)
+    );
+    if (roadBlend > 0.001) {
+      tmpTerrainCol.lerp(colObsidianRoad, roadBlend);
+    }
+
+    if (sdCont > -8.0) {
+      tmpTerrainCol.lerp(colBasaltRim, smooth01(-8.0, 26.0, sdCont) * 0.84);
+    }
+
+    tColors[i * 3] = tmpTerrainCol.r;
+    tColors[i * 3 + 1] = tmpTerrainCol.g;
+    tColors[i * 3 + 2] = tmpTerrainCol.b;
+  }
+  realmTerrainGeo.setAttribute('color', new THREE.BufferAttribute(tColors, 3));
+  realmTerrainGeo.computeVertexNormals();
+  disposableGeometries.push(realmTerrainGeo);
+
+  const realmTerrainShaderUniforms = {
+    uTime: { value: 0 },
+  };
+  const realmTerrainMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    vertexColors: true,
+    bumpMap: realmRockBumpTex,
+    bumpScale: 0.42,
+    roughness: 0.88,
+    metalness: 0.08,
+  });
+  realmTerrainMat.onBeforeCompile = (shader) => {
+    shader.uniforms.uRealmTime = realmTerrainShaderUniforms.uTime;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vRealmLocalPos;`
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vRealmLocalPos = position;`
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        uniform float uRealmTime;
+        varying vec3 vRealmLocalPos;
+        float realmHash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float realmNoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(realmHash(i), realmHash(i + vec2(1.0, 0.0)), u.x),
+            mix(realmHash(i + vec2(0.0, 1.0)), realmHash(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }`
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        vec2 rp = vRealmLocalPos.xz;
+        float dCross = length(rp - vec2(0.0, 0.0));
+        float dHydraCenter = length(rp - vec2(${DRAGON_REALM_EAST_DAIS.lx.toFixed(1)}, ${DRAGON_REALM_EAST_DAIS.lz.toFixed(1)}));
+        float dNorthA = length(rp - vec2(0.0, ${DRAGON_REALM_NORTH_THRONE.lz.toFixed(1)}));
+        float dArrA = length(rp - vec2(0.0, ${DRAGON_REALM_ARRIVAL_DAIS.lz.toFixed(1)}));
+        float keepClear =
+          smoothstep(24.0, 34.0, dCross) *
+          smoothstep(18.0, 28.0, dNorthA) *
+          smoothstep(15.0, 25.0, dArrA);
+        float nsRoadMask = 1.0 - (1.0 - smoothstep(6.0, 12.0, abs(rp.x))) * (1.0 - smoothstep(138.0, 148.0, abs(rp.y)));
+        float ewRoadMask = 1.0 - (1.0 - smoothstep(6.0, 12.0, abs(rp.y + 12.0))) * (1.0 - smoothstep(82.0, 96.0, abs(rp.x - 10.0)));
+        float mainMask = 1.0 - smoothstep(192.0, 224.0, length(rp));
+        float eastMask = 1.0 - smoothstep(78.0, 98.0, dHydraCenter);
+        float regionMask = max(mainMask, eastMask);
+        float scorchedMask = clamp(keepClear * nsRoadMask * ewRoadMask * regionMask, 0.0, 1.0);
+        float crackA = abs(realmNoise(rp * 0.095) - 0.5);
+        float crackB = abs(realmNoise(rp * 0.21 + vec2(4.2, -3.1)) - 0.5);
+        float fissure = smoothstep(0.048, 0.009, crackA * 0.65 + crackB * 0.35);
+        float emberPulse = 0.68 + 0.32 * sin(uRealmTime * 2.1 + rp.x * 0.08 + rp.y * 0.08);
+        vec3 lavaCol = vec3(1.0, 0.28, 0.04);
+        vec3 hydraSulfurCol = vec3(0.18, 0.92, 0.52);
+        vec3 crackColor = mix(lavaCol, hydraSulfurCol, eastMask * 0.72);
+        totalEmissiveRadiance += crackColor * fissure * scorchedMask * emberPulse * 1.45;`
+      );
+  };
+  disposableMaterials.push(realmTerrainMat);
+
+  const realmTerrainMesh = new THREE.Mesh(realmTerrainGeo, realmTerrainMat);
+  realmTerrainMesh.receiveShadow = true;
+  sanctumDimensionGroup.add(realmTerrainMesh);
+
+  // Reusable Grounded Sanctuary Dais Disc Builder
+  const buildGroundedDais = (
     lx: number,
     ly: number,
     lz: number,
     radius: number,
-    spireDepth: number,
-    useSigilFloor = false,
-    rimColorMat: THREE.Material = violetCrystalMat
+    useSigilFloor: boolean,
+    rimColorMat: THREE.Material,
+    sigilTintHex?: number
   ) => {
     const grp = new THREE.Group();
     grp.position.set(lx, ly, lz);
 
-    const capGeo = new THREE.CylinderGeometry(radius, radius * 0.94, 1.35, 32);
-    const spireGeo = new THREE.ConeGeometry(radius * 0.88, spireDepth, 12);
-    spireGeo.rotateX(Math.PI);
-    const trimGeo = new THREE.TorusGeometry(radius * 0.985, 0.14, 8, 48);
+    const capGeo = new THREE.CylinderGeometry(radius, radius + 1.4, 0.95, 36);
+    const trimGeo = new THREE.TorusGeometry(radius * 0.985, 0.16, 8, 48);
     trimGeo.rotateX(Math.PI * 0.5);
-    disposableGeometries.push(capGeo, spireGeo, trimGeo);
+    disposableGeometries.push(capGeo, trimGeo);
 
     const cap = new THREE.Mesh(capGeo, slateFloorMat);
-    cap.position.y = -0.675;
+    cap.position.y = -0.475;
     cap.receiveShadow = true;
     grp.add(cap);
 
@@ -2202,43 +2384,44 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
       const topDiscGeo = new THREE.CircleGeometry(radius - 0.35, 48);
       topDiscGeo.rotateX(-Math.PI * 0.5);
       disposableGeometries.push(topDiscGeo);
-      const topDisc = new THREE.Mesh(topDiscGeo, sigilFloorMat);
-      topDisc.position.y = 0.015;
+      let mat: THREE.Material = sigilFloorMat;
+      if (sigilTintHex !== undefined) {
+        const tintedMat = sigilFloorMat.clone();
+        tintedMat.emissive.setHex(sigilTintHex);
+        disposableMaterials.push(tintedMat);
+        mat = tintedMat;
+      }
+      const topDisc = new THREE.Mesh(topDiscGeo, mat);
+      topDisc.position.y = 0.025;
       topDisc.receiveShadow = true;
       grp.add(topDisc);
     }
 
-    const spire = new THREE.Mesh(spireGeo, obsidianMat);
-    spire.position.y = -1.35 - spireDepth * 0.5;
-    grp.add(spire);
-
     const trim = new THREE.Mesh(trimGeo, rimColorMat);
-    trim.position.y = -0.08;
+    trim.position.y = -0.04;
     grp.add(trim);
 
     sanctumDimensionGroup.add(grp);
     return grp;
   };
 
-  // A. Arrival & Return Mirror Dais (south entrance pad)
-  buildFloatingObsidianDais(
+  // A. South Arrival Overlook Dais & Elevated Return Mirror Gate (lz = 142, ly = 4.5)
+  buildGroundedDais(
     DRAGON_REALM_ARRIVAL_DAIS.lx,
     DRAGON_REALM_ARRIVAL_DAIS.topLy,
     DRAGON_REALM_ARRIVAL_DAIS.lz,
     DRAGON_REALM_ARRIVAL_DAIS.radius,
-    11.5,
     true,
     cyanCrystalMat
   );
 
-  // Return Mirror Gate & Portal Vortex behind the Arrival Pad facing -Z (north toward player)
   const realmReturnGateGroup = new THREE.Group();
   realmReturnGateGroup.position.set(
     DRAGON_REALM_RETURN_GATE.lx,
     DRAGON_REALM_RETURN_GATE.ly,
     DRAGON_REALM_RETURN_GATE.lz
   );
-  realmReturnGateGroup.rotation.y = Math.PI; // Faces -Z (toward plaza & arrival spawn)
+  realmReturnGateGroup.rotation.y = Math.PI;
   sanctumDimensionGroup.add(realmReturnGateGroup);
 
   const returnPortalRig = buildMirrorPortalVortexRig(
@@ -2257,7 +2440,6 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
   returnPortalRig.group.rotation.y = DRAGON_REALM_RETURN_GATE.mirrorYawOffset;
   realmReturnGateGroup.add(returnPortalRig.group);
 
-  // Flanking Return Gate Pillars & Arch (wide enough around 16m statue, matching collider boxes)
   const gatePillarGeo = new THREE.CylinderGeometry(0.55, 0.85, 10.5, 6);
   const gateArchBeamGeo = new THREE.TorusGeometry(4.2, 0.35, 8, 28, Math.PI);
   disposableGeometries.push(gatePillarGeo, gateArchBeamGeo);
@@ -2275,7 +2457,7 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
   gateArchBeam.position.set(0, 10.2, 0);
   realmReturnGateGroup.add(gateArchBeam);
 
-  // Walkable Glowing Astral Return Ramp & Upper Deck leading up into the Return Mirror Gate
+  // Walkable Glowing Return Ramp rising from Arrival Overlook (ly = 4.5) into Return Mirror Gate
   const returnRampSteps = 12;
   const returnRampSpan = DRAGON_REALM_RETURN_GATE.rampTopLz - DRAGON_REALM_RETURN_GATE.rampStartLz;
   const returnStepDepth = returnRampSpan / returnRampSteps + 0.25;
@@ -2297,7 +2479,7 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
   for (let i = 0; i < returnRampSteps; i++) {
     const t = (i + 0.5) / returnRampSteps;
     const lz = DRAGON_REALM_RETURN_GATE.rampStartLz + t * returnRampSpan;
-    const stepTopY = DRAGON_REALM_RETURN_GATE.bridgeTopLy * t;
+    const stepTopY = DRAGON_REALM_RETURN_GATE.ly + DRAGON_REALM_RETURN_GATE.bridgeTopLy * t;
 
     const rStep = new THREE.Mesh(returnStepGeo, slateFloorMat);
     rStep.position.set(0, stepTopY - 0.35, lz);
@@ -2318,7 +2500,7 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
   const returnDeck = new THREE.Mesh(returnDeckGeo, slateFloorMat);
   returnDeck.position.set(
     0,
-    DRAGON_REALM_RETURN_GATE.bridgeTopLy - 0.425,
+    DRAGON_REALM_RETURN_GATE.ly + DRAGON_REALM_RETURN_GATE.bridgeTopLy - 0.425,
     (DRAGON_REALM_RETURN_GATE.rampTopLz + DRAGON_REALM_RETURN_GATE.deckEndLz) * 0.5
   );
   returnDeck.receiveShadow = true;
@@ -2328,13 +2510,12 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     const rPier = new THREE.Mesh(returnPierGeo, obsidianMat);
     rPier.position.set(
       side * (DRAGON_REALM_RETURN_GATE.bridgeHalfWidth - 0.4),
-      DRAGON_REALM_RETURN_GATE.bridgeTopLy * 0.5,
+      DRAGON_REALM_RETURN_GATE.ly + DRAGON_REALM_RETURN_GATE.bridgeTopLy * 0.5,
       DRAGON_REALM_RETURN_GATE.rampTopLz
     );
     sanctumDimensionGroup.add(rPier);
   }
 
-  // Attach user's Dragon Mirror Statue GLB to BOTH the Colossal Surface Shrine and Realm Return Gate
   const attachDragonMirrorStatue = (asset: IDragonRealmModelAsset) => {
     const surfaceStatue = createDragonRealmModelInstance(asset, {
       scale: DRAGON_PORTAL_SHRINE_POS.statueScale,
@@ -2361,73 +2542,79 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     void loadDragonRealmModel('dragon_mirror_statue')
       .then(attachDragonMirrorStatue)
       .catch(() => {
-        // Fallback arch already frames the glowing vortex cleanly if GLB unavailable
+        // Fallback arch frames the glowing vortex cleanly
       });
   }
 
-  // B. Grand Astral Causeway Bridge (matching dragonRealmWalkableHeightAt curve)
-  const bridgeSegCount = 14;
-  const bridgeSpan = DRAGON_REALM_CAUSEWAY.maxLz - DRAGON_REALM_CAUSEWAY.minLz;
-  const segLen = bridgeSpan / bridgeSegCount + 0.16;
-  const segDeckGeo = new THREE.BoxGeometry(DRAGON_REALM_CAUSEWAY.halfWidth * 2, 0.85, segLen);
-  const segRailGeo = new THREE.BoxGeometry(0.45, 0.72, segLen);
-  const ribPillarGeo = new THREE.TorusGeometry(6.8, 0.42, 8, 24, Math.PI);
-  disposableGeometries.push(segDeckGeo, segRailGeo, ribPillarGeo);
+  // B. Grand Scorched Waystone Torch Posts & Obsidian Rib Arches along the 4 Main Roads
+  const ribPillarGeo = new THREE.TorusGeometry(7.2, 0.46, 8, 24, Math.PI);
+  const waystoneBaseGeo = new THREE.CylinderGeometry(0.45, 0.68, 2.8, 6);
+  const waystoneFlameGeo = new THREE.OctahedronGeometry(0.42, 0);
+  disposableGeometries.push(ribPillarGeo, waystoneBaseGeo, waystoneFlameGeo);
 
-  for (let i = 0; i < bridgeSegCount; i++) {
-    const lz = DRAGON_REALM_CAUSEWAY.minLz + (i + 0.5) * (bridgeSpan / bridgeSegCount);
-    const topY =
-      (dragonRealmWalkableHeightAt(DRAGON_REALM_ORIGIN.x, DRAGON_REALM_ORIGIN.z + lz) ??
-        DRAGON_REALM_ORIGIN.y) - DRAGON_REALM_ORIGIN.y;
-
-    const slab = new THREE.Mesh(segDeckGeo, slateFloorMat);
-    slab.position.set(0, topY - 0.425, lz);
-    slab.receiveShadow = true;
-    sanctumDimensionGroup.add(slab);
-
-    for (const side of [-1, 1]) {
-      const curb = new THREE.Mesh(segRailGeo, obsidianMat);
-      curb.position.set(side * (DRAGON_REALM_CAUSEWAY.halfWidth + 0.15), topY + 0.32, lz);
-      sanctumDimensionGroup.add(curb);
-    }
-  }
-
-  // 3 Colossal Curving Obsidian Rib Arches spanning overhead along the Causeway
-  for (const ribLz of [22.0, 28.0, 34.0]) {
-    const topY =
-      (dragonRealmWalkableHeightAt(DRAGON_REALM_ORIGIN.x, DRAGON_REALM_ORIGIN.z + ribLz) ??
-        DRAGON_REALM_ORIGIN.y) - DRAGON_REALM_ORIGIN.y;
+  for (const ribLz of [118.0, 82.0, 48.0]) {
+    const topY = dragonRealmTerrainHeightAt(0, ribLz);
     const rib = new THREE.Mesh(ribPillarGeo, obsidianMat);
-    rib.position.set(0, topY + 0.4, ribLz);
+    rib.position.set(0, topY - 0.8, ribLz);
     sanctumDimensionGroup.add(rib);
 
     for (const side of [-1, 1]) {
-      const brazierCrystal = new THREE.Mesh(shrineCrystalGeo, cyanCrystalMat);
-      brazierCrystal.position.set(side * 4.35, topY + 1.45, ribLz);
+      const brazierCrystal = new THREE.Mesh(shrineCrystalGeo, flameOuterMat);
+      brazierCrystal.position.set(side * 6.4, topY + 0.9, ribLz);
       sanctumDimensionGroup.add(brazierCrystal);
       surfaceCrystals.push(brazierCrystal);
     }
   }
 
-  // C. Colossal Central Sanctuary Plaza (radius 32m, inlaid arcane sigil)
-  buildFloatingObsidianDais(
-    DRAGON_REALM_PLAZA.lx,
-    DRAGON_REALM_PLAZA.topLy,
-    DRAGON_REALM_PLAZA.lz,
-    DRAGON_REALM_PLAZA.radius,
-    24.0,
-    true,
-    violetCrystalMat
-  );
+  const placeWaystoneTorch = (lx: number, lz: number, crystalMat: THREE.Material) => {
+    const gy = dragonRealmTerrainHeightAt(lx, lz);
+    const post = new THREE.Mesh(waystoneBaseGeo, obsidianMat);
+    post.position.set(lx, gy + 1.35, lz);
+    const crystal = new THREE.Mesh(waystoneFlameGeo, crystalMat);
+    crystal.position.set(lx, gy + 3.25, lz);
+    sanctumDimensionGroup.add(post, crystal);
+    surfaceCrystals.push(crystal);
+  };
+  for (const lz of [100, 64, -46, -74, -96]) {
+    placeWaystoneTorch(-6.8, lz, lz > 0 ? flameOuterMat : runeGoldMat);
+    placeWaystoneTorch(6.8, lz, lz > 0 ? flameOuterMat : runeGoldMat);
+  }
+  for (const t of [0.22, 0.55, 0.85]) {
+    const wx = -24 + (DRAGON_REALM_WEST_DAIS.lx + 24 + 24) * t;
+    const wz = -6 + (DRAGON_REALM_WEST_DAIS.lz + 6) * t;
+    placeWaystoneTorch(wx, wz - 6.8, cyanCrystalMat);
+    placeWaystoneTorch(wx, wz + 6.8, cyanCrystalMat);
 
-  // 8 Outer Sanctuary Obelisk Pillars with floating glowing crystals
+    const ex = 24 + (DRAGON_REALM_EAST_BRIDGE.startLx - 24) * t;
+    const ez = -4 + (DRAGON_REALM_EAST_BRIDGE.lz + 4) * t;
+    placeWaystoneTorch(ex, ez - 6.8, emeraldVenomCrystalMat);
+    placeWaystoneTorch(ex, ez + 6.8, emeraldVenomCrystalMat);
+  }
+
+  // C. Central Crossroads Obsidian Plaza (open flagstones & obelisks without boss arena rings)
+  const crossroadsCapGeo = new THREE.CylinderGeometry(
+    DRAGON_REALM_PLAZA.radius,
+    DRAGON_REALM_PLAZA.radius + 1.5,
+    0.95,
+    8
+  );
+  disposableGeometries.push(crossroadsCapGeo);
+  const crossroadsCap = new THREE.Mesh(crossroadsCapGeo, slateFloorMat);
+  crossroadsCap.position.set(
+    DRAGON_REALM_PLAZA.lx,
+    DRAGON_REALM_PLAZA.topLy - 0.475,
+    DRAGON_REALM_PLAZA.lz
+  );
+  crossroadsCap.receiveShadow = true;
+  sanctumDimensionGroup.add(crossroadsCap);
+
   const obeliskGeo = new THREE.CylinderGeometry(0.45, 1.05, 8.2, 6);
   const obeliskCapCrystalGeo = new THREE.OctahedronGeometry(0.95, 0);
   disposableGeometries.push(obeliskGeo, obeliskCapCrystalGeo);
   for (let idx = 0; idx < 8; idx++) {
     const angle = (idx / 8) * Math.PI * 2 + Math.PI / 8;
-    const ox = Math.cos(angle) * 29.2;
-    const oz = DRAGON_REALM_PLAZA.lz + Math.sin(angle) * 29.2;
+    const ox = Math.cos(angle) * (DRAGON_REALM_PLAZA.radius + 2.0);
+    const oz = DRAGON_REALM_PLAZA.lz + Math.sin(angle) * (DRAGON_REALM_PLAZA.radius + 2.0);
 
     const ob = new THREE.Mesh(obeliskGeo, obsidianMat);
     ob.position.set(ox, DRAGON_REALM_PLAZA.topLy + 4.1, oz);
@@ -2442,98 +2629,260 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     surfaceCrystals.push(cr);
   }
 
-  // D. Western Necropolis Bone Dais (Skeleton Dragon Arena)
-  buildFloatingObsidianDais(
-    DRAGON_REALM_WEST_DAIS.lx,
-    DRAGON_REALM_WEST_DAIS.topLy,
-    DRAGON_REALM_WEST_DAIS.lz,
-    DRAGON_REALM_WEST_DAIS.radius,
-    13.5,
-    true,
-    cyanCrystalMat
-  );
-  // Smooth stepped collar connecting plaza -> West Dais
-  const collarGeo = new THREE.CylinderGeometry(
-    DRAGON_REALM_WEST_DAIS.radius - 0.1,
-    DRAGON_REALM_WEST_DAIS.rampOuterRadius,
-    DRAGON_REALM_WEST_DAIS.topLy - DRAGON_REALM_PLAZA.topLy,
-    32
-  );
-  disposableGeometries.push(collarGeo);
-  const westCollar = new THREE.Mesh(collarGeo, slateFloorMat);
-  westCollar.position.set(
-    DRAGON_REALM_WEST_DAIS.lx,
-    (DRAGON_REALM_WEST_DAIS.topLy + DRAGON_REALM_PLAZA.topLy) * 0.5,
-    DRAGON_REALM_WEST_DAIS.lz
-  );
-  sanctumDimensionGroup.add(westCollar);
+  // D. WESTERN FROSTFIRE BONE NECROPOLIS RUINS (Skeletal Dragon roams freely across entire main continent)
+  {
+    const ax = DRAGON_REALM_WEST_DAIS.lx;
+    const az = DRAGON_REALM_WEST_DAIS.lz;
 
-  // Sculpted Dragon-Bone Rib Spires arching behind the Western Dais
-  const boneHornGeo = new THREE.ConeGeometry(0.55, 6.2, 6);
-  disposableGeometries.push(boneHornGeo);
-  for (let b = 0; b < 5; b++) {
-    const ang = Math.PI * 0.65 + (b / 4) * Math.PI * 0.7;
-    const bx = DRAGON_REALM_WEST_DAIS.lx + Math.cos(ang) * (DRAGON_REALM_WEST_DAIS.radius - 0.6);
-    const bz = DRAGON_REALM_WEST_DAIS.lz + Math.sin(ang) * (DRAGON_REALM_WEST_DAIS.radius - 0.6);
-    const horn = new THREE.Mesh(boneHornGeo, boneSpireMat);
-    horn.position.set(bx, DRAGON_REALM_WEST_DAIS.topLy + 2.6, bz);
-    horn.rotation.z = Math.cos(ang) * -0.35;
-    horn.rotation.x = Math.sin(ang) * 0.35;
-    sanctumDimensionGroup.add(horn);
-  }
-
-  // E. Eastern Abyssal Crystal Basin Dais (Hydra Dragon Arena)
-  buildFloatingObsidianDais(
-    DRAGON_REALM_EAST_DAIS.lx,
-    DRAGON_REALM_EAST_DAIS.topLy,
-    DRAGON_REALM_EAST_DAIS.lz,
-    DRAGON_REALM_EAST_DAIS.radius,
-    13.5,
-    true,
-    emeraldVenomCrystalMat
-  );
-  const eastCollar = new THREE.Mesh(collarGeo, slateFloorMat);
-  eastCollar.position.set(
-    DRAGON_REALM_EAST_DAIS.lx,
-    (DRAGON_REALM_EAST_DAIS.topLy + DRAGON_REALM_PLAZA.topLy) * 0.5,
-    DRAGON_REALM_EAST_DAIS.lz
-  );
-  sanctumDimensionGroup.add(eastCollar);
-
-  // Emerald-Violet Crystal Clusters jutting behind the Eastern Dais
-  const shardGeo = new THREE.ConeGeometry(0.65, 4.8, 5);
-  disposableGeometries.push(shardGeo);
-  for (let c = 0; c < 7; c++) {
-    const ang = -Math.PI * 0.35 + (c / 6) * Math.PI * 0.7;
-    const cx = DRAGON_REALM_EAST_DAIS.lx + Math.cos(ang) * (DRAGON_REALM_EAST_DAIS.radius - 0.5);
-    const cz = DRAGON_REALM_EAST_DAIS.lz + Math.sin(ang) * (DRAGON_REALM_EAST_DAIS.radius - 0.5);
-    const shard = new THREE.Mesh(
-      shardGeo,
-      c % 2 === 0 ? emeraldVenomCrystalMat : violetCrystalMat
+    const ribCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 5.8, 1.4),
+      new THREE.Vector3(0, 10.6, 5.2),
+      new THREE.Vector3(0, 12.6, 10.2),
+    ]);
+    const leviathanRibGeo = new THREE.TubeGeometry(ribCurve, 18, 0.68, 7, false);
+    const ribTipConeGeo = new THREE.ConeGeometry(0.68, 2.8, 7);
+    ribTipConeGeo.rotateX(Math.PI * 0.44);
+    const pedBaseBlockGeo = new THREE.CylinderGeometry(1.75, 2.05, 1.8, 6);
+    const pedColGeo = new THREE.CylinderGeometry(0.95, 1.45, 10.6, 6);
+    const pedCapCollarGeo = new THREE.CylinderGeometry(1.45, 1.15, 0.85, 6);
+    const shardGeo = new THREE.ConeGeometry(0.85, 5.4, 5);
+    disposableGeometries.push(
+      leviathanRibGeo,
+      ribTipConeGeo,
+      pedBaseBlockGeo,
+      pedColGeo,
+      pedCapCollarGeo,
+      shardGeo
     );
-    shard.position.set(cx, DRAGON_REALM_EAST_DAIS.topLy + 2.0, cz);
-    shard.scale.setScalar(0.8 + (c % 3) * 0.35);
-    shard.rotation.z = Math.cos(ang) * -0.28;
-    shard.rotation.x = Math.sin(ang) * 0.28;
-    sanctumDimensionGroup.add(shard);
+
+    const westRuinCoords: readonly [number, number][] = [
+      [-138, -56],
+      [-146, -24],
+      [-136, 20],
+      [-92, -62],
+      [-94, 30],
+    ];
+    for (let i = 0; i < westRuinCoords.length; i++) {
+      const [px, pz] = westRuinCoords[i];
+      const py = dragonRealmTerrainHeightAt(px, pz);
+
+      const baseBlock = new THREE.Mesh(pedBaseBlockGeo, slateFloorMat);
+      baseBlock.position.set(px, py - 0.1, pz);
+      sanctumDimensionGroup.add(baseBlock);
+
+      const ped = new THREE.Mesh(pedColGeo, obsidianMat);
+      ped.position.set(px, py + 4.3, pz);
+      sanctumDimensionGroup.add(ped);
+
+      const collar = new THREE.Mesh(pedCapCollarGeo, slateFloorMat);
+      collar.position.set(px, py + 9.6, pz);
+      sanctumDimensionGroup.add(collar);
+
+      const ribGroup = new THREE.Group();
+      ribGroup.position.set(px, py + 0.6, pz);
+      ribGroup.rotation.y = Math.atan2(ax - px, az - pz);
+      const rib = new THREE.Mesh(leviathanRibGeo, boneSpireMat);
+      const ribTip = new THREE.Mesh(ribTipConeGeo, boneSpireMat);
+      ribTip.position.set(0, 12.85, 11.4);
+      ribGroup.add(rib, ribTip);
+      sanctumDimensionGroup.add(ribGroup);
+
+      const frostCrystal = new THREE.Mesh(shardGeo, cyanCrystalMat);
+      frostCrystal.position.set(px, py + 12.2, pz);
+      sanctumDimensionGroup.add(frostCrystal);
+      surfaceCrystals.push(frostCrystal);
+    }
+
+    // Colossal Horned Leviathan Skull & Rib Throne Monument overlooking Western Rim (-150, -18)
+    const skullBaseX = ax - 48.0;
+    const skullBaseY = dragonRealmTerrainHeightAt(skullBaseX, az);
+    const skullGrp = new THREE.Group();
+    skullGrp.position.set(skullBaseX, skullBaseY - 0.4, az);
+    skullGrp.rotation.y = Math.PI * 0.5;
+    sanctumDimensionGroup.add(skullGrp);
+
+    const skullPedestalGeo = new THREE.CylinderGeometry(4.2, 5.2, 2.4, 8);
+    const craniumGeo = new THREE.DodecahedronGeometry(3.8, 0);
+    const snoutBoxGeo = new THREE.BoxGeometry(3.2, 2.0, 5.4);
+    const fangGeo = new THREE.ConeGeometry(0.32, 1.35, 5);
+    fangGeo.rotateX(Math.PI);
+    const altarHornGeo = new THREE.ConeGeometry(0.75, 9.2, 6);
+    disposableGeometries.push(skullPedestalGeo, craniumGeo, snoutBoxGeo, fangGeo, altarHornGeo);
+
+    const skullPed = new THREE.Mesh(skullPedestalGeo, obsidianMat);
+    skullPed.position.set(0, 1.2, 0);
+    const cranium = new THREE.Mesh(craniumGeo, boneSpireMat);
+    cranium.position.set(0, 5.8, 0);
+    cranium.scale.set(1.15, 0.88, 1.35);
+    const snoutMesh = new THREE.Mesh(snoutBoxGeo, boneSpireMat);
+    snoutMesh.position.set(0, 4.9, 3.8);
+    skullGrp.add(skullPed, cranium, snoutMesh);
+
+    for (const side of [-1, 1] as const) {
+      const horn = new THREE.Mesh(altarHornGeo, boneSpireMat);
+      horn.position.set(side * 3.1, 8.8, -1.8);
+      horn.rotation.z = side * -0.45;
+      horn.rotation.x = -0.6;
+      const brow = new THREE.Mesh(altarHornGeo, obsidianMat);
+      brow.position.set(side * 1.9, 6.9, 1.6);
+      brow.scale.setScalar(0.55);
+      brow.rotation.z = side * -0.35;
+      brow.rotation.x = -0.75;
+      const eyeSocket = new THREE.Mesh(waystoneFlameGeo, cyanCrystalMat);
+      eyeSocket.position.set(side * 1.65, 5.9, 3.0);
+      eyeSocket.scale.setScalar(1.5);
+      const fang = new THREE.Mesh(fangGeo, boneSpireMat);
+      fang.position.set(side * 1.15, 3.4, 5.7);
+      skullGrp.add(horn, brow, eyeSocket, fang);
+    }
   }
 
-  // F. Northern Astral Crown Spire & Grand Ceremonial Staircase
-  buildFloatingObsidianDais(
+  // E. VOLCANIC CHASM BRIDGE + SEPARATE EASTERN HYDRA EXPANSE (lx = 256, lz = -18)
+  {
+    const bridgeLen = DRAGON_REALM_EAST_BRIDGE.endLx - DRAGON_REALM_EAST_BRIDGE.startLx + 8.0;
+    const bridgeMidX = (DRAGON_REALM_EAST_BRIDGE.startLx + DRAGON_REALM_EAST_BRIDGE.endLx) * 0.5;
+    const bridgeDeckGeo = new THREE.BoxGeometry(
+      bridgeLen,
+      1.6,
+      DRAGON_REALM_EAST_BRIDGE.halfWidth * 2
+    );
+    const bridgeCurbGeo = new THREE.BoxGeometry(bridgeLen, 0.55, 0.72);
+    const bridgePierGeo = new THREE.BoxGeometry(3.2, 28.0, 2.8);
+    disposableGeometries.push(bridgeDeckGeo, bridgeCurbGeo, bridgePierGeo);
+
+    const bridgeDeck = new THREE.Mesh(bridgeDeckGeo, slateFloorMat);
+    bridgeDeck.position.set(
+      bridgeMidX,
+      DRAGON_REALM_EAST_BRIDGE.deckLy - 0.8,
+      DRAGON_REALM_EAST_BRIDGE.lz
+    );
+    bridgeDeck.receiveShadow = true;
+    sanctumDimensionGroup.add(bridgeDeck);
+
+    for (const side of [-1, 1] as const) {
+      const curb = new THREE.Mesh(bridgeCurbGeo, obsidianMat);
+      curb.position.set(
+        bridgeMidX,
+        DRAGON_REALM_EAST_BRIDGE.deckLy + 0.25,
+        DRAGON_REALM_EAST_BRIDGE.lz + side * (DRAGON_REALM_EAST_BRIDGE.halfWidth - 0.36)
+      );
+      sanctumDimensionGroup.add(curb);
+
+      for (const pierX of [104, 133, 162]) {
+        const pier = new THREE.Mesh(bridgePierGeo, obsidianMat);
+        pier.position.set(
+          pierX,
+          DRAGON_REALM_EAST_BRIDGE.deckLy - 14.0,
+          DRAGON_REALM_EAST_BRIDGE.lz + side * (DRAGON_REALM_EAST_BRIDGE.halfWidth - 1.2)
+        );
+        sanctumDimensionGroup.add(pier);
+      }
+    }
+
+    const colPlinthGeo = new THREE.CylinderGeometry(1.65, 2.0, 1.8, 6);
+    const colShaftGeo = new THREE.CylinderGeometry(0.85, 1.35, 10.6, 6);
+    const colCrownGeo = new THREE.CylinderGeometry(1.45, 1.1, 0.9, 6);
+    const calderaCrystalGeo = new THREE.ConeGeometry(0.95, 5.8, 5);
+    const jadePoolGeo = new THREE.CircleGeometry(5.6, 24);
+    jadePoolGeo.rotateX(-Math.PI * 0.5);
+    disposableGeometries.push(
+      colPlinthGeo,
+      colShaftGeo,
+      colCrownGeo,
+      calderaCrystalGeo,
+      jadePoolGeo
+    );
+
+    const jadePoolMat = new THREE.MeshBasicMaterial({
+      color: 0x10b981,
+      transparent: true,
+      opacity: 0.78,
+    });
+    disposableMaterials.push(jadePoolMat);
+
+    // Bridge guard lanterns & waystone pillars
+    for (const bx of [92, 133, 174]) {
+      for (const side of [-1, 1] as const) {
+        const pz = DRAGON_REALM_EAST_BRIDGE.lz + side * (DRAGON_REALM_EAST_BRIDGE.halfWidth - 0.8);
+        const post = new THREE.Mesh(waystoneBaseGeo, obsidianMat);
+        post.position.set(bx, DRAGON_REALM_EAST_BRIDGE.deckLy + 1.4, pz);
+        const cr = new THREE.Mesh(waystoneFlameGeo, emeraldVenomCrystalMat);
+        cr.position.set(bx, DRAGON_REALM_EAST_BRIDGE.deckLy + 3.4, pz);
+        sanctumDimensionGroup.add(post, cr);
+        surfaceCrystals.push(cr);
+      }
+    }
+
+    // Scattered Obsidian-Gold Monoliths & Emerald Venom Pools across the Hydra's Eastern Expanse (no arena ring)
+    const eastMonoliths: readonly [number, number][] = [
+      [216, -68],
+      [298, -66],
+      [318, -18],
+      [296, 34],
+      [218, 38],
+      [254, -76],
+    ];
+    for (let i = 0; i < eastMonoliths.length; i++) {
+      const [px, pz] = eastMonoliths[i];
+      const py = dragonRealmTerrainHeightAt(px, pz);
+
+      const plinth = new THREE.Mesh(colPlinthGeo, slateFloorMat);
+      plinth.position.set(px, py - 0.1, pz);
+      sanctumDimensionGroup.add(plinth);
+
+      const col = new THREE.Mesh(colShaftGeo, obsidianMat);
+      col.position.set(px, py + 4.3, pz);
+      sanctumDimensionGroup.add(col);
+
+      const crown = new THREE.Mesh(colCrownGeo, runeGoldMat);
+      crown.position.set(px, py + 9.6, pz);
+      sanctumDimensionGroup.add(crown);
+
+      const spire = new THREE.Mesh(
+        calderaCrystalGeo,
+        i % 2 === 0 ? emeraldVenomCrystalMat : violetCrystalMat
+      );
+      spire.position.set(px, py + 12.8, pz);
+      spire.scale.setScalar(0.95 + (i % 3) * 0.2);
+      sanctumDimensionGroup.add(spire);
+      surfaceCrystals.push(spire);
+    }
+
+    const sulfurPools: readonly [number, number][] = [
+      [232, -52],
+      [296, -18],
+      [234, 18],
+    ];
+    for (let i = 0; i < sulfurPools.length; i++) {
+      const [poolX, poolZ] = sulfurPools[i];
+      const poolY = dragonRealmTerrainHeightAt(poolX, poolZ);
+      const pool = new THREE.Mesh(jadePoolGeo, jadePoolMat);
+      pool.position.set(poolX, poolY + 0.12, poolZ);
+      sanctumDimensionGroup.add(pool);
+
+      const clusterSpire = new THREE.Mesh(calderaCrystalGeo, emeraldVenomCrystalMat);
+      clusterSpire.position.set(poolX + 5.2, poolY + 2.4, poolZ + (i - 1) * 2.5);
+      clusterSpire.rotation.z = -0.22;
+      sanctumDimensionGroup.add(clusterSpire);
+    }
+  }
+
+  // F. Northern Ashcrown Citadel & Grand Ceremonial Staircase (lz = -136, topLy = 9.5)
+  buildGroundedDais(
     DRAGON_REALM_NORTH_THRONE.lx,
     DRAGON_REALM_NORTH_THRONE.topLy,
     DRAGON_REALM_NORTH_THRONE.lz,
     DRAGON_REALM_NORTH_THRONE.radius,
-    18.0,
     true,
     runeGoldMat
   );
 
-  const numSteps = 12;
+  const numSteps = 16;
   const stairGeo = new THREE.BoxGeometry(
     DRAGON_REALM_NORTH_THRONE.stairHalfWidth * 2,
-    0.45,
-    1.1
+    0.55,
+    1.35
   );
   disposableGeometries.push(stairGeo);
   for (let s = 0; s < numSteps; s++) {
@@ -2541,19 +2890,16 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     const lz =
       DRAGON_REALM_NORTH_THRONE.stairStartLz +
       (DRAGON_REALM_NORTH_THRONE.stairEndLz - DRAGON_REALM_NORTH_THRONE.stairStartLz) * t;
-    const sy =
-      DRAGON_REALM_PLAZA.topLy +
-      (DRAGON_REALM_NORTH_THRONE.topLy - DRAGON_REALM_PLAZA.topLy) * t;
+    const sy = 2.4 + (DRAGON_REALM_NORTH_THRONE.topLy - 2.4) * t;
     const step = new THREE.Mesh(stairGeo, slateFloorMat);
-    step.position.set(0, sy - 0.22, lz);
+    step.position.set(0, sy - 0.25, lz);
     sanctumDimensionGroup.add(step);
   }
 
-  // Rotating Astrolabe Rings + Astral Starlight Beacon Pillar on North Spire
-  const throneBeaconPedestalGeo = new THREE.CylinderGeometry(1.4, 1.9, 2.2, 8);
-  const astroOuterGeo = new THREE.TorusGeometry(4.4, 0.16, 10, 48);
-  const astroInnerGeo = new THREE.TorusGeometry(3.1, 0.14, 10, 40);
-  const beamGeo = new THREE.CylinderGeometry(0.65, 1.15, 78, 16, 1, true);
+  const throneBeaconPedestalGeo = new THREE.CylinderGeometry(1.6, 2.2, 2.4, 8);
+  const astroOuterGeo = new THREE.TorusGeometry(5.2, 0.18, 10, 48);
+  const astroInnerGeo = new THREE.TorusGeometry(3.6, 0.15, 10, 40);
+  const beamGeo = new THREE.CylinderGeometry(0.75, 1.35, 92, 16, 1, true);
   disposableGeometries.push(throneBeaconPedestalGeo, astroOuterGeo, astroInnerGeo, beamGeo);
 
   const beamMat = new THREE.MeshBasicMaterial({
@@ -2567,11 +2913,11 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
   disposableMaterials.push(beamMat);
 
   const pedestal = new THREE.Mesh(throneBeaconPedestalGeo, obsidianMat);
-  pedestal.position.set(0, DRAGON_REALM_NORTH_THRONE.topLy + 1.1, DRAGON_REALM_NORTH_THRONE.lz - 5.2);
+  pedestal.position.set(0, DRAGON_REALM_NORTH_THRONE.topLy + 1.2, DRAGON_REALM_NORTH_THRONE.lz - 5.2);
   sanctumDimensionGroup.add(pedestal);
 
   const astroOuterRing = new THREE.Mesh(astroOuterGeo, runeGoldMat);
-  astroOuterRing.position.set(0, DRAGON_REALM_NORTH_THRONE.topLy + 6.4, DRAGON_REALM_NORTH_THRONE.lz - 5.2);
+  astroOuterRing.position.set(0, DRAGON_REALM_NORTH_THRONE.topLy + 7.2, DRAGON_REALM_NORTH_THRONE.lz - 5.2);
   sanctumDimensionGroup.add(astroOuterRing);
 
   const astroInnerRing = new THREE.Mesh(astroInnerGeo, cyanCrystalMat);
@@ -2579,52 +2925,236 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
   sanctumDimensionGroup.add(astroInnerRing);
 
   const throneCoreCrystal = new THREE.Mesh(obeliskCapCrystalGeo, violetCrystalMat);
-  throneCoreCrystal.scale.setScalar(1.45);
+  throneCoreCrystal.scale.setScalar(1.65);
   throneCoreCrystal.position.copy(astroOuterRing.position);
   sanctumDimensionGroup.add(throneCoreCrystal);
 
   const skyBeam = new THREE.Mesh(beamGeo, beamMat);
-  skyBeam.position.set(0, DRAGON_REALM_NORTH_THRONE.topLy + 40, DRAGON_REALM_NORTH_THRONE.lz - 5.2);
+  skyBeam.position.set(0, DRAGON_REALM_NORTH_THRONE.topLy + 46, DRAGON_REALM_NORTH_THRONE.lz - 5.2);
   sanctumDimensionGroup.add(skyBeam);
 
-  // G. 7 Scenic Floating Crystal Islands orbiting the outer sky
-  const floatingIslandGroups: Array<{
-    group: THREE.Group;
-    baseY: number;
-    phase: number;
-  }> = [];
-  for (let i = 0; i < DRAGON_REALM_FLOATING_ISLANDS.length; i++) {
-    const isl = DRAGON_REALM_FLOATING_ISLANDS[i];
-    const islGroup = new THREE.Group();
-    islGroup.position.set(isl.lx, isl.ly, isl.lz);
+  // G. Scorched & Burnt Ashland Features: Lava Vents, Charred Dead Trees, Basalt Boulders & Ruined Arches
+  const magmaPoolMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: realmTerrainShaderUniforms.uTime },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      varying vec2 vUv;
+      void main() {
+        vec2 c = vUv * 2.0 - 1.0;
+        float r = length(c);
+        if (r > 1.0) discard;
+        float swirl = sin(r * 10.0 - uTime * 1.8 + atan(c.y, c.x) * 3.0) * 0.5 + 0.5;
+        vec3 crust = vec3(0.16, 0.04, 0.02);
+        vec3 magma = vec3(1.0, 0.36, 0.04);
+        vec3 core = vec3(1.0, 0.82, 0.32);
+        vec3 col = mix(crust, magma, smoothstep(0.25, 0.85, swirl));
+        col = mix(col, core, (1.0 - r) * 0.55 * swirl);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+  disposableMaterials.push(magmaPoolMat);
 
-    const iCapGeo = new THREE.CylinderGeometry(isl.radius, isl.radius * 0.85, 1.8, 12);
-    const iSpireGeo = new THREE.ConeGeometry(isl.radius * 0.84, isl.height, 9);
-    iSpireGeo.rotateX(Math.PI);
-    disposableGeometries.push(iCapGeo, iSpireGeo);
-
-    const iCap = new THREE.Mesh(iCapGeo, obsidianMat);
-    iCap.position.y = -0.9;
-    const iSpire = new THREE.Mesh(iSpireGeo, obsidianMat);
-    iSpire.position.y = -1.8 - isl.height * 0.5;
-    islGroup.add(iCap, iSpire);
-
-    for (let s = 0; s < 3; s++) {
-      const ang = (s / 3) * Math.PI * 2 + isl.phase;
-      const cr = new THREE.Mesh(
-        shardGeo,
-        (i + s) % 2 === 0 ? violetCrystalMat : cyanCrystalMat
-      );
-      cr.position.set(Math.cos(ang) * isl.radius * 0.48, 1.8, Math.sin(ang) * isl.radius * 0.48);
-      cr.scale.setScalar(0.85 + s * 0.25);
-      islGroup.add(cr);
-    }
-
-    sanctumDimensionGroup.add(islGroup);
-    floatingIslandGroups.push({ group: islGroup, baseY: isl.ly, phase: isl.phase });
+  for (let i = 0; i < DRAGON_REALM_LAVA_VENTS.length; i++) {
+    const vent = DRAGON_REALM_LAVA_VENTS[i];
+    const poolGeo = new THREE.CircleGeometry(vent.radius * 0.56, 28);
+    poolGeo.rotateX(-Math.PI * 0.5);
+    disposableGeometries.push(poolGeo);
+    const poolMesh = new THREE.Mesh(poolGeo, magmaPoolMat);
+    const centerY = dragonRealmTerrainHeightAt(vent.lx, vent.lz);
+    poolMesh.position.set(vent.lx, centerY + 0.24, vent.lz);
+    sanctumDimensionGroup.add(poolMesh);
   }
 
-  // H. Cosmic Floating Embers Particle Cloud inside the Dragon Realm (zero-GC buffer update)
+  // Ruined Scorched Stone Arches across the 4 Burnt Ashland Quadrants
+  const ruinPillarGeo = new THREE.BoxGeometry(1.5, 8.6, 1.5);
+  const ruinLintelGeo = new THREE.BoxGeometry(7.8, 1.35, 1.75);
+  disposableGeometries.push(ruinPillarGeo, ruinLintelGeo);
+  for (let zIdx = 0; zIdx < DRAGON_REALM_SCORCHED_ZONES.length; zIdx++) {
+    const zone = DRAGON_REALM_SCORCHED_ZONES[zIdx];
+    const rx = zone.id === 'east-hydra-expanse' ? 274 : zone.lx * 0.92;
+    const rz = zone.id === 'east-hydra-expanse' ? -62 : zone.lz * 0.88;
+    const ry = dragonRealmTerrainHeightAt(rx, rz);
+    const rGrp = new THREE.Group();
+    rGrp.position.set(rx, ry - 0.8, rz);
+    rGrp.rotation.y = zIdx * 0.85 + 0.4;
+    sanctumDimensionGroup.add(rGrp);
+
+    for (const side of [-1, 1] as const) {
+      const col = new THREE.Mesh(ruinPillarGeo, obsidianMat);
+      col.position.set(side * 2.8, 3.3, 0);
+      col.rotation.z = side * 0.05;
+      rGrp.add(col);
+    }
+    const lintel = new THREE.Mesh(ruinLintelGeo, graniteStoneMat);
+    lintel.position.set(0, 7.6, 0);
+    lintel.rotation.z = zIdx % 2 === 0 ? 0.04 : -0.05;
+    rGrp.add(lintel);
+  }
+
+  // Instanced Charred Burnt Dead Trees across both Main Continent & Eastern Hydra Expanse
+  const isNearFeature = (lx: number, lz: number): boolean => {
+    if (signedDistToDragonRealmContinent(lx, lz) > -10) return true;
+    const r = Math.hypot(lx, lz);
+    if (r < DRAGON_REALM_PLAZA.radius + 10) return true;
+    if (Math.hypot(lx - DRAGON_REALM_ARRIVAL_DAIS.lx, lz - DRAGON_REALM_ARRIVAL_DAIS.lz) < 26) return true;
+    if (Math.hypot(lx - DRAGON_REALM_NORTH_THRONE.lx, lz - DRAGON_REALM_NORTH_THRONE.lz) < 32) return true;
+    if (Math.hypot(lx - (DRAGON_REALM_WEST_DAIS.lx - 48), lz - DRAGON_REALM_WEST_DAIS.lz) < 16) return true;
+    if (segDist(lx, lz, 0, DRAGON_REALM_CAUSEWAY.maxLz, 0, DRAGON_REALM_NORTH_THRONE.lz) < 15.0) return true;
+    if (segDist(lx, lz, -24, -6, DRAGON_REALM_WEST_DAIS.lx + 18, DRAGON_REALM_WEST_DAIS.lz) < 15.0) return true;
+    if (segDist(lx, lz, 22, -4, DRAGON_REALM_EAST_DAIS.lx - 10, DRAGON_REALM_EAST_DAIS.lz) < 15.0) return true;
+    for (let v = 0; v < DRAGON_REALM_LAVA_VENTS.length; v++) {
+      const vent = DRAGON_REALM_LAVA_VENTS[v];
+      if (Math.hypot(lx - vent.lx, lz - vent.lz) < vent.radius + 7.5) return true;
+    }
+    return false;
+  };
+
+  const burntTreeSpots: Array<{ lx: number; ly: number; lz: number; scale: number; rotY: number }> = [];
+  const treeTarget = isSoftwareGl ? 68 : 130;
+  for (let k = 0; k < 560 && burntTreeSpots.length < treeTarget; k++) {
+    const hashA = Math.sin(k * 12.9898 + 4.1414) * 43758.5453;
+    const hashB = Math.sin(k * 78.233 + 1.919) * 24634.6345;
+    const u = hashA - Math.floor(hashA);
+    const v = hashB - Math.floor(hashB);
+    const lx = -195 + u * 535;
+    const lz = (v * 2 - 1) * 195;
+    if (isNearFeature(lx, lz)) continue;
+    const ly = dragonRealmTerrainHeightAt(lx, lz);
+    const scale = 0.85 + ((k * 7) % 10) * 0.08;
+    burntTreeSpots.push({ lx, ly, lz, scale, rotY: u * Math.PI * 2 });
+  }
+
+  if (burntTreeSpots.length > 0) {
+    const charredWoodMat = new THREE.MeshStandardMaterial({
+      color: 0x1a1514,
+      emissive: 0x3b1206,
+      emissiveIntensity: 0.25,
+      roughness: 0.94,
+      metalness: 0.04,
+    });
+    const charredTrunkGeo = new THREE.CylinderGeometry(0.24, 0.52, 5.2, 6);
+    const charredBranchGeo = new THREE.CylinderGeometry(0.08, 0.22, 3.2, 5);
+    const charredEmberBaseGeo = new THREE.DodecahedronGeometry(0.55, 0);
+    disposableMaterials.push(charredWoodMat);
+    disposableGeometries.push(charredTrunkGeo, charredBranchGeo, charredEmberBaseGeo);
+
+    const trunkInst = new THREE.InstancedMesh(charredTrunkGeo, charredWoodMat, burntTreeSpots.length);
+    const branchLInst = new THREE.InstancedMesh(charredBranchGeo, charredWoodMat, burntTreeSpots.length);
+    const branchRInst = new THREE.InstancedMesh(charredBranchGeo, charredWoodMat, burntTreeSpots.length);
+    const emberStubInst = new THREE.InstancedMesh(charredEmberBaseGeo, flameOuterMat, burntTreeSpots.length);
+    const tDummy = new THREE.Object3D();
+
+    for (let i = 0; i < burntTreeSpots.length; i++) {
+      const tr = burntTreeSpots[i];
+      tDummy.position.set(tr.lx, tr.ly + 2.3 * tr.scale, tr.lz);
+      tDummy.rotation.set(0.04, tr.rotY, 0.05);
+      tDummy.scale.setScalar(tr.scale);
+      tDummy.updateMatrix();
+      trunkInst.setMatrixAt(i, tDummy.matrix);
+
+      tDummy.position.set(
+        tr.lx + Math.cos(tr.rotY) * 0.65 * tr.scale,
+        tr.ly + 4.4 * tr.scale,
+        tr.lz - Math.sin(tr.rotY) * 0.65 * tr.scale
+      );
+      tDummy.rotation.set(0.32, tr.rotY, -0.58);
+      tDummy.updateMatrix();
+      branchLInst.setMatrixAt(i, tDummy.matrix);
+
+      tDummy.position.set(
+        tr.lx - Math.cos(tr.rotY) * 0.62 * tr.scale,
+        tr.ly + 4.1 * tr.scale,
+        tr.lz + Math.sin(tr.rotY) * 0.62 * tr.scale
+      );
+      tDummy.rotation.set(-0.28, tr.rotY + 0.6, 0.62);
+      tDummy.updateMatrix();
+      branchRInst.setMatrixAt(i, tDummy.matrix);
+
+      tDummy.position.set(tr.lx, tr.ly + 0.18 * tr.scale, tr.lz);
+      tDummy.rotation.set(0, tr.rotY, 0);
+      tDummy.scale.set(tr.scale * 1.15, tr.scale * 0.45, tr.scale * 1.15);
+      tDummy.updateMatrix();
+      emberStubInst.setMatrixAt(i, tDummy.matrix);
+    }
+    trunkInst.instanceMatrix.needsUpdate = true;
+    branchLInst.instanceMatrix.needsUpdate = true;
+    branchRInst.instanceMatrix.needsUpdate = true;
+    emberStubInst.instanceMatrix.needsUpdate = true;
+    sanctumDimensionGroup.add(trunkInst, branchLInst, branchRInst, emberStubInst);
+  }
+
+  // Instanced Scorched Basalt Boulders across both Continent Wings & Volcanic Rim
+  const rockSpots: Array<{ lx: number; ly: number; lz: number; sx: number; sy: number; sz: number; rotY: number }> = [];
+  const rockTarget = isSoftwareGl ? 92 : 170;
+  for (let k = 0; k < 640 && rockSpots.length < rockTarget; k++) {
+    const hA = Math.sin(k * 31.41 + 9.21) * 35758.5453;
+    const hB = Math.cos(k * 52.17 + 3.17) * 19634.6345;
+    const u = hA - Math.floor(hA);
+    const v = hB - Math.floor(hB);
+    const lx = -195 + u * 545;
+    const lz = (v * 2 - 1) * 195;
+    const sdCont = signedDistToDragonRealmContinent(lx, lz);
+    // Keep boulders strictly on the rolling interior plains (never on steep rim cliffs or chasm lips)
+    if (sdCont > -10 || isNearFeature(lx, lz)) continue;
+    // Never place boulders inside or near the East chasm pit / East Bridge deck
+    if (lx > 82 && lx < 188) {
+      continue;
+    }
+    const sampleGroundMin = Math.min(
+      dragonRealmTerrainHeightAt(lx, lz),
+      dragonRealmTerrainHeightAt(lx - 3.5, lz - 3.5),
+      dragonRealmTerrainHeightAt(lx + 3.5, lz - 3.5),
+      dragonRealmTerrainHeightAt(lx - 3.5, lz + 3.5),
+      dragonRealmTerrainHeightAt(lx + 3.5, lz + 3.5)
+    );
+    const baseS = 1.2 + (k % 5) * 0.55;
+    rockSpots.push({
+      lx,
+      ly: sampleGroundMin,
+      lz,
+      sx: baseS * (0.9 + u * 0.5),
+      sy: baseS * (0.75 + v * 0.7),
+      sz: baseS * (0.9 + (1 - u) * 0.5),
+      rotY: u * Math.PI * 2,
+    });
+  }
+  if (rockSpots.length > 0) {
+    const rockInstGeo = new THREE.DodecahedronGeometry(1.0, 0);
+    const scorchedRockMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.9,
+      metalness: 0.08,
+    });
+    disposableGeometries.push(rockInstGeo);
+    disposableMaterials.push(scorchedRockMat);
+
+    const rockInst = new THREE.InstancedMesh(rockInstGeo, scorchedRockMat, rockSpots.length);
+    const rDummy = new THREE.Object3D();
+    const rCol = new THREE.Color();
+    for (let i = 0; i < rockSpots.length; i++) {
+      const rk = rockSpots[i];
+      rDummy.position.set(rk.lx, rk.ly - rk.sy * 0.18, rk.lz);
+      rDummy.rotation.set(0.12 * (i % 3), rk.rotY, 0.1 * (i % 2));
+      rDummy.scale.set(rk.sx, rk.sy, rk.sz);
+      rDummy.updateMatrix();
+      rockInst.setMatrixAt(i, rDummy.matrix);
+      rCol.setHex(i % 3 === 0 ? 0x261d1b : i % 3 === 1 ? 0x1c1722 : 0x33211b);
+      rockInst.setColorAt(i, rCol);
+    }
+    rockInst.instanceMatrix.needsUpdate = true;
+    if (rockInst.instanceColor) rockInst.instanceColor.needsUpdate = true;
+    sanctumDimensionGroup.add(rockInst);
+  }
+
+  // H. Player-Centered Floating Embers Particle Cloud inside the Dragon Realm (zero-GC buffer update)
   const realmEmberCount = isSoftwareGl ? 120 : 320;
   const realmEmberPos = new Float32Array(realmEmberCount * 3);
   const realmEmberSeed = new Float32Array(realmEmberCount * 2);
@@ -2632,17 +3162,17 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     const angle = ((i * 137.5) * Math.PI) / 180;
     const rad = 6 + ((i * 29) % 72);
     realmEmberPos[i * 3] = Math.cos(angle) * rad;
-    realmEmberPos[i * 3 + 1] = -6 + ((i * 7) % 34);
-    realmEmberPos[i * 3 + 2] = -12 + Math.sin(angle) * rad;
+    realmEmberPos[i * 3 + 1] = -4 + ((i * 7) % 34);
+    realmEmberPos[i * 3 + 2] = Math.sin(angle) * rad;
     realmEmberSeed[i * 2] = angle;
     realmEmberSeed[i * 2 + 1] = rad;
   }
   const realmEmberGeo = new THREE.BufferGeometry();
   realmEmberGeo.setAttribute('position', new THREE.BufferAttribute(realmEmberPos, 3));
   const realmEmberMat = new THREE.PointsMaterial({
-    size: 0.48,
+    size: 0.52,
     map: glowSpriteTex,
-    color: 0xd8b4fe,
+    color: 0xfb923c,
     transparent: true,
     opacity: 0.72,
     blending: THREE.AdditiveBlending,
@@ -2653,40 +3183,55 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
   const realmEmbers = new THREE.Points(realmEmberGeo, realmEmberMat);
   sanctumDimensionGroup.add(realmEmbers);
 
-  // I. Pooled Realm PointLights (handled seamlessly by atmosphereRenderController)
-  registerPortalLight(sanctumDimensionGroup, 0, 5.5, 48, 0x38bdf8, 5.5, 42, true);
-  registerPortalLight(sanctumDimensionGroup, 0, 6.0, 28, 0xa855f7, 5.2, 42, true);
-  registerPortalLight(sanctumDimensionGroup, 0, 9.5, -10, 0xc084fc, 6.2, 58, true);
+  // J. Pooled Realm PointLights (handled seamlessly by atmosphereRenderController)
+  registerPortalLight(sanctumDimensionGroup, 0, DRAGON_REALM_ARRIVAL_DAIS.topLy + 6.5, DRAGON_REALM_ARRIVAL_DAIS.lz, 0x38bdf8, 6.2, 56, true);
+  registerPortalLight(sanctumDimensionGroup, 0, 8.0, 75, 0xf97316, 5.4, 52, true);
+  registerPortalLight(sanctumDimensionGroup, 0, 10.5, 0, 0xc084fc, 6.6, 68, true);
   registerPortalLight(
     sanctumDimensionGroup,
     DRAGON_REALM_WEST_DAIS.lx,
-    7.5,
+    DRAGON_REALM_WEST_DAIS.topLy + 9.5,
     DRAGON_REALM_WEST_DAIS.lz,
     0x38bdf8,
+    7.2,
+    78,
+    true
+  );
+  registerPortalLight(
+    sanctumDimensionGroup,
+    DRAGON_REALM_EAST_BRIDGE.startLx * 0.5 + DRAGON_REALM_EAST_BRIDGE.endLx * 0.5,
+    DRAGON_REALM_EAST_BRIDGE.deckLy + 6.5,
+    DRAGON_REALM_EAST_BRIDGE.lz,
+    0x34d399,
     6.4,
-    46,
+    68,
     true
   );
   registerPortalLight(
     sanctumDimensionGroup,
     DRAGON_REALM_EAST_DAIS.lx,
-    7.5,
+    DRAGON_REALM_EAST_DAIS.topLy + 9.5,
     DRAGON_REALM_EAST_DAIS.lz,
     0x34d399,
-    6.4,
-    46,
+    7.6,
+    88,
     true
   );
   registerPortalLight(
     sanctumDimensionGroup,
     DRAGON_REALM_NORTH_THRONE.lx,
-    11.5,
+    DRAGON_REALM_NORTH_THRONE.topLy + 8.5,
     DRAGON_REALM_NORTH_THRONE.lz,
     0xf59e0b,
-    6.5,
-    52,
+    6.8,
+    64,
     true
   );
+  for (let v = 0; v < DRAGON_REALM_LAVA_VENTS.length; v++) {
+    const vent = DRAGON_REALM_LAVA_VENTS[v];
+    const vy = dragonRealmTerrainHeightAt(vent.lx, vent.lz);
+    registerPortalLight(sanctumDimensionGroup, vent.lx, vy + 4.5, vent.lz, 0xf97316, 5.8, 48, true);
+  }
 
   // Keep the colossal 80m northern monument, crater bridges & waterfalls visible from afar (700m)
   distanceCulledObjects.push({
@@ -2749,11 +3294,18 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
       return;
     }
 
+    // Keep sky dome, void sea, and ember cloud centered near the player across the huge 235m continent
+    const pLx = playerX - DRAGON_REALM_ORIGIN.x;
+    const pLz = playerZ - DRAGON_REALM_ORIGIN.z;
+    skyDomeMesh.position.set(pLx, 12, pLz);
+    voidSeaMesh.position.set(pLx, -26, pLz);
+    realmEmbers.position.set(pLx, Math.max(0, playerY - DRAGON_REALM_ORIGIN.y - 4), pLz);
+
+    realmTerrainShaderUniforms.uTime.value = elapsedTime;
     skyDomeMat.uniforms.uTime.value = elapsedTime;
     voidSeaMat.uniforms.uTime.value = elapsedTime;
     updatePortalVortexRig(returnPortalRig, elapsedTime);
 
-    // Spin crystals and astrolabe rings
     for (let i = 0; i < surfaceCrystals.length; i++) {
       const cr = surfaceCrystals[i];
       cr.rotation.y = elapsedTime * 0.9 + i * 0.6;
@@ -2764,22 +3316,17 @@ export function buildDragonRealmModels(ctx: IWorldModelBuildContext): IDragonRea
     astroInnerRing.rotation.z = elapsedTime * 0.25;
     throneCoreCrystal.rotation.y = -elapsedTime * 1.1;
 
-    for (let i = 0; i < floatingIslandGroups.length; i++) {
-      const fi = floatingIslandGroups[i];
-      fi.group.position.y = fi.baseY + Math.sin(elapsedTime * 0.55 + fi.phase) * 1.05;
-    }
-
-    // Drift cosmic embers upward
+    // Drift scorched embers upward around player
     const posAttr = realmEmbers.geometry.getAttribute('position') as THREE.BufferAttribute;
     const arr = posAttr.array as Float32Array;
     for (let i = 0; i < realmEmberCount; i++) {
-      let y = arr[i * 3 + 1] + 0.018;
-      if (y > 28) y = -6;
+      let y = arr[i * 3 + 1] + 0.022;
+      if (y > 30) y = -4;
       arr[i * 3 + 1] = y;
       const baseAngle = realmEmberSeed[i * 2] + elapsedTime * 0.05;
       const rad = realmEmberSeed[i * 2 + 1];
       arr[i * 3] = Math.cos(baseAngle) * rad;
-      arr[i * 3 + 2] = -12 + Math.sin(baseAngle) * rad;
+      arr[i * 3 + 2] = Math.sin(baseAngle) * rad;
     }
     posAttr.needsUpdate = true;
   };
