@@ -12,6 +12,7 @@ import type { IHudFeedbackState } from '../domain/hudFeedbackState';
 import type { IMinecartRide } from '../domain/restAndRideState';
 import type { IPlayerState } from '../domain/worldTypes';
 import { findActiveCombatDwarf } from '../builders/dwarvenKingdomBuilder';
+import { findActiveAtlantisBoss } from '../systems/atlantisBossSystem';
 import {
   getActiveBonePillarCount,
   getAnimalSpeciesName,
@@ -69,6 +70,8 @@ export function buildHudTelemetryInput(src: IHudEmitSources): IHudTelemetryInput
       : undefined;
   const displayedAnimal = showEnemyBar && hit ? hit : shieldedSkeletonDragon;
 
+  const atlantisBoss = !displayedAnimal ? findActiveAtlantisBoss(player.x, player.y, player.z) : null;
+
   if (displayedAnimal) {
     const isDragonBoss =
       displayedAnimal.species === 'dragon' ||
@@ -99,6 +102,16 @@ export function buildHudTelemetryInput(src: IHudEmitSources): IHudTelemetryInput
               : {}),
           }
         : {}),
+    };
+  } else if (atlantisBoss) {
+    activeEnemyHealthBar = {
+      id: atlantisBoss.id,
+      name: atlantisBoss.name,
+      level: atlantisBoss.level,
+      hp: Math.max(0, atlantisBoss.hp),
+      maxHp: Math.max(1, atlantisBoss.maxHp),
+      isBoss: true,
+      isSubdued: false,
     };
   } else if (combatDwarf) {
     activeEnemyHealthBar = {

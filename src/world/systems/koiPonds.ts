@@ -17,6 +17,7 @@ import {
   surfaceDragonShrineTerrainHeightAt,
   toSurfaceShrineLocal,
 } from '../domain/landmarks/dragonRealm/dragonRealmWorld';
+import { AURELIAN_ABBEY_POS } from '../domain/landmarks/aurelianAbbey/aurelianAbbeyLayout';
 // #endregion
 
 // ======================== CONTRACTS ======================== \\
@@ -101,11 +102,35 @@ export const DRAGON_SHRINE_KOI_PONDS: readonly IKoiPond[] = DRAGON_SHRINE_KOI_BA
   },
 }));
 
+/** Summary: Sunken Roman Nymphaeum Koi Pool inside Aurelian Sea-Abbey. */
+export const ABBEY_NYMPHAEUM_KOI_POND: IKoiPond = {
+  id: 'abbey-nymphaeum-pond',
+  centerX: AURELIAN_ABBEY_POS.nymphaeumPoolX,
+  centerZ: AURELIAN_ABBEY_POS.nymphaeumPoolZ,
+  patrolRadiusX: AURELIAN_ABBEY_POS.nymphaeumPoolR * 0.45,
+  patrolRadiusZ: AURELIAN_ABBEY_POS.nymphaeumPoolR * 0.45,
+  maxRadius: AURELIAN_ABBEY_POS.nymphaeumPoolR * 0.72,
+  surfaceY: AURELIAN_ABBEY_POS.nymphaeumPoolWaterY,
+  fishCount: 8,
+  columnAt: (x, z, currentY) => {
+    const d = Math.hypot(x - AURELIAN_ABBEY_POS.nymphaeumPoolX, z - AURELIAN_ABBEY_POS.nymphaeumPoolZ);
+    if (d > AURELIAN_ABBEY_POS.nymphaeumPoolR * 0.9) return null;
+    if (currentY > AURELIAN_ABBEY_POS.nymphaeumPoolWaterY + 3.0 || currentY < AURELIAN_ABBEY_POS.nymphaeumPoolBedY - 1.0) {
+      return null;
+    }
+    return {
+      surfaceY: AURELIAN_ABBEY_POS.nymphaeumPoolWaterY,
+      bedY: AURELIAN_ABBEY_POS.nymphaeumPoolBedY,
+    };
+  },
+};
+
 /** Summary: Every enclosed koi pond. */
 export const ENCLOSED_KOI_PONDS: readonly IKoiPond[] = [
   MINE_LAGOON_POND,
   SKY_HARBOR_KOI_POND,
   ...DRAGON_SHRINE_KOI_PONDS,
+  ABBEY_NYMPHAEUM_KOI_POND,
 ];
 
 /** Summary: Finds a pond by id, or undefined. */

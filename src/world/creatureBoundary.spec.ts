@@ -61,6 +61,7 @@ const SPAWN_AUTHORITIES: Readonly<Record<string, string>> = {
   'world/builders/dwarvenKingdomBuilder.ts': 'live dwarf miners (dwarf AI, loot)',
   'world/builders/ancientMine/mineDwarvesAi.ts': 'mine dwarves AI',
   'world/systems/monkTempleSystem.ts': 'temple monks AI',
+  'world/systems/atlantisBossSystem.ts': 'atlantean arena boss AI',
   'lab/labModelFactory.ts': 'animation lab (developer tool)',
 };
 

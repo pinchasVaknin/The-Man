@@ -49,6 +49,9 @@ import { buildAtlantisAndShipModels } from './models/structures/atlantisAndShipM
 import { buildSacredCloudMountainModel } from './models/structures/sacredCloudMountainBuilder';
 import { buildDragonRealmModels } from './models/structures/dragonRealmBuilder';
 import { preloadDragonRealmModels } from './models/structures/dragonRealmAssets';
+import { buildAstralCitadelModel } from './models/structures/astralCitadelBuilder';
+import { buildAurelianAbbeyModel } from './models/structures/aurelianAbbeyBuilder';
+import { buildAtlantisCityModels } from './models/structures/atlantisCityBuilder';
 import { buildEnvironmentAtmosphereModels } from './models/structures/environmentAtmosphereModels';
 import { createArchitecturalSharedAssets } from './models/structures/architecturalHelpers';
 import { createBirchBarkTexture } from './builders/shaderAndMaterialBuilders';
@@ -203,6 +206,12 @@ export async function buildRealisticWorld(
   const { updateSacredCloudMountain } = buildSacredCloudMountainModel(ctx);
   await yieldToBrowser();
   const { updateDragonRealm } = buildDragonRealmModels(ctx);
+  await yieldToBrowser();
+  const { updateAstralCitadel } = buildAstralCitadelModel(ctx);
+  await yieldToBrowser();
+  const { updateAurelianAbbey } = buildAurelianAbbeyModel(ctx);
+  await yieldToBrowser();
+  const { updateAtlantisCity } = buildAtlantisCityModels(ctx);
 
   await stage('sky and weather');
   const { pollenPoints, starsMaterial, cloudMesh, updateEnvironment } =
@@ -336,6 +345,16 @@ export async function buildRealisticWorld(
     }
     updateSacredCloudMountain(elapsedTime, playerX, playerZ);
     updateDragonRealm(elapsedTime, playerX, playerState?.y ?? 2.15, playerZ);
+    updateAstralCitadel(elapsedTime, playerX, playerZ, openDoorIds, playerState?.openedChestIds);
+    updateAurelianAbbey(elapsedTime, playerX, playerZ, openDoorIds, playerState?.openedChestIds);
+    updateAtlantisCity(
+      elapsedTime,
+      playerX,
+      playerState?.y ?? 2.15,
+      playerZ,
+      playerState?.openedChestIds,
+      playerState
+    );
     updateEnvironment(
       elapsedTime,
       playerX,

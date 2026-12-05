@@ -19,6 +19,30 @@ import { findNearestSkyTelescope, type ISkyTelescope } from './skyboundIsles/sky
 import { findNearestSkyMechanism, isSkyPuzzleSolved, type ISkyMechanism } from './skyboundIsles/skyPuzzles';
 import { getAllDynamicSailableShipLadders } from '../../systems/sailableShipSystem';
 import { DRAGON_PORTAL_SHRINE_POS, DRAGON_SHRINE_CRATER_LADDERS } from './dragonRealm/dragonRealmLayout';
+import {
+  ASTRAL_CITADEL_BEDS,
+  ASTRAL_CITADEL_CHESTS,
+  ASTRAL_CITADEL_DOORS,
+  ASTRAL_CITADEL_LADDER,
+  type IAstralDialDef,
+} from './astralCitadel/astralCitadelLayout';
+import {
+  findNearestAstralDial,
+  isAstralVaultUnlocked,
+} from './astralCitadel/astralCitadelPuzzles';
+import {
+  AURELIAN_ABBEY_BEDS,
+  AURELIAN_ABBEY_CHESTS,
+  AURELIAN_ABBEY_DOORS,
+  AURELIAN_ABBEY_LADDER,
+  type IAbbeyCarillonDef,
+} from './aurelianAbbey/aurelianAbbeyLayout';
+import {
+  findNearestAbbeyCarillon,
+  isAbbeyVaultUnlocked,
+} from './aurelianAbbey/aurelianAbbeyPuzzles';
+import { ATLANTIS_CHESTS } from './atlantis/atlantisLayout';
+import { isAtlantisBossDefeated } from './atlantis/atlantisProgress';
 // #endregion
 
 // ======================== CONSTANTS & TYPES ======================== \\
@@ -130,6 +154,40 @@ export function getLadderById(id: string | null | undefined): IClimbableLadderIn
       };
     }
   }
+  if (id === ASTRAL_CITADEL_LADDER.id) {
+    return {
+      id: ASTRAL_CITADEL_LADDER.id,
+      name: ASTRAL_CITADEL_LADDER.name,
+      ladderX: ASTRAL_CITADEL_LADDER.ladderX,
+      ladderZ: ASTRAL_CITADEL_LADDER.ladderZ,
+      standX: ASTRAL_CITADEL_LADDER.standX,
+      standZ: ASTRAL_CITADEL_LADDER.standZ,
+      topDismountX: ASTRAL_CITADEL_LADDER.topDismountX,
+      topDismountZ: ASTRAL_CITADEL_LADDER.topDismountZ,
+      isWest: false,
+      isSouth: false,
+      minY: ASTRAL_CITADEL_LADDER.minY,
+      maxY: ASTRAL_CITADEL_LADDER.maxY,
+      floors: [ASTRAL_CITADEL_LADDER.minY, ASTRAL_CITADEL_LADDER.maxY],
+    };
+  }
+  if (id === AURELIAN_ABBEY_LADDER.id) {
+    return {
+      id: AURELIAN_ABBEY_LADDER.id,
+      name: AURELIAN_ABBEY_LADDER.name,
+      ladderX: AURELIAN_ABBEY_LADDER.ladderX,
+      ladderZ: AURELIAN_ABBEY_LADDER.ladderZ,
+      standX: AURELIAN_ABBEY_LADDER.standX,
+      standZ: AURELIAN_ABBEY_LADDER.standZ,
+      topDismountX: AURELIAN_ABBEY_LADDER.topDismountX,
+      topDismountZ: AURELIAN_ABBEY_LADDER.topDismountZ,
+      isWest: false,
+      isSouth: true,
+      minY: AURELIAN_ABBEY_LADDER.minY,
+      maxY: AURELIAN_ABBEY_LADDER.maxY,
+      floors: [AURELIAN_ABBEY_LADDER.minY, AURELIAN_ABBEY_LADDER.maxY],
+    };
+  }
   return null;
 }
 
@@ -180,6 +238,12 @@ export function findWatchtowerLadderAt(x: number, z: number): IClimbableLadderIn
     if (Math.hypot(x - cl.ladderX, z - cl.ladderZ) <= 2.4) {
       return getLadderById(cl.id);
     }
+  }
+  if (Math.hypot(x - ASTRAL_CITADEL_LADDER.ladderX, z - ASTRAL_CITADEL_LADDER.ladderZ) <= 1.8) {
+    return getLadderById(ASTRAL_CITADEL_LADDER.id);
+  }
+  if (Math.hypot(x - AURELIAN_ABBEY_LADDER.ladderX, z - AURELIAN_ABBEY_LADDER.ladderZ) <= 1.8) {
+    return getLadderById(AURELIAN_ABBEY_LADDER.id);
   }
   return null;
 }
@@ -287,6 +351,22 @@ export function findLookedAtWatchtowerLadder(
     const dist = Math.hypot(dx, dz);
     if (dist <= 5.2 && (dist < 1.2 || (dx * fwdX + dz * fwdZ) / dist >= 0.35)) {
       return getLadderById(cl.id);
+    }
+  }
+  if (y >= ASTRAL_CITADEL_LADDER.minY - 0.8 && y <= ASTRAL_CITADEL_LADDER.maxY + 1.8) {
+    const dx = ASTRAL_CITADEL_LADDER.ladderX - x;
+    const dz = ASTRAL_CITADEL_LADDER.ladderZ - z;
+    const dist = Math.hypot(dx, dz);
+    if (dist <= 4.5 && (dist < 0.75 || (dx * fwdX + dz * fwdZ) / dist >= 0.42)) {
+      return getLadderById(ASTRAL_CITADEL_LADDER.id);
+    }
+  }
+  if (y >= AURELIAN_ABBEY_LADDER.minY - 0.8 && y <= AURELIAN_ABBEY_LADDER.maxY + 1.8) {
+    const dx = AURELIAN_ABBEY_LADDER.ladderX - x;
+    const dz = AURELIAN_ABBEY_LADDER.ladderZ - z;
+    const dist = Math.hypot(dx, dz);
+    if (dist <= 4.5 && (dist < 0.75 || (dx * fwdX + dz * fwdZ) / dist >= 0.42)) {
+      return getLadderById(AURELIAN_ABBEY_LADDER.id);
     }
   }
   return null;
@@ -525,6 +605,8 @@ export const FORTRESS_DOORS: readonly IFortressDoorDef[] = [
     maxZ: dh.doorZ + 1.15,
     interactRadius: 4.6,
   })),
+  ...ASTRAL_CITADEL_DOORS,
+  ...AURELIAN_ABBEY_DOORS,
 ] as const;
 
 /**
@@ -712,6 +794,8 @@ export const WORLD_BEDS: readonly IWorldBedDef[] = [
     }));
     return [...backRow, ...sideRow];
   }),
+  ...ASTRAL_CITADEL_BEDS,
+  ...AURELIAN_ABBEY_BEDS,
 ] as const;
 
 /**
@@ -1062,6 +1146,9 @@ export const WORLD_CHESTS: readonly IWorldChest[] = [
     goldCoins: 295,
     contents: ['dwarven_warhammer', 'crystal_gem', 'sapphire_gem', 'amethyst_gem', 'dwarven_gold_ore'],
   },
+  ...ASTRAL_CITADEL_CHESTS,
+  ...AURELIAN_ABBEY_CHESTS,
+  ...ATLANTIS_CHESTS,
 ] as const;
 
 /**
@@ -1090,6 +1177,9 @@ export function findNearestWorldChest(
     const c = WORLD_CHESTS[i];
     if (openedIds && openedIds.includes(c.id)) continue;
     if (c.requiresSkyPuzzle && !isSkyPuzzleSolved(c.requiresSkyPuzzle)) continue;
+    if (c.requiresAstralVault && !isAstralVaultUnlocked()) continue;
+    if (c.requiresAbbeyVault && !isAbbeyVaultUnlocked()) continue;
+    if (c.requiresAtlantisBoss && !isAtlantisBossDefeated()) continue;
     if (Math.abs(y - c.y) > 2.25) continue;
     const maxR = hasGaze
       ? Math.min(distOverride ?? c.interactRadius, 2.8)
@@ -1230,13 +1320,15 @@ export function resolveBestLookedAtInteraction(
   yaw: number,
   pitch = 0
 ): {
-  kind: 'chest' | 'bed' | 'door' | 'trap_workbench' | 'telescope' | 'sky_mechanism' | 'none';
+  kind: 'chest' | 'bed' | 'door' | 'trap_workbench' | 'telescope' | 'sky_mechanism' | 'astral_dial' | 'abbey_carillon' | 'none';
   chest: IWorldChest | null;
   bed: IWorldBedDef | null;
   door: IFortressDoorDef | null;
   trapWorkbench: ITrapWorkbench | null;
   telescope: ISkyTelescope | null;
   mechanism: ISkyMechanism | null;
+  astralDial: IAstralDialDef | null;
+  abbeyCarillon: IAbbeyCarillonDef | null;
 } {
   const chest = findNearestWorldChest(x, y, z, undefined, undefined, yaw, pitch);
   const bed = findNearestBed(x, y, z, undefined, yaw, pitch);
@@ -1244,6 +1336,8 @@ export function resolveBestLookedAtInteraction(
   const trapWorkbench = findNearestTrapWorkbench(x, y, z, 3.8, yaw, pitch);
   const telescope = findNearestSkyTelescope(x, y, z);
   const mechanism = findNearestSkyMechanism(x, y, z);
+  const astralDial = findNearestAstralDial(x, y, z);
+  const abbeyCarillon = findNearestAbbeyCarillon(x, y, z);
 
   const chestScore = chest
     ? computeInteractableGazeScore(x, y, z, yaw, pitch, chest.x, chest.y, chest.z, 2.8)
@@ -1263,6 +1357,14 @@ export function resolveBestLookedAtInteraction(
     ? computeInteractableGazeScore(x, y, z, yaw, pitch, mechanism.x, mechanism.y + 1.0, mechanism.z, mechanism.interactRadius)
     : -Infinity;
 
+  const astralDialScore = astralDial
+    ? computeInteractableGazeScore(x, y, z, yaw, pitch, astralDial.x, astralDial.y + 1.0, astralDial.z, astralDial.interactRadius)
+    : -Infinity;
+
+  const abbeyCarillonScore = abbeyCarillon
+    ? computeInteractableGazeScore(x, y, z, yaw, pitch, abbeyCarillon.x, abbeyCarillon.y + 1.4, abbeyCarillon.z, abbeyCarillon.interactRadius)
+    : -Infinity;
+
   let doorScore = -Infinity;
   if (door) {
     const fwdX = -Math.sin(yaw);
@@ -1278,29 +1380,35 @@ export function resolveBestLookedAtInteraction(
     doorScore = horizDot * 2.5 - distCenter / maxDoorDist;
   }
 
-  const maxScore = Math.max(chestScore, bedScore, doorScore, trapWorkbenchScore, telescopeScore, mechanismScore);
+  const maxScore = Math.max(chestScore, bedScore, doorScore, trapWorkbenchScore, telescopeScore, mechanismScore, astralDialScore, abbeyCarillonScore);
   if (maxScore === -Infinity) {
-    return { kind: 'none', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null };
+    return { kind: 'none', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null };
+  }
+  if (maxScore === abbeyCarillonScore && abbeyCarillon) {
+    return { kind: 'abbey_carillon', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon };
+  }
+  if (maxScore === astralDialScore && astralDial) {
+    return { kind: 'astral_dial', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial, abbeyCarillon: null };
   }
   if (maxScore === mechanismScore && mechanism) {
-    return { kind: 'sky_mechanism', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism };
+    return { kind: 'sky_mechanism', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism, astralDial: null, abbeyCarillon: null };
   }
   if (maxScore === telescopeScore && telescope) {
-    return { kind: 'telescope', chest: null, bed: null, door: null, trapWorkbench: null, telescope, mechanism: null };
+    return { kind: 'telescope', chest: null, bed: null, door: null, trapWorkbench: null, telescope, mechanism: null, astralDial: null, abbeyCarillon: null };
   }
   if (maxScore === doorScore && door) {
-    return { kind: 'door', chest: null, bed: null, door, trapWorkbench: null, telescope: null, mechanism: null };
+    return { kind: 'door', chest: null, bed: null, door, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null };
   }
   if (maxScore === trapWorkbenchScore && trapWorkbench) {
-    return { kind: 'trap_workbench', chest: null, bed: null, door: null, trapWorkbench, telescope: null, mechanism: null };
+    return { kind: 'trap_workbench', chest: null, bed: null, door: null, trapWorkbench, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null };
   }
   if (maxScore === chestScore && chest) {
-    return { kind: 'chest', chest, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null };
+    return { kind: 'chest', chest, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null };
   }
   if (bed) {
-    return { kind: 'bed', chest: null, bed, door: null, trapWorkbench: null, telescope: null, mechanism: null };
+    return { kind: 'bed', chest: null, bed, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null };
   }
-  return { kind: 'none', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null };
+  return { kind: 'none', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null };
 }
 // #endregion
 

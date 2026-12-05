@@ -63,8 +63,13 @@ import {
   CHINESE_BAGUA_PLATFORM_POS,
   SACRED_CLOUD_MOUNTAIN_SOLID_BOXES,
 } from './sacredCloudMountainLandmarks';
+import { ASTRAL_CITADEL_POS, HOTSPRING_TO_CITADEL_WAYPOINTS } from './astralCitadel/astralCitadelLayout';
+import { ASTRAL_CITADEL_SOLID_BOXES } from './astralCitadel/astralCitadelColliders';
+import { AURELIAN_ABBEY_POS, HILL_TO_ABBEY_WAYPOINTS } from './aurelianAbbey/aurelianAbbeyLayout';
+import { AURELIAN_ABBEY_SOLID_BOXES } from './aurelianAbbey/aurelianAbbeyColliders';
 import { DRAGON_PORTAL_SHRINE_POS } from './dragonRealm/dragonRealmLayout';
 import { DRAGON_REALM_COLLIDER_BOXES } from './dragonRealm/dragonRealmWorld';
+import { ATLANTIS_SOLID_BOXES } from './atlantis/atlantisColliders';
 // #endregion
 
 // ======================== CONSTANTS & TYPES ======================== \\
@@ -1607,28 +1612,8 @@ export const SOLID_BUILDING_BOXES: ISolidBuildingBox[] = [
   ...SKYBOUND_SOLID_BOXES,
   // 10) Sacred Cloud Mountain spiral railings, Paifang pillars, Yin-Yang deck fences & summit props
   ...SACRED_CLOUD_MOUNTAIN_SOLID_BOXES,
-  // 11) Ruined Atlantis Dead King Skeleton Statue pedestal and body
-  {
-    id: 'atlantis-dead-king-statue-pedestal',
-    minX: ATLANTIS_DEAD_KING_STATUE_POS.x - ATLANTIS_DEAD_KING_STATUE_POS.pedestalHalfExtent,
-    maxX: ATLANTIS_DEAD_KING_STATUE_POS.x + ATLANTIS_DEAD_KING_STATUE_POS.pedestalHalfExtent,
-    minZ: ATLANTIS_DEAD_KING_STATUE_POS.z - ATLANTIS_DEAD_KING_STATUE_POS.pedestalHalfExtent,
-    maxZ: ATLANTIS_DEAD_KING_STATUE_POS.z + ATLANTIS_DEAD_KING_STATUE_POS.pedestalHalfExtent,
-    minY: ATLANTIS_DEAD_KING_STATUE_POS.baseY,
-    maxY: ATLANTIS_DEAD_KING_STATUE_POS.baseY + ATLANTIS_DEAD_KING_STATUE_POS.pedestalHeight,
-  },
-  {
-    id: 'atlantis-dead-king-statue-body',
-    minX: ATLANTIS_DEAD_KING_STATUE_POS.x - 2.4,
-    maxX: ATLANTIS_DEAD_KING_STATUE_POS.x + 2.4,
-    minZ: ATLANTIS_DEAD_KING_STATUE_POS.z - 2.4,
-    maxZ: ATLANTIS_DEAD_KING_STATUE_POS.z + 2.4,
-    minY: ATLANTIS_DEAD_KING_STATUE_POS.baseY + ATLANTIS_DEAD_KING_STATUE_POS.pedestalHeight,
-    maxY:
-      ATLANTIS_DEAD_KING_STATUE_POS.baseY +
-      ATLANTIS_DEAD_KING_STATUE_POS.pedestalHeight +
-      ATLANTIS_DEAD_KING_STATUE_POS.statueScale,
-  },
+  // 11) Deep-Sea Atlantis Colosseum, Gateways, Throne, Citadel, Poseidon Colossus, Palaces & Dead King Statue
+  ...ATLANTIS_SOLID_BOXES,
   // 12) Northern Hot Spring poolside dining table, benches, towel bench & giant sanctuary compound walls/training wing
   {
     id: 'nordic-hotspring-dining-table',
@@ -1865,6 +1850,8 @@ export const SOLID_BUILDING_BOXES: ISolidBuildingBox[] = [
     maxY: NORDIC_FROST_SHRINE_POS.floorY + 1.0,
   },
   ...DRAGON_REALM_COLLIDER_BOXES,
+  ...ASTRAL_CITADEL_SOLID_BOXES,
+  ...AURELIAN_ABBEY_SOLID_BOXES,
 ];
 // #endregion
 
@@ -2012,6 +1999,11 @@ export const CLEAR_ZONES = [
       r: pt.r,
     };
   }),
+  { x: ASTRAL_CITADEL_POS.x, z: ASTRAL_CITADEL_POS.z, r: ASTRAL_CITADEL_POS.zoneRadius },
+  ...HOTSPRING_TO_CITADEL_WAYPOINTS.map((wp) => ({ x: wp.x, z: wp.z, r: 10.5 })),
+  { x: AURELIAN_ABBEY_POS.x, z: AURELIAN_ABBEY_POS.z, r: AURELIAN_ABBEY_POS.zoneRadius },
+  { x: 253.0, z: AURELIAN_ABBEY_POS.z, r: 22.0 },
+  ...HILL_TO_ABBEY_WAYPOINTS.map((wp) => ({ x: wp.x, z: wp.z, r: 10.5 })),
 ];
 // #endregion
 
@@ -2232,6 +2224,14 @@ export const COLLIDABLE_WORLD_ENTITY_REGISTRY: readonly ICollidableWorldEntity[]
     ],
   },
   {
+    entityId: 'atlantis-submerged-metropolis',
+    category: 'building',
+    collidable: true,
+    solidBoxIds: ATLANTIS_SOLID_BOXES.map((b) => b.id).filter(
+      (id) => id !== 'atlantis-dead-king-statue-pedestal' && id !== 'atlantis-dead-king-statue-body'
+    ),
+  },
+  {
     entityId: 'fortress-archery-targets',
     category: 'prop',
     collidable: true,
@@ -2296,6 +2296,18 @@ export const COLLIDABLE_WORLD_ENTITY_REGISTRY: readonly ICollidableWorldEntity[]
     category: 'building',
     collidable: true,
     solidBoxIds: DRAGON_REALM_COLLIDER_BOXES.map((b) => b.id),
+  },
+  {
+    entityId: 'aetherwatch-citadel-complex',
+    category: 'building',
+    collidable: true,
+    solidBoxIds: ASTRAL_CITADEL_SOLID_BOXES.map((b) => b.id),
+  },
+  {
+    entityId: 'aurelian-abbey-sanctum-complex',
+    category: 'building',
+    collidable: true,
+    solidBoxIds: AURELIAN_ABBEY_SOLID_BOXES.map((b) => b.id),
   },
 ] as const;
 

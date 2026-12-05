@@ -85,6 +85,26 @@ import {
   surfaceDragonShrineTerrainHeightAt,
   dragonShrineCraterWaterSurfaceAt,
   toSurfaceShrineLocal,
+  ASTRAL_CITADEL_POS,
+  astralCitadelTerrainHeightAt,
+  hotspringToCitadelTrailInfoAt,
+  astralCitadelWaterSurfaceAt,
+  astralCitadelWalkableHeightAt,
+  astralCitadelRoofHeightAt,
+  astralCitadelMinimapColorAt,
+  AURELIAN_ABBEY_POS,
+  hillToAbbeyTrailInfoAt,
+  isInsideAurelianAbbeyNoSnowZone,
+  aurelianAbbeyTerrainHeightAt,
+  aurelianAbbeyWaterSurfaceAt,
+  aurelianAbbeyWalkableHeightAt,
+  aurelianAbbeyRoofHeightAt,
+  aurelianAbbeyMinimapColorAt,
+  isInsideAtlantisBasin,
+  atlantisTerrainHeightAt,
+  atlantisWaterSurfaceAt,
+  atlantisWalkableHeightAt,
+  atlantisMinimapColorAt,
 } from '../domain/landmarksRegistry';
 import {
   southernMineCeilingHeightAt,
@@ -279,7 +299,7 @@ export function volcanicBadlandsFactorAt(x: number, z: number): number {
  * @returns 0 in temperate meadows, rising smoothly to 1 in sub-alpine northern tundra.
  */
 export function northernTundraFactorAt(x: number, z: number): number {
-  if (z > -38.0 || isChineseFortressWalkableZone(x, z) || isInsideSacredCloudMountainNoSnowZone(x, z)) return 0;
+  if (z > -38.0 || isChineseFortressWalkableZone(x, z) || isInsideSacredCloudMountainNoSnowZone(x, z) || isInsideAurelianAbbeyNoSnowZone(x, z)) return 0;
   const warp = fbm2D(x * 0.015 - 2.1, z * 0.015 + 4.3, 2) * 24.0;
   const latFactor = smoothstep(-45.0, -155.0, z + warp);
   const h = groundHeightAt(x, z);
@@ -655,6 +675,14 @@ export function getRoofHeightAt(x: number, z: number): number | null {
       }
     }
   }
+  const astralRoofH = astralCitadelRoofHeightAt(x, z);
+  if (astralRoofH !== null) {
+    return astralRoofH;
+  }
+  const abbeyRoofH = aurelianAbbeyRoofHeightAt(x, z);
+  if (abbeyRoofH !== null) {
+    return abbeyRoofH;
+  }
   return null;
 }
 
@@ -921,6 +949,9 @@ export function trailFactorAt(x: number, z: number): number {
     }
   }
 
+  const astralTrailDist = hotspringToCitadelTrailInfoAt(x, z).dist;
+  const abbeyTrailDist = hillToAbbeyTrailInfoAt(x, z).dist;
+
   const minDist = Math.min(
     ringDist,
     southTrailDist,
@@ -930,7 +961,9 @@ export function trailFactorAt(x: number, z: number): number {
     northTrailDist,
     westTrailDist,
     sacredApproachDist,
-    dragonShrinePassDist
+    dragonShrinePassDist,
+    astralTrailDist,
+    abbeyTrailDist
   );
   return 1.0 - smoothstep(1.3, 3.2, minDist);
 }
@@ -1650,19 +1683,9 @@ export function groundHeightAt(x: number, z: number): number {
     }
   }
 
-  // Monumental Ruined Atlantis Sunken Ring & Central Boss Arena Sanctuary in the Deep Eastern Ocean (980, 420)
-  // Note: Walkable marble floors (y = 2.15m) are provided by walkableHeightAt() and 3D marble meshes in atlantisGroup,
-  // while the terrain mesh forms a deep submerged sapphire ocean lagoon (-4.2m outer to -5.6m inner basin) beneath the animated water.
-  const atDx = x - RUINED_ATLANTIS_POS.x;
-  const atDz = z - RUINED_ATLANTIS_POS.z;
-  if (Math.abs(atDx) <= 112.0 && Math.abs(atDz) <= 112.0) {
-    const atDist = Math.hypot(atDx, atDz);
-    if (atDist < 98.0) {
-      const lagoonW = 1.0 - smoothstep(74.0, 98.0, atDist);
-      const abyssW = 1.0 - smoothstep(38.0, 62.0, atDist);
-      const targetAtDepth = -4.2 - 1.4 * abyssW;
-      h = h * (1.0 - lagoonW) + targetAtDepth * lagoonW;
-    }
+  // Deep-Sea Atlantis Abyssal Crater & Coral Reef Perimeter around (980, 420)
+  if (isInsideAtlantisBasin(x, z)) {
+    h = atlantisTerrainHeightAt(x, z, h);
   }
 
   // Northern Hot Springs & East-Asian Sanctuary Compound at (-320, -290):
@@ -1788,6 +1811,9 @@ export function groundHeightAt(x: number, z: number): number {
     h = surfaceDragonShrineTerrainHeightAt(x, z, h);
   }
 
+  h = astralCitadelTerrainHeightAt(x, z, h);
+  h = aurelianAbbeyTerrainHeightAt(x, z, h);
+
   return h;
 }
 
@@ -1808,6 +1834,23 @@ export function isNavigableOceanForShip(x: number, z: number): boolean {
   ) {
     return false;
   }
+  // Keep clear of Aurelian Sea-Abbey rocky island, viaduct piers, and Quay Pier (allows mooring cleanly south of z = -476)
+  if (
+    x >= 258.0 &&
+    x <= 402.0 &&
+    z >= -590.0 &&
+    z <= -494.0
+  ) {
+    return false;
+  }
+  if (
+    x >= AURELIAN_ABBEY_POS.quayMinX - 3.5 &&
+    x <= AURELIAN_ABBEY_POS.quayMaxX + 3.5 &&
+    z >= AURELIAN_ABBEY_POS.quayMinZ - 3.0 &&
+    z <= AURELIAN_ABBEY_POS.quayMaxZ + 2.5
+  ) {
+    return false;
+  }
   // Keep clear of Smuggler Island & its Western Docking Pier while allowing mooring right off dockMinX (x ≈ 493)
   const smDist = Math.hypot(x - SMUGGLER_ISLAND_POS.x, z - SMUGGLER_ISLAND_POS.z);
   if (smDist <= SMUGGLER_ISLAND_POS.radius + 4.0) {
@@ -1820,17 +1863,11 @@ export function isNavigableOceanForShip(x: number, z: number): boolean {
   ) {
     return false;
   }
-  // Keep clear of the solid Ruined Atlantis Western Dock & Outer Ring while allowing docking right at dockX - 4.5m (x ≈ 881.5)
-  const atDx = x - RUINED_ATLANTIS_POS.x;
-  const atDz = z - RUINED_ATLANTIS_POS.z;
-  const atDist = Math.hypot(atDx, atDz);
-  if (atDist <= RUINED_ATLANTIS_POS.outerRingRadius + 10.5) {
-    return false;
-  }
+  // Keep clear of the Floating Surface Wayfinder Mooring Pier at dockX (886..896, z=420) while allowing full ocean sailing over the sunken city
   if (
-    x >= RUINED_ATLANTIS_POS.dockX - 3.5 &&
-    x <= RUINED_ATLANTIS_POS.x &&
-    Math.abs(atDz) <= 9.2
+    x >= RUINED_ATLANTIS_POS.dockX - 3.2 &&
+    x <= RUINED_ATLANTIS_POS.dockX + 10.5 &&
+    Math.abs(z - RUINED_ATLANTIS_POS.dockZ) <= 7.8
   ) {
     return false;
   }
@@ -1881,6 +1918,18 @@ export function getWaterSurfaceHeightAt(x: number, z: number, currentY?: number)
   ) {
     return NORDIC_FROST_SHRINE_POS.poolWaterY;
   }
+  const astralWaterY = astralCitadelWaterSurfaceAt(x, z, currentY);
+  if (astralWaterY !== null) {
+    return astralWaterY;
+  }
+  const abbeyWaterY = aurelianAbbeyWaterSurfaceAt(x, z, currentY);
+  if (abbeyWaterY !== null) {
+    return abbeyWaterY;
+  }
+  const atlantisDryCheck = atlantisWaterSurfaceAt(x, z, currentY);
+  if (atlantisDryCheck !== undefined) {
+    return atlantisDryCheck;
+  }
   const coastLineX = easternCoastlineXAt(z);
   if (x >= coastLineX - 2.0 && groundHeightAt(x, z) < WATER_LEVEL - 0.05) {
     return WATER_LEVEL;
@@ -1900,10 +1949,17 @@ export function getWaterSurfaceHeightAt(x: number, z: number, currentY?: number)
  * @returns Snow cover from 0 (none) to 1 (full).
  */
 export function northernSnowZoneFactorAt(x: number, z: number): number {
+  const insideAstralCompound =
+    x >= ASTRAL_CITADEL_POS.courtyardMinX - 2.0 &&
+    x <= ASTRAL_CITADEL_POS.courtyardMaxX + 2.0 &&
+    z >= ASTRAL_CITADEL_POS.courtyardMinZ - 2.0 &&
+    z <= ASTRAL_CITADEL_POS.bridgeStartZ + 1.0;
   if (
     z >= -40.0 ||
     isChineseFortressWalkableZone(x, z) ||
-    isInsideSacredCloudMountainNoSnowZone(x, z)
+    isInsideSacredCloudMountainNoSnowZone(x, z) ||
+    isInsideAurelianAbbeyNoSnowZone(x, z) ||
+    insideAstralCompound
   ) {
     return 0;
   }
@@ -2263,6 +2319,15 @@ export function walkableHeightAt(
     }
   }
 
+  const astralWalk = astralCitadelWalkableHeightAt(x, z, currentY);
+  if (astralWalk !== null) {
+    return writeWalkableSample(out, astralWalk.height, astralWalk.surface);
+  }
+  const abbeyWalk = aurelianAbbeyWalkableHeightAt(x, z, currentY);
+  if (abbeyWalk !== null) {
+    return writeWalkableSample(out, abbeyWalk.height, abbeyWalk.surface);
+  }
+
   const groundH = groundHeightAt(x, z);
 
   // Starting wooden dock at (-11.5, 15.5) with rotation.y = Math.atan2(-8.0, 6.0):
@@ -2483,25 +2548,10 @@ export function walkableHeightAt(
     return writeWalkableSample(out, sailableDeckY, 'pier');
   }
 
-  // Ruined Atlantis Central Boss Arena Sanctuary, Western Ship Dock, Radial Causeways & Outer Ring Colonnade
-  const atDxWalk = x - RUINED_ATLANTIS_POS.x;
-  const atDzWalk = z - RUINED_ATLANTIS_POS.z;
-  const atDistWalk = Math.hypot(atDxWalk, atDzWalk);
-  const onAtlantisDock =
-    x >= RUINED_ATLANTIS_POS.dockX - 1.5 &&
-    x <= RUINED_ATLANTIS_POS.x - 30.0 &&
-    Math.abs(atDzWalk) <= 4.8;
-  const onAtlantisRadialCauseway =
-    atDistWalk <= RUINED_ATLANTIS_POS.outerRingRadius + 4.0 &&
-    (Math.abs(atDxWalk) <= 3.6 || Math.abs(atDzWalk) <= 3.6);
-  if (atDistWalk <= RUINED_ATLANTIS_POS.innerArenaRadius + 0.8 || onAtlantisDock || onAtlantisRadialCauseway) {
-    return writeWalkableSample(out, RUINED_ATLANTIS_POS.arenaFloorY, 'bridge');
-  }
-  if (
-    atDistWalk >= RUINED_ATLANTIS_POS.outerRingRadius - 5.2 &&
-    atDistWalk <= RUINED_ATLANTIS_POS.outerRingRadius + 5.2
-  ) {
-    return writeWalkableSample(out, RUINED_ATLANTIS_POS.outerRingY, 'bridge');
+  // Deep-Sea Atlantis Surface Wayfinder Dock, Dry Domed Colosseum Arena, Tiers, Viaducts, Citadel & Poseidon Acropolis
+  const atlantisWalk = atlantisWalkableHeightAt(x, z, currentY);
+  if (atlantisWalk !== null) {
+    return writeWalkableSample(out, atlantisWalk.height, atlantisWalk.surface);
   }
 
   // Ancient Pharaoh Stepped Sun Pyramid & Walkable Eastern Ceremonial Ramp (-475, 295)
@@ -2731,6 +2781,15 @@ export function sampleMinimapColorAt(x: number, z: number): [number, number, num
     }
   }
 
+  const astralColor = astralCitadelMinimapColorAt(x, z);
+  if (astralColor !== null) {
+    return astralColor;
+  }
+  const abbeyColor = aurelianAbbeyMinimapColorAt(x, z);
+  if (abbeyColor !== null) {
+    return abbeyColor;
+  }
+
   // Ancient Dragon Citadel Ruins at SOUTHERN_DRAGON_RUINS_POS (-540, 540)
   const drDx = Math.abs(x - SOUTHERN_DRAGON_RUINS_POS.x);
   const drDz = Math.abs(z - SOUTHERN_DRAGON_RUINS_POS.z);
@@ -2879,37 +2938,10 @@ export function sampleMinimapColorAt(x: number, z: number): [number, number, num
       return Math.abs(slz) <= 2.2 && Math.abs(slx) <= 2.8 ? [246, 238, 214] : [188, 122, 58];
     }
   }
-  // Ruined Atlantis Concentric Rings, Lagoon & Western Ship Dock in the Deep Eastern Ocean (980, 420)
-  const atMapDx = x - RUINED_ATLANTIS_POS.x;
-  const atMapDz = z - RUINED_ATLANTIS_POS.z;
-  const atMapDist = Math.hypot(atMapDx, atMapDz);
-  if (
-    atMapDist <= RUINED_ATLANTIS_POS.outerRingRadius + 16.0 ||
-    (x >= RUINED_ATLANTIS_POS.dockX - 2.0 && x <= RUINED_ATLANTIS_POS.x && Math.abs(atMapDz) <= 5.8)
-  ) {
-    if (atMapDist <= 7.5) {
-      return [38, 224, 238]; // Glowing Cyan Boss Seal Core & Poseidon Statue
-    }
-    if (Math.abs(atMapDist - 19.5) <= 2.0 || Math.abs(atMapDist - 31.0) <= 2.2) {
-      return [224, 182, 74]; // Concentric Orichalcum Gold Rings
-    }
-    if (atMapDist <= RUINED_ATLANTIS_POS.innerArenaRadius) {
-      return [212, 228, 234]; // Central Boss Arena Marble Sanctuary
-    }
-    if (
-      (x >= RUINED_ATLANTIS_POS.dockX - 1.5 && x <= RUINED_ATLANTIS_POS.x - 30.0 && Math.abs(atMapDz) <= 5.0) ||
-      (atMapDist <= RUINED_ATLANTIS_POS.outerRingRadius + 3.0 &&
-        (Math.abs(atMapDx) <= 4.0 || Math.abs(atMapDz) <= 4.0))
-    ) {
-      return [198, 216, 224]; // Western Ship Dock & Radial Marble Causeways
-    }
-    if (
-      atMapDist >= RUINED_ATLANTIS_POS.outerRingRadius - 5.0 &&
-      atMapDist <= RUINED_ATLANTIS_POS.outerRingRadius + 5.0
-    ) {
-      return [176, 204, 214]; // Above-water Outer Ring Colonnade & Aqueduct Ruins
-    }
-    return [44, 194, 208]; // Luminous Bioluminescent Turquoise Atlantis Lagoon
+  // Deep-Sea Atlantis Concentric Colosseum, Force-Dome, Viaducts & Districts at (980, 420)
+  const atlantisMapRgb = atlantisMinimapColorAt(x, z);
+  if (atlantisMapRgb !== null) {
+    return atlantisMapRgb;
   }
 
   // Nordic Frost Giant Shrine & Geothermal Hot Springs at (-320, -290)

@@ -47,6 +47,8 @@ import {
   DRAGON_REALM_SCORCHED_ZONES,
   DRAGON_REALM_LAVA_VENTS,
   isInsideDragonRealm,
+  ASTRAL_CITADEL_POS,
+  AURELIAN_ABBEY_POS,
 } from '../world/domain/landmarksRegistry';
 
 /**
@@ -122,6 +124,8 @@ const WORLD_MAP_LANDMARKS: readonly IWorldMapLandmarkPin[] = [
   { id: 'croc_lagoon', label: 'Crocodile River Bend', x: CROCODILE_RIVER_BEND_POS.x, z: CROCODILE_RIVER_BEND_POS.z, color: '#22c55e' },
   { id: 'bear_cave', label: 'Bear Mountain Caves', x: BEAR_MOUNTAIN_CAVES[0].x, z: BEAR_MOUNTAIN_CAVES[0].z, color: '#d97706' },
   { id: 'dragon_mirror_shrine', label: 'Dragon Mirror Gate', x: DRAGON_PORTAL_SHRINE_POS.x, z: DRAGON_PORTAL_SHRINE_POS.z, color: '#a855f7' },
+  { id: 'astral_citadel', label: 'Aetherwatch Citadel & Observatory', x: ASTRAL_CITADEL_POS.x, z: ASTRAL_CITADEL_POS.z, color: '#38bdf8' },
+  { id: 'aurelian_abbey', label: 'Aurelian Sea-Abbey & Nymphaeum', x: AURELIAN_ABBEY_POS.x, z: AURELIAN_ABBEY_POS.z, color: '#f59e0b' },
 ];
 
 const UNDERGROUND_MINE_LANDMARKS: readonly IWorldMapLandmarkPin[] = [

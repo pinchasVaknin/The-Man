@@ -18,6 +18,13 @@ import {
   CHINESE_FORTRESS_POS,
   SOUTHEAST_HARBOR_POS,
   SOUTHERN_MINE_POS,
+  ASTRAL_CITADEL_POS,
+  ASTRAL_VAULT_GATE_BOX,
+  isAstralVaultUnlocked,
+  AURELIAN_ABBEY_POS,
+  ABBEY_VAULT_GATE_BOX,
+  isAbbeyVaultUnlocked,
+  aurelianAbbeyBridgeHeightAt,
   getObstacleColliderMetrics,
   groundHeightAt,
 } from '../terrainMath';
@@ -137,7 +144,7 @@ export function buildColliderDebugWireframes(
     const d = FORTRESS_DOORS[i];
     const cx = (d.minX + d.maxX) * 0.5;
     const cz = (d.minZ + d.maxZ) * 0.5;
-    const minY = groundHeightAt(cx, cz);
+    const minY = d.y ?? groundHeightAt(cx, cz);
     const maxY = minY + 3.6;
     const w = Math.max(0.12, d.maxX - d.minX);
     const h = Math.max(0.2, maxY - minY);
@@ -147,6 +154,40 @@ export function buildColliderDebugWireframes(
     mesh.scale.set(w, h, depth);
     group.add(mesh);
   }
+
+  // 2b. Aetherwatch Citadel dynamic Sanctuary Vault Gate (Cyan while locked)
+  const vaultW = Math.max(0.12, ASTRAL_VAULT_GATE_BOX.maxX - ASTRAL_VAULT_GATE_BOX.minX);
+  const vaultH = Math.max(
+    0.2,
+    (ASTRAL_VAULT_GATE_BOX.maxY ?? ASTRAL_CITADEL_POS.rotundaFloorY + 4.2) -
+      (ASTRAL_VAULT_GATE_BOX.minY ?? ASTRAL_CITADEL_POS.rotundaFloorY)
+  );
+  const vaultD = Math.max(0.12, ASTRAL_VAULT_GATE_BOX.maxZ - ASTRAL_VAULT_GATE_BOX.minZ);
+  const astralVaultGateMesh = new THREE.Mesh(unitBoxGeo, doorWireMat);
+  astralVaultGateMesh.position.set(
+    (ASTRAL_VAULT_GATE_BOX.minX + ASTRAL_VAULT_GATE_BOX.maxX) * 0.5,
+    (ASTRAL_VAULT_GATE_BOX.minY ?? ASTRAL_CITADEL_POS.rotundaFloorY) + vaultH * 0.5,
+    (ASTRAL_VAULT_GATE_BOX.minZ + ASTRAL_VAULT_GATE_BOX.maxZ) * 0.5
+  );
+  astralVaultGateMesh.scale.set(vaultW, vaultH, vaultD);
+  group.add(astralVaultGateMesh);
+
+  // 2c. Aurelian Sea-Abbey dynamic Tide-Vault Gate (Cyan while locked)
+  const abbeyVaultW = Math.max(0.12, ABBEY_VAULT_GATE_BOX.maxX - ABBEY_VAULT_GATE_BOX.minX);
+  const abbeyVaultH = Math.max(
+    0.2,
+    (ABBEY_VAULT_GATE_BOX.maxY ?? AURELIAN_ABBEY_POS.naveFloorY + 4.8) -
+      (ABBEY_VAULT_GATE_BOX.minY ?? AURELIAN_ABBEY_POS.naveFloorY)
+  );
+  const abbeyVaultD = Math.max(0.12, ABBEY_VAULT_GATE_BOX.maxZ - ABBEY_VAULT_GATE_BOX.minZ);
+  const abbeyVaultGateMesh = new THREE.Mesh(unitBoxGeo, doorWireMat);
+  abbeyVaultGateMesh.position.set(
+    (ABBEY_VAULT_GATE_BOX.minX + ABBEY_VAULT_GATE_BOX.maxX) * 0.5,
+    (ABBEY_VAULT_GATE_BOX.minY ?? AURELIAN_ABBEY_POS.naveFloorY) + abbeyVaultH * 0.5,
+    (ABBEY_VAULT_GATE_BOX.minZ + ABBEY_VAULT_GATE_BOX.maxZ) * 0.5
+  );
+  abbeyVaultGateMesh.scale.set(abbeyVaultW, abbeyVaultH, abbeyVaultD);
+  group.add(abbeyVaultGateMesh);
 
   // 3. HILL_WATCHTOWERS walls: the same local walls the physics blocks on (lower deck, and upper deck)
   for (const tw of HILL_WATCHTOWERS) {
@@ -360,6 +401,8 @@ export function buildColliderDebugWireframes(
     if (hitboxesDirty) {
       refreshOverriddenWireframes();
     }
+    astralVaultGateMesh.visible = !isAstralVaultUnlocked();
+    abbeyVaultGateMesh.visible = !isAbbeyVaultUnlocked();
     const activeShip = getActiveSailableShip();
     sailableShipDebugGroup.visible = activeShip.spawned;
     if (activeShip.spawned) {
@@ -399,6 +442,76 @@ export function buildColliderDebugWireframes(
   addSlopeRampWireframe(mx - 7.0, mx + 7.0, mz + 172.0, mz + 192.0, -27.35, moriaY);
   // Great Bridge across the Deep Chasm (lx: -3.5..3.5, lz: 204..294)
   addSlopeRampWireframe(mx - 3.5, mx + 3.5, mz + 204.0, mz + 294.0, moriaY, moriaY);
+
+  // Aetherwatch Citadel Arched Viaduct Bridge & Twin Ceremonial Staircases
+  {
+    const bridgeSegs = 6;
+    const z0 = ASTRAL_CITADEL_POS.bridgeStartZ;
+    const z1 = ASTRAL_CITADEL_POS.bridgeEndZ;
+    const bMinX = ASTRAL_CITADEL_POS.x - ASTRAL_CITADEL_POS.bridgeHalfW;
+    const bMaxX = ASTRAL_CITADEL_POS.x + ASTRAL_CITADEL_POS.bridgeHalfW;
+    const dz = (z1 - z0) / bridgeSegs;
+    for (let i = 0; i < bridgeSegs; i++) {
+      const tA = i / bridgeSegs;
+      const tB = (i + 1) / bridgeSegs;
+      const zA = z0 + i * dz;
+      const zB = zA + dz;
+      const yA =
+        ASTRAL_CITADEL_POS.approachY +
+        tA * (ASTRAL_CITADEL_POS.courtyardY - ASTRAL_CITADEL_POS.approachY) +
+        Math.sin(Math.PI * tA) * ASTRAL_CITADEL_POS.bridgeCrownLift;
+      const yB =
+        ASTRAL_CITADEL_POS.approachY +
+        tB * (ASTRAL_CITADEL_POS.courtyardY - ASTRAL_CITADEL_POS.approachY) +
+        Math.sin(Math.PI * tB) * ASTRAL_CITADEL_POS.bridgeCrownLift;
+      addSlopeRampWireframe(bMinX, bMaxX, zB, zA, yB, yA);
+    }
+    addSlopeRampWireframe(
+      ASTRAL_CITADEL_POS.westStairMinX,
+      ASTRAL_CITADEL_POS.westStairMaxX,
+      ASTRAL_CITADEL_POS.stairTopZ,
+      ASTRAL_CITADEL_POS.stairFootZ,
+      ASTRAL_CITADEL_POS.upperGalleryY,
+      ASTRAL_CITADEL_POS.courtyardY
+    );
+    addSlopeRampWireframe(
+      ASTRAL_CITADEL_POS.eastStairMinX,
+      ASTRAL_CITADEL_POS.eastStairMaxX,
+      ASTRAL_CITADEL_POS.stairTopZ,
+      ASTRAL_CITADEL_POS.stairFootZ,
+      ASTRAL_CITADEL_POS.upperGalleryY,
+      ASTRAL_CITADEL_POS.courtyardY
+    );
+  }
+
+  // Aurelian Sea-Abbey Sea-Viaduct Bridge, Coastal Stairs, Rampart Stair & Grand Degre Stair
+  {
+    const P = AURELIAN_ABBEY_POS;
+    const bridgeSegs = 8;
+    const dxB = (P.bridgeEndX - P.bridgeStartX) / bridgeSegs;
+    for (let i = 0; i < bridgeSegs; i++) {
+      const xA = P.bridgeStartX + i * dxB;
+      const xB = xA + dxB;
+      const yA = aurelianAbbeyBridgeHeightAt(xA) ?? P.courtyardY;
+      const yB = aurelianAbbeyBridgeHeightAt(xB) ?? P.courtyardY;
+      const segGeo = new THREE.BoxGeometry(Math.hypot(dxB, yB - yA), 0.14, P.bridgeHalfW * 2);
+      disposableGeometries.push(segGeo);
+      const mesh = new THREE.Mesh(segGeo, walkableRampWireMat);
+      mesh.position.set((xA + xB) * 0.5, (yA + yB) * 0.5, P.z);
+      mesh.rotation.z = Math.atan2(yB - yA, dxB);
+      group.add(mesh);
+    }
+    addSlopeRampWireframe(P.coastalStairMinX, P.coastalStairMaxX, P.coastalStairTopZ, P.coastalStairFootZ, P.courtyardY, P.nymphaeumY);
+    addSlopeRampWireframe(P.quayStairXMin, P.quayStairXMax, P.quayStairTopZ, P.quayStairFootZ, P.nymphaeumY, P.quayY);
+    addSlopeRampWireframe(P.rampartStairXMin, P.rampartStairXMax, P.rampartStairTopZ, P.rampartStairFootZ, P.rampartY, P.courtyardY);
+    const gdLen = Math.hypot(P.grandDegreMaxX - P.grandDegreMinX, P.cloisterY - P.courtyardY);
+    const gdGeo = new THREE.BoxGeometry(gdLen, 0.14, P.grandDegreMaxZ - P.grandDegreMinZ);
+    disposableGeometries.push(gdGeo);
+    const gdMesh = new THREE.Mesh(gdGeo, walkableRampWireMat);
+    gdMesh.position.set((P.grandDegreMinX + P.grandDegreMaxX) * 0.5, (P.courtyardY + P.cloisterY) * 0.5, P.z);
+    gdMesh.rotation.z = Math.atan2(P.cloisterY - P.courtyardY, P.grandDegreMaxX - P.grandDegreMinX);
+    group.add(gdMesh);
+  }
 
   scene.add(group);
 

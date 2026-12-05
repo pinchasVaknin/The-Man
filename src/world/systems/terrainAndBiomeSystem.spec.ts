@@ -239,10 +239,10 @@ test('ruinedAtlantisAndSailableShip_WhenEvaluatedAndSailed_ShouldProvideFlatBoss
   assert.equal(arenaWalkable.surface, 'bridge');
   assert.equal(arenaWalkable.height, RUINED_ATLANTIS_POS.arenaFloorY);
 
-  // 2. Ruined Atlantis Western Ship Mooring Dock at (dockX + 6, dockZ) is walkable at y = 2.15m
+  // 2. Ruined Atlantis Surface Wayfinder Dock at (dockX + 6, dockZ) is walkable at y = 2.15m
   const dockWalkable = walkableHeightAt(RUINED_ATLANTIS_POS.dockX + 6.0, RUINED_ATLANTIS_POS.dockZ);
   assert.equal(dockWalkable.surface, 'bridge');
-  assert.equal(dockWalkable.height, RUINED_ATLANTIS_POS.arenaFloorY);
+  assert.equal(dockWalkable.height, RUINED_ATLANTIS_POS.dockY);
 
   // 3. Sailable Ship deck at its initial harbor mooring (278, 282) is walkable at y = 2.85m
   const shipDeckH = sailableShipDeckHeightAt(
@@ -330,13 +330,13 @@ test('ruinedAtlantisAndSailableShip_WhenEvaluatedAndSailed_ShouldProvideFlatBoss
     'Both onboard horse and onboard animal must move across the ocean with the ship'
   );
 
-  // 5. Docking near Ruined Atlantis Western Dock disembarks onto the Atlantis stone dock
+  // 5. Docking near Atlantis Surface Wayfinder Dock disembarks onto the stone dock (y = 2.15m)
   ship.x = RUINED_ATLANTIS_POS.dockX - 6.0;
   ship.z = RUINED_ATLANTIS_POS.dockZ;
   const disembark = findSailableShipDisembarkPoint(ship);
   assert.equal(disembark.x, RUINED_ATLANTIS_POS.dockX + 3.0);
   assert.equal(disembark.z, RUINED_ATLANTIS_POS.dockZ);
-  assert.equal(disembark.y, RUINED_ATLANTIS_POS.arenaFloorY);
+  assert.equal(disembark.y, RUINED_ATLANTIS_POS.dockY);
 
   resetSailableShipState();
 });

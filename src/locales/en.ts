@@ -664,7 +664,12 @@ export const en = {
     "harbor_warehouse": "Harbor Warehouse",
     "galleon_cabin": "Galleon Captain's Cabin",
     "oasis_observatory": "Oasis Observatory",
-    "oasis_silk_pavilion": "Oasis Pavilion"
+    "oasis_silk_pavilion": "Oasis Pavilion",
+    "astral_citadel_gate": "Aetherwatch Citadel Gate",
+    "astral_lodge_door": "Astronomer's Lodge",
+    "abbey_seagate_door": "Aurelian Sea-Gate Portcullis",
+    "abbey_scriptorium_door": "Coastal Scriptorium",
+    "abbey_nave_door": "High Abbey Nave"
   },
   "weather": {
     "clear_clouds": "Clear Sky",
@@ -734,7 +739,15 @@ export const en = {
     "storm_island": "Storm Island",
     "forgotten_airship": "Forgotten Airship",
     "hidden_isle": "Hidden Isle",
-    "dragon_mirror_shrine": "Dragon Mirror Gate"
+    "dragon_mirror_shrine": "Dragon Mirror Gate",
+    "astral_citadel": "Aetherwatch Citadel",
+    "astral_telescope_vista": "Imperial Skyline",
+    "astral_target_south": "Citadel Range — South Target",
+    "astral_target_center": "Citadel Range — Center Target",
+    "astral_target_north": "Citadel Range — North Target",
+    "astral_observatory_deck": "Observatory Summit Deck",
+    "abbey_belltower_deck": "Carillon Bell-Spire Deck",
+    "abbey_telescope_vista": "Eastern Sea & Floating Isles"
   },
   "interactions": {
     "equipped_label": "[Equipped]",
@@ -1111,6 +1124,16 @@ export const en = {
     "wind_cores_counter": "Wind Cores {active}/{total}",
     "enter_dragon_realm": "Pass inside the Mirror Gate to enter Dragon Realm",
     "return_from_dragon_realm": "Walk inside the Mirror Gate to return",
+    "astral_turn_west_dial": "Turn the Courtyard Meridian Dial",
+    "astral_turn_solstice_dial": "Turn the West Gallery Solstice Dial",
+    "astral_turn_zenith_dial": "Turn the East Gallery Zenith Dial",
+    "astral_dial_turned": "Meridian Dial aligned to notch {step}/6",
+    "astral_vault_unlocked": "All three Meridian Dials resonate — the Sanctuary Vault Gate slides open!",
+    "abbey_chime_nymphaeum": "Ring Nymphaeum Tide-Carillon",
+    "abbey_chime_rampart": "Ring Sea-Wall Bastion Carillon",
+    "abbey_chime_cloister": "Ring Hanging Cloister Carillon",
+    "abbey_carillon_rung": "Tidal Carillon tuned to resonance tone {tone}/3",
+    "abbey_vault_unlocked": "All three Tidal Carillons chime as one — the Tide-Vault Gate sinks into the apse!",
     "toggle_on": "On (F3)",
     "toggle_off": "Off (F3)"
   },
@@ -1180,7 +1203,9 @@ export const en = {
     "farm_east": "East Farmhouse Bed",
     "captain": "Captain's Bed",
     "stone_house": "Stone House Bed",
-    "sleeping_bag": "Sleeping Bag"
+    "sleeping_bag": "Sleeping Bag",
+    "astral_lodge": "Astronomer's Observatory Bed",
+    "abbey_scriptorium": "Abbey Archivist's Bed"
   },
   "lab": {
     "categories": {

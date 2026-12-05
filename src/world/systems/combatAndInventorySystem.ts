@@ -12,6 +12,7 @@ import { Result } from '../../core/Result';
 import { isInsideSkyboundRegion } from '../domain/landmarks/skyboundIsles/skyboundLayout';
 import { strikeCrystalDeposit } from '../domain/landmarks/skyboundIsles/skyCrystalMining';
 import { hitButterflyNear } from './butterflyWildlifeSystem';
+import { checkArrowHitAtlantisBoss, checkSwordHitAtlantisBoss } from './atlantisBossSystem';
 import {
   INVENTORY_ITEM_MAP,
   DEFAULT_STARTER_OWNED_ITEM_IDS,
@@ -37,7 +38,11 @@ import {
   getNearbySolidBuildingBoxes,
   ARCHERY_TARGETS,
   HOT_SPRING_ARCHERY_TARGETS,
+  ASTRAL_ARCHERY_TARGETS,
+  ABBEY_ARCHERY_TARGETS,
   ARCHERY_TARGET_DIMENSIONS,
+  closedAstralVaultGates,
+  closedAbbeyVaultGates,
   MARKET_STALL_LOCATIONS,
   findNearestMarketStall,
   getMarketStallCatalogItems,
@@ -191,7 +196,7 @@ export class SpatialHashGrid2D<T> {
 
 /** Precomputed spatial grid for archery targets. */
 export const ARCHERY_TARGETS_SPATIAL_GRID = new SpatialHashGrid2D<IArcheryTargetDef>(32);
-for (const tgt of [...ARCHERY_TARGETS, ...HOT_SPRING_ARCHERY_TARGETS]) {
+for (const tgt of [...ARCHERY_TARGETS, ...HOT_SPRING_ARCHERY_TARGETS, ...ASTRAL_ARCHERY_TARGETS, ...ABBEY_ARCHERY_TARGETS]) {
   const r = tgt.bullseyeRadius + 1.0;
   ARCHERY_TARGETS_SPATIAL_GRID.insert(tgt, tgt.x - r, tgt.x + r, tgt.z - r, tgt.z + r);
 }
@@ -1461,6 +1466,34 @@ export function evaluateSwordStrikeWindowHit(
       };
     }
 
+    const hitAtlantisBoss = checkSwordHitAtlantisBoss(
+      sx,
+      sy,
+      sz,
+      strikeDamage,
+      isHeavy
+    );
+    if (hitAtlantisBoss) {
+      state.lastSwordHitPoint = { x: sx, y: sy, z: sz, age: 0, kind: 'target' };
+      state.lastArrowHitTarget = 'atlantis_boss';
+      state.swordHitStopTimer = 0.05;
+      awardSkillXp(state, 'swordsmanship', hitAtlantisBoss.defeatedNow ? 150 : 22);
+      if (hitAtlantisBoss.defeatedNow) {
+        state.lastLootNotification = {
+          text: hitAtlantisBoss.statusMessage,
+          timer: 5.5,
+        };
+      }
+      return {
+        comboIndex,
+        isHeavy,
+        hitKind: 'target',
+        hitTarget: null,
+        killedAnimal: hitAtlantisBoss.defeatedNow,
+        hitAnySurface: true,
+      };
+    }
+
     const spireHit = damageSkeletonDragonBonePillarAt(
       sx,
       sy,
@@ -2131,6 +2164,28 @@ export function stepArrowsPhysics(
             break;
           }
 
+          const hitAtlantisBossArrow =
+            checkArrowHitAtlantisBoss(
+              (prevX + arr.x) * 0.5,
+              (prevY + arr.y) * 0.5,
+              (prevZ + arr.z) * 0.5,
+              arrowDmg
+            ) ?? checkArrowHitAtlantisBoss(arr.x, arr.y, arr.z, arrowDmg);
+          if (hitAtlantisBossArrow) {
+            arr.stuck = true;
+            arr.vx = 0;
+            arr.vy = 0;
+            arr.vz = 0;
+            arr.hitKind = 'obstacle';
+            arr.hitTargetId = 'atlantis_boss';
+            arr.trail.push({ x: arr.x, y: arr.y, z: arr.z, age: 0 });
+            killedAnimal = hitAtlantisBossArrow.defeatedNow;
+            statusMessage = hitAtlantisBossArrow.statusMessage;
+            hitAnySurface = true;
+            struck = true;
+            break;
+          }
+
           const spireArrowHit =
             damageSkeletonDragonBonePillarAt(
               (prevX + arr.x) * 0.5,
@@ -2300,7 +2355,7 @@ export function stepArrowsPhysics(
           const nearbyBoxes = getNearbySolidBuildingBoxes(arr.x, arr.z);
           for (let b = 0; b < nearbyBoxes.length; b++) {
             const box = nearbyBoxes[b];
-            if (box.id.startsWith('fortress-archery-target-')) continue;
+            if (box.id.startsWith('fortress-archery-target-') || box.id.startsWith('astral-archery-target-') || box.id.startsWith('abbey-archery-target-')) continue;
             if (pointInsideSolidBuildingBox(arr.x, arr.z, 0.04, box)) {
               if (box.minY !== undefined && arr.y < box.minY) continue;
               if (box.maxY !== undefined && arr.y > box.maxY) continue;
@@ -2319,6 +2374,25 @@ export function stepArrowsPhysics(
               hitAnySurface = true;
               struck = true;
               break;
+            }
+          }
+          if (!struck) {
+            const vaultGates = [...closedAstralVaultGates(), ...closedAbbeyVaultGates()];
+            for (let g = 0; g < vaultGates.length; g++) {
+              const gate = vaultGates[g];
+              if (pointInsideSolidBuildingBox(arr.x, arr.z, 0.04, gate)) {
+                if (gate.minY !== undefined && arr.y < gate.minY) continue;
+                if (gate.maxY !== undefined && arr.y > gate.maxY) continue;
+                arr.stuck = true;
+                arr.vx = 0;
+                arr.vy = 0;
+                arr.vz = 0;
+                arr.hitKind = 'building';
+                arr.trail.push({ x: arr.x, y: arr.y, z: arr.z, age: 0 });
+                hitAnySurface = true;
+                struck = true;
+                break;
+              }
             }
           }
           if (struck) break;

@@ -44,6 +44,7 @@ import {
   groundHeightAt,
   walkableHeightValueAt,
   getWaterSurfaceHeightAt,
+  isInsideAtlantisBasin,
   isPositionUnderRoof,
   findNearestFortressDoor,
   findNearestBed,
@@ -408,8 +409,13 @@ export function createRenderFrame(ctx: IRenderFrameContext): (frameDt: number, n
         renderPlayer.y
       );
       if (camWaterY !== null && camera.position.y < camWaterY + 0.05) {
-        fog.color.setHex(0x0c4a6e);
-        fog.density = 0.038;
+        if (isInsideAtlantisBasin(camera.position.x, camera.position.z)) {
+          fog.color.setHex(0x0a5d8f);
+          fog.density = 0.0056;
+        } else {
+          fog.color.setHex(0x0c4a6e);
+          fog.density = 0.038;
+        }
       }
 
       const easedFov = easeFovToward(camera.fov, computeTargetFov(cameraRig, renderPlayer), frameDt);

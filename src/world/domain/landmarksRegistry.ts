@@ -491,3 +491,132 @@ export {
   DRAGON_REALM_COLLIDER_BOXES,
 } from './landmarks/dragonRealm/dragonRealmWorld';
 // #endregion
+
+// ======================== AETHERWATCH CITADEL ======================== \\
+// #region Aetherwatch Citadel
+export {
+  ASTRAL_CITADEL_POS,
+  HOTSPRING_TO_CITADEL_WAYPOINTS,
+  ASTRAL_TRAIL_CAIRNS,
+  ASTRAL_CITADEL_DOORS,
+  ASTRAL_CITADEL_LADDER,
+  ASTRAL_CITADEL_DIALS,
+  ASTRAL_SUMMIT_TELESCOPE,
+  ASTRAL_CITADEL_BEDS,
+  ASTRAL_CITADEL_CHESTS,
+  ASTRAL_ARCHERY_TARGETS,
+  ASTRAL_CITADEL_STATUES,
+  ASTRAL_GARDEN_TREES,
+  ASTRAL_LANTERN_PYLONS,
+  type IAstralDialDef,
+  type IAstralStatueSpot,
+} from './landmarks/astralCitadel/astralCitadelLayout';
+export {
+  ASTRAL_CITADEL_SOLID_BOXES,
+  ASTRAL_VAULT_GATE_BOX,
+} from './landmarks/astralCitadel/astralCitadelColliders';
+export {
+  ASTRAL_DIAL_STEPS,
+  ASTRAL_DIAL_SOLUTION,
+  createInitialAstralPuzzleState,
+  getAstralCitadelPuzzleState,
+  resetAstralCitadelPuzzles,
+  isAstralVaultUnlocked,
+  exportAstralCitadelPuzzleState,
+  importAstralCitadelPuzzleState,
+  findNearestAstralDial,
+  activateAstralDial,
+  closedAstralVaultGates,
+  type IAstralCitadelPuzzleState,
+  type IAstralDialActivationResult,
+} from './landmarks/astralCitadel/astralCitadelPuzzles';
+export {
+  hotspringToCitadelTrailInfoAt,
+  astralCitadelBridgeHeightAt,
+  astralCitadelTerrainHeightAt,
+  astralCitadelWaterSurfaceAt,
+  astralCitadelWalkableHeightAt,
+  astralCitadelRoofHeightAt,
+  astralCitadelMinimapColorAt,
+} from './landmarks/astralCitadel/astralCitadelSurface';
+// #endregion
+
+// ======================== AURELIAN SEA-ABBEY & NYMPHAEUM ======================== \\
+// #region Aurelian Sea-Abbey
+export {
+  AURELIAN_ABBEY_POS,
+  HILL_TO_ABBEY_WAYPOINTS,
+  ABBEY_TRAIL_CAIRNS,
+  AURELIAN_ABBEY_DOORS,
+  AURELIAN_ABBEY_LADDER,
+  AURELIAN_ABBEY_CARILLONS,
+  ABBEY_SUMMIT_TELESCOPE,
+  AURELIAN_ABBEY_BEDS,
+  AURELIAN_ABBEY_CHESTS,
+  ABBEY_ARCHERY_TARGETS,
+  AURELIAN_ABBEY_STATUES,
+  ABBEY_GARDEN_TREES,
+  ABBEY_LANTERN_PYLONS,
+  type IAbbeyCarillonDef,
+  type IAbbeyStatueSpot,
+} from './landmarks/aurelianAbbey/aurelianAbbeyLayout';
+export {
+  AURELIAN_ABBEY_SOLID_BOXES,
+  ABBEY_VAULT_GATE_BOX,
+} from './landmarks/aurelianAbbey/aurelianAbbeyColliders';
+export {
+  ABBEY_CARILLON_NOTES,
+  ABBEY_CARILLON_SOLUTION,
+  createInitialAbbeyPuzzleState,
+  getAbbeySanctumPuzzleState,
+  resetAbbeySanctumPuzzles,
+  isAbbeyVaultUnlocked,
+  exportAbbeySanctumPuzzleState,
+  importAbbeySanctumPuzzleState,
+  findNearestAbbeyCarillon,
+  activateAbbeyCarillon,
+  closedAbbeyVaultGates,
+  type IAbbeySanctumPuzzleState,
+  type IAbbeyCarillonActivationResult,
+} from './landmarks/aurelianAbbey/aurelianAbbeyPuzzles';
+export {
+  hillToAbbeyTrailInfoAt,
+  aurelianAbbeyBridgeHeightAt,
+  aurelianAbbeyTerrainHeightAt,
+  aurelianAbbeyWaterSurfaceAt,
+  aurelianAbbeyWalkableHeightAt,
+  aurelianAbbeyRoofHeightAt,
+  isInsideAurelianAbbeyNoSnowZone,
+  aurelianAbbeyMinimapColorAt,
+} from './landmarks/aurelianAbbey/aurelianAbbeySurface';
+// #endregion
+
+// ======================== DEEP-SEA ATLANTIS ======================== \\
+// #region Deep-Sea Atlantis
+export {
+  ATLANTIS_THRONE_DAIS,
+  ATLANTIS_POSEIDON_STATUE_POS,
+  ATLANTIS_NORTH_CITADEL_POS,
+  ATLANTIS_PALACE_DISTRICTS,
+  ATLANTIS_REEF_PEAKS,
+  ATLANTIS_CHESTS,
+} from './landmarks/atlantis/atlantisLayout';
+export {
+  ATLANTIS_SOLID_BOXES,
+} from './landmarks/atlantis/atlantisColliders';
+export {
+  isInsideAtlantisBasin,
+  atlantisDomeCeilingYAt,
+  isInsideAtlantisDryDome,
+  isInsideAtlantisSubmergedZone,
+  atlantisTerrainHeightAt,
+  atlantisWaterSurfaceAt,
+  atlantisWalkableHeightAt,
+  atlantisMinimapColorAt,
+} from './landmarks/atlantis/atlantisSurface';
+export {
+  isAtlantisBossDefeated,
+  setAtlantisBossDefeated,
+} from './landmarks/atlantis/atlantisProgress';
+// #endregion
+

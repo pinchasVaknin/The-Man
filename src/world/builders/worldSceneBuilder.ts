@@ -110,7 +110,7 @@ export async function createWorldScene(
     68,
     (container.clientWidth || window.innerWidth) / (container.clientHeight || window.innerHeight),
     0.12,
-    360
+    460
   );
 
   // 4. Physical Sky & Sun/Moon Disc

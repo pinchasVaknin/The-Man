@@ -11,7 +11,6 @@ import * as THREE from 'three';
 import {
   CHINESE_FORTRESS_POS,
   FORTRESS_Z_OFFSET,
-  ATLANTIS_DEAD_KING_STATUE_POS,
   RUINED_ATLANTIS_POS,
   SAILABLE_SHIP_INITIAL_POS,
   NORDIC_FROST_SHRINE_POS,
@@ -39,12 +38,10 @@ import {
   type IArcheryTargetModelAsset,
 } from '../equipment/archeryTargetAssets';
 import { registerWoodenDummy, spawnTempleMonk } from '../../systems/monkTempleSystem';
-import { createStatueModelInstance, loadStatueModel } from '../statues/statueAssets';
 import { createShipModelInstance, loadShipModel } from '../vehicles/shipAssets';
 import type { IWorldModelBuildContext } from '../types';
 
 export interface IAtlantisAndShipHandles {
-  atlantisGroup: THREE.Group;
   sailableShipGroup: THREE.Group;
   updateAtlantisAndShip: (elapsedTime: number, playerX: number, playerZ: number, alpha?: number) => void;
 }
@@ -69,30 +66,8 @@ export function buildAtlantisAndShipModels(ctx: IWorldModelBuildContext): IAtlan
   } = archAssets!;
 
   // ============================================================================
-  // 1. SHARED ATLANTEAN & SHIP MATERIALS (Sea-Veined Marble, Orichalcum Gold & Ship Timber)
+  // 1. SHARED SHIP & SANCTUARY MATERIALS (Orichalcum Gold, Biolum Crystal & Ship Timber)
   // ============================================================================
-  const atlanteanMarbleMat = new THREE.MeshStandardMaterial({
-    color: 0xdbeafe,
-    map: textures.rockAlbedo,
-    bumpMap: textures.rockBump,
-    bumpScale: 0.03,
-    roughness: 0.4,
-    metalness: 0.08,
-  });
-  const atlanteanTealStoneMat = new THREE.MeshStandardMaterial({
-    color: 0x155e75,
-    map: textures.rockAlbedo,
-    bumpMap: textures.rockBump,
-    bumpScale: 0.04,
-    roughness: 0.5,
-    metalness: 0.18,
-  });
-  const reefShelfMat = new THREE.MeshStandardMaterial({
-    color: 0x0f4c5c,
-    map: textures.rockAlbedo,
-    roughness: 0.78,
-    metalness: 0.06,
-  });
   const shipHullWoodMat = new THREE.MeshStandardMaterial({
     color: 0x451a03,
     map: textures.timberAlbedo,
@@ -142,17 +117,10 @@ export function buildAtlantisAndShipModels(ctx: IWorldModelBuildContext): IAtlan
     opacity: 0.62,
     side: THREE.DoubleSide,
   });
-  const atlantisShoreFoamMat = new THREE.MeshBasicMaterial({
-    color: 0xdbeafe,
-    transparent: true,
-    opacity: 0.42,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
+  const crystalObeliskGeo = new THREE.OctahedronGeometry(1.4, 0);
+  crystalObeliskGeo.scale(0.85, 2.45, 0.85);
+  disposableGeometries.push(crystalObeliskGeo);
   disposableMaterials.push(
-    atlanteanMarbleMat,
-    atlanteanTealStoneMat,
-    reefShelfMat,
     shipHullWoodMat,
     shipDeckPlankMat,
     hayStrawMat,
@@ -160,467 +128,8 @@ export function buildAtlantisAndShipModels(ctx: IWorldModelBuildContext): IAtlan
     orichalcumGoldMat,
     biolumCyanMat,
     sailCanvasMat,
-    wakeFoamMat,
-    atlantisShoreFoamMat
+    wakeFoamMat
   );
-
-  // ============================================================================
-  // 2. MONUMENTAL RUINED ATLANTIS CITADEL & POSEIDON BOSS SANCTUARY (980, 420)
-  // ============================================================================
-  const atlantisGroup = new THREE.Group();
-  atlantisGroup.position.set(RUINED_ATLANTIS_POS.x, 0, RUINED_ATLANTIS_POS.z);
-
-  const arenaY = RUINED_ATLANTIS_POS.arenaFloorY;
-
-  // 2A) Central Boss Arena Sanctuary Plaza rising directly from the turquoise ocean lagoon (r = 34.0m)
-  const arenaSlabGeo = new THREE.CylinderGeometry(34.2, 36.8, 3.6, 40);
-  const arenaInnerStepGeo = new THREE.CylinderGeometry(30.4, 30.9, 0.18, 40);
-  const orichalcumOuterRingGeo = new THREE.RingGeometry(29.8, 30.6, 48);
-  orichalcumOuterRingGeo.rotateX(-Math.PI / 2);
-  const cyanMidRingGeo = new THREE.RingGeometry(19.0, 19.8, 40);
-  cyanMidRingGeo.rotateX(-Math.PI / 2);
-  const cyanInnerRingGeo = new THREE.RingGeometry(7.4, 8.1, 32);
-  cyanInnerRingGeo.rotateX(-Math.PI / 2);
-  const radialRuneStripGeo = new THREE.BoxGeometry(0.54, 0.06, 22.0);
-  const centerSealPlinthGeo = new THREE.CylinderGeometry(4.8, 5.6, 0.45, 24);
-  const crystalObeliskGeo = new THREE.OctahedronGeometry(1.4, 0);
-  crystalObeliskGeo.scale(0.85, 2.45, 0.85);
-  const astrolabeRing1Geo = new THREE.TorusGeometry(4.2, 0.18, 10, 36);
-  const astrolabeRing2Geo = new THREE.TorusGeometry(3.0, 0.14, 10, 32);
-
-  disposableGeometries.push(
-    arenaSlabGeo,
-    arenaInnerStepGeo,
-    orichalcumOuterRingGeo,
-    cyanMidRingGeo,
-    cyanInnerRingGeo,
-    radialRuneStripGeo,
-    centerSealPlinthGeo,
-    crystalObeliskGeo,
-    astrolabeRing1Geo,
-    astrolabeRing2Geo
-  );
-
-  const arenaSlab = new THREE.Mesh(arenaSlabGeo, atlanteanMarbleMat);
-  arenaSlab.position.y = arenaY - 1.8;
-  arenaSlab.receiveShadow = !isSoftwareGl;
-  const arenaInnerStep = new THREE.Mesh(arenaInnerStepGeo, carvedMarbleMat);
-  arenaInnerStep.position.y = arenaY - 0.04;
-  const orichalcumOuterRing = new THREE.Mesh(orichalcumOuterRingGeo, orichalcumGoldMat);
-  orichalcumOuterRing.position.y = arenaY + 0.05;
-  const cyanMidRing = new THREE.Mesh(cyanMidRingGeo, biolumCyanMat);
-  cyanMidRing.position.y = arenaY + 0.055;
-  const cyanInnerRing = new THREE.Mesh(cyanInnerRingGeo, biolumCyanMat);
-  cyanInnerRing.position.y = arenaY + 0.06;
-  const centerSealPlinth = new THREE.Mesh(centerSealPlinthGeo, atlanteanTealStoneMat);
-  centerSealPlinth.position.y = arenaY + 0.22;
-
-  const arenaWaterFoamGeo = new THREE.RingGeometry(34.6, 36.8, 48);
-  arenaWaterFoamGeo.rotateX(-Math.PI / 2);
-  const dockSideFoamGeo = new THREE.PlaneGeometry(60.0, 1.35);
-  dockSideFoamGeo.rotateX(-Math.PI / 2);
-  const outerPlinthFoamGeo = new THREE.RingGeometry(5.9, 7.2, 20);
-  outerPlinthFoamGeo.rotateX(-Math.PI / 2);
-  disposableGeometries.push(arenaWaterFoamGeo, dockSideFoamGeo, outerPlinthFoamGeo);
-
-  const arenaWaterFoam = new THREE.Mesh(arenaWaterFoamGeo, atlantisShoreFoamMat);
-  arenaWaterFoam.position.y = 0.06;
-
-  atlantisGroup.add(
-    arenaSlab,
-    arenaWaterFoam,
-    arenaInnerStep,
-    orichalcumOuterRing,
-    cyanMidRing,
-    cyanInnerRing,
-    centerSealPlinth
-  );
-
-  for (let r = 0; r < 8; r++) {
-    const ang = (r / 8) * Math.PI * 2;
-    const runeStrip = new THREE.Mesh(
-      radialRuneStripGeo,
-      r % 2 === 0 ? biolumCyanMat : orichalcumGoldMat
-    );
-    runeStrip.position.set(Math.sin(ang) * 18.8, arenaY + 0.04, Math.cos(ang) * 18.8);
-    runeStrip.rotation.y = ang;
-    atlantisGroup.add(runeStrip);
-  }
-
-  // 2B) Colossal Central Crowned Poseidon Statue & Golden Trident Monolith
-  const poseidonStatueGroup = new THREE.Group();
-  poseidonStatueGroup.position.set(0, arenaY + 0.42, 0);
-  poseidonStatueGroup.rotation.y = -Math.PI / 2; // Facing West toward incoming ships
-
-  const statuePedestalGeo = new THREE.CylinderGeometry(2.6, 3.2, 1.8, 8);
-  const statueRobeGeo = new THREE.CylinderGeometry(1.15, 1.75, 3.2, 10);
-  const statueTorsoGeo = new THREE.BoxGeometry(2.3, 2.2, 1.35);
-  const statueHeadGeo = new THREE.CylinderGeometry(0.68, 0.62, 1.15, 10);
-  const statueCrownGeo = new THREE.CylinderGeometry(0.86, 0.7, 0.55, 8);
-  const tridentShaftGeo = new THREE.CylinderGeometry(0.14, 0.16, 8.8, 8);
-  const tridentCrossbarGeo = new THREE.BoxGeometry(1.85, 0.22, 0.22);
-  const tridentProngGeo = new THREE.ConeGeometry(0.22, 1.45, 6);
-
-  disposableGeometries.push(
-    statuePedestalGeo,
-    statueRobeGeo,
-    statueTorsoGeo,
-    statueHeadGeo,
-    statueCrownGeo,
-    tridentShaftGeo,
-    tridentCrossbarGeo,
-    tridentProngGeo
-  );
-
-  const sPed = new THREE.Mesh(statuePedestalGeo, atlanteanTealStoneMat);
-  sPed.position.y = 0.9;
-  const sRobe = new THREE.Mesh(statueRobeGeo, atlanteanMarbleMat);
-  sRobe.position.y = 3.3;
-  const sTorso = new THREE.Mesh(statueTorsoGeo, atlanteanMarbleMat);
-  sTorso.position.y = 5.6;
-  const sHead = new THREE.Mesh(statueHeadGeo, atlanteanMarbleMat);
-  sHead.position.y = 7.25;
-  const sCrown = new THREE.Mesh(statueCrownGeo, orichalcumGoldMat);
-  sCrown.position.y = 7.95;
-
-  // Giant Golden Trident held on the right side of the Poseidon Statue
-  const tridentGroup = new THREE.Group();
-  tridentGroup.position.set(1.75, 4.8, 0.35);
-  const tShaft = new THREE.Mesh(tridentShaftGeo, orichalcumGoldMat);
-  const tCross = new THREE.Mesh(tridentCrossbarGeo, orichalcumGoldMat);
-  tCross.position.y = 3.8;
-  tridentGroup.add(tShaft, tCross);
-  for (const px of [-0.78, 0, 0.78]) {
-    const prong = new THREE.Mesh(tridentProngGeo, px === 0 ? biolumCyanMat : orichalcumGoldMat);
-    prong.position.set(px, 4.6, 0);
-    tridentGroup.add(prong);
-  }
-  poseidonStatueGroup.scale.setScalar(1.36);
-  poseidonStatueGroup.add(sPed, sRobe, sTorso, sHead, sCrown, tridentGroup);
-  atlantisGroup.add(poseidonStatueGroup);
-
-  // 2B-2) Monumental Dead King Skeleton Statue on an Atlantean Stepped Pedestal (ded_king_skelton.glb)
-  const deadKingMonumentGroup = new THREE.Group();
-  deadKingMonumentGroup.name = 'atlantis-dead-king-monument';
-  deadKingMonumentGroup.position.set(
-    ATLANTIS_DEAD_KING_STATUE_POS.localX,
-    arenaY,
-    ATLANTIS_DEAD_KING_STATUE_POS.localZ
-  );
-
-  const dkBasePlinthGeo = new THREE.CylinderGeometry(3.8, 4.15, 0.48, 8);
-  const dkMidTierGeo = new THREE.CylinderGeometry(3.45, 3.7, 0.72, 8);
-  const dkGoldBandGeo = new THREE.CylinderGeometry(3.52, 3.52, 0.14, 8);
-  const dkTopCapGeo = new THREE.CylinderGeometry(3.38, 3.48, 0.24, 8);
-  const dkCornerPillarGeo = new THREE.CylinderGeometry(0.18, 0.22, 1.2, 6);
-  disposableGeometries.push(
-    dkBasePlinthGeo,
-    dkMidTierGeo,
-    dkGoldBandGeo,
-    dkTopCapGeo,
-    dkCornerPillarGeo
-  );
-
-  const dkBasePlinth = new THREE.Mesh(dkBasePlinthGeo, atlanteanTealStoneMat);
-  dkBasePlinth.position.y = 0.24;
-  dkBasePlinth.receiveShadow = !isSoftwareGl;
-  const dkMidTier = new THREE.Mesh(dkMidTierGeo, atlanteanMarbleMat);
-  dkMidTier.position.y = 0.48 + 0.36;
-  dkMidTier.castShadow = !isSoftwareGl;
-  dkMidTier.receiveShadow = !isSoftwareGl;
-  const dkGoldBand = new THREE.Mesh(dkGoldBandGeo, orichalcumGoldMat);
-  dkGoldBand.position.y = 1.15;
-  const dkTopCap = new THREE.Mesh(dkTopCapGeo, atlanteanTealStoneMat);
-  dkTopCap.position.y = ATLANTIS_DEAD_KING_STATUE_POS.pedestalHeight - 0.12;
-  dkTopCap.receiveShadow = !isSoftwareGl;
-  deadKingMonumentGroup.add(dkBasePlinth, dkMidTier, dkGoldBand, dkTopCap);
-
-  for (let c = 0; c < 4; c++) {
-    const cAng = (c / 4) * Math.PI * 2 + Math.PI / 4;
-    const cx = Math.cos(cAng) * 3.72;
-    const cz = Math.sin(cAng) * 3.72;
-    const pillar = new THREE.Mesh(dkCornerPillarGeo, atlanteanTealStoneMat);
-    pillar.position.set(cx, 0.6, cz);
-    const gem = new THREE.Mesh(crystalObeliskGeo, biolumCyanMat);
-    gem.scale.setScalar(0.18);
-    gem.position.set(cx, 1.38, cz);
-    deadKingMonumentGroup.add(pillar, gem);
-  }
-
-  const deadKingMountGroup = new THREE.Group();
-  deadKingMountGroup.name = 'atlantis-dead-king-statue-mount';
-  deadKingMountGroup.position.y = ATLANTIS_DEAD_KING_STATUE_POS.pedestalHeight;
-  deadKingMountGroup.rotation.y = ATLANTIS_DEAD_KING_STATUE_POS.facingYaw;
-  deadKingMonumentGroup.add(deadKingMountGroup);
-  atlantisGroup.add(deadKingMonumentGroup);
-
-  loadStatueModel('ded_king_skelton')
-    .then((asset) => {
-      if (!atlantisGroup.parent) return;
-      const statueInstance = createStatueModelInstance(asset, {
-        scale: ATLANTIS_DEAD_KING_STATUE_POS.statueScale,
-        castShadow: !isSoftwareGl,
-        receiveShadow: !isSoftwareGl,
-      });
-      deadKingMountGroup.add(statueInstance);
-    })
-    .catch((err: unknown) => {
-      ctx.logger.warn('Atlantis Dead King statue model could not be loaded', {
-        statueId: 'ded_king_skelton',
-        error: String(err),
-      });
-    });
-
-  // Central Levitating Boss Seal Astrolabe & Bioluminescent Crystal Core above Poseidon
-  const bossSealAstrolabeGroup = new THREE.Group();
-  bossSealAstrolabeGroup.position.set(0, arenaY + 13.8, 0);
-  const sealCrystal = new THREE.Mesh(crystalObeliskGeo, biolumCyanMat);
-  const astroRing1 = new THREE.Mesh(astrolabeRing1Geo, orichalcumGoldMat);
-  const astroRing2 = new THREE.Mesh(astrolabeRing2Geo, orichalcumGoldMat);
-  astroRing2.rotation.x = Math.PI / 3;
-  bossSealAstrolabeGroup.add(sealCrystal, astroRing1, astroRing2);
-  atlantisGroup.add(bossSealAstrolabeGroup);
-
-  // 2C) 16 Fluted Atlantean Perimeter Columns, Shattered Shafts & 4 Cardinal Propylaea Gateways (r = 31.8m)
-  const colPlinthGeo = new THREE.BoxGeometry(2.5, 0.95, 2.5);
-  const colShaftFullGeo = new THREE.CylinderGeometry(0.82, 0.96, 13.4, 14);
-  colShaftFullGeo.translate(0, 6.7, 0);
-  const colShaftBrokenGeo = new THREE.CylinderGeometry(0.85, 0.96, 6.6, 14);
-  colShaftBrokenGeo.translate(0, 3.3, 0);
-  const colCapitalGeo = new THREE.CylinderGeometry(1.24, 0.85, 1.0, 12);
-  const architraveBeamGeo = new THREE.BoxGeometry(12.4, 1.25, 1.8);
-  const gatewayPedimentGeo = new THREE.ConeGeometry(7.4, 3.8, 4);
-  gatewayPedimentGeo.rotateY(Math.PI / 4);
-  gatewayPedimentGeo.scale(1.0, 1.0, 0.34);
-  const fallenDrumGeo = new THREE.CylinderGeometry(0.85, 0.88, 3.6, 12);
-  fallenDrumGeo.rotateZ(Math.PI / 2);
-
-  disposableGeometries.push(
-    colPlinthGeo,
-    colShaftFullGeo,
-    colShaftBrokenGeo,
-    colCapitalGeo,
-    architraveBeamGeo,
-    gatewayPedimentGeo,
-    fallenDrumGeo
-  );
-
-  const numArenaCols = 16;
-  const colRingR = 31.8;
-  for (let i = 0; i < numArenaCols; i++) {
-    const ang = (i / numArenaCols) * Math.PI * 2;
-    const cx = Math.cos(ang) * colRingR;
-    const cz = Math.sin(ang) * colRingR;
-    const isCardinalNext = i % 4 === 0 || (i + 1) % 4 === 0;
-    const isIntact = isCardinalNext || i % 3 === 0;
-
-    const plinth = new THREE.Mesh(colPlinthGeo, atlanteanTealStoneMat);
-    plinth.position.set(cx, arenaY + 0.45, cz);
-    plinth.rotation.y = -ang;
-    atlantisGroup.add(plinth);
-
-    const shaft = new THREE.Mesh(
-      isIntact ? colShaftFullGeo : colShaftBrokenGeo,
-      atlanteanMarbleMat
-    );
-    shaft.position.set(cx, arenaY + 0.9, cz);
-    if (!isIntact) {
-      shaft.scale.y = 0.65 + (i % 3) * 0.28;
-    }
-    shaft.castShadow = !isSoftwareGl;
-    atlantisGroup.add(shaft);
-
-    if (isIntact) {
-      const cap = new THREE.Mesh(colCapitalGeo, orichalcumGoldMat);
-      cap.position.set(cx, arenaY + 14.6, cz);
-      atlantisGroup.add(cap);
-    } else {
-      const drum = new THREE.Mesh(fallenDrumGeo, atlanteanMarbleMat);
-      const outR = colRingR + (i % 2 === 0 ? 5.2 : -3.4);
-      drum.position.set(
-        Math.cos(ang + 0.08) * outR,
-        i % 2 === 0 ? 0.85 : arenaY + 0.68,
-        Math.sin(ang + 0.08) * outR
-      );
-      drum.rotation.y = ang + 0.45;
-      drum.rotation.z = 0.14;
-      atlantisGroup.add(drum);
-    }
-  }
-
-  // 4 Cardinal Monumental Poseidon Propylaea Gateways (East, North, West = Dock Entrance, South)
-  for (let g = 0; g < 4; g++) {
-    const gAng = (g / 4) * Math.PI * 2;
-    const gx = Math.cos(gAng) * colRingR;
-    const gz = Math.sin(gAng) * colRingR;
-    const gateGroup = new THREE.Group();
-    gateGroup.position.set(gx, arenaY, gz);
-    gateGroup.rotation.y = -gAng + Math.PI / 2;
-
-    for (const sideX of [-4.8, 4.8]) {
-      const pBase = new THREE.Mesh(colPlinthGeo, atlanteanTealStoneMat);
-      pBase.position.set(sideX, 0.45, 0);
-      const pCol = new THREE.Mesh(colShaftFullGeo, atlanteanMarbleMat);
-      pCol.position.set(sideX, 0.9, 0);
-      const pCap = new THREE.Mesh(colCapitalGeo, orichalcumGoldMat);
-      pCap.position.set(sideX, 14.6, 0);
-      gateGroup.add(pBase, pCol, pCap);
-    }
-    const lintel = new THREE.Mesh(architraveBeamGeo, atlanteanTealStoneMat);
-    lintel.position.set(0, 15.6, 0);
-    const pediment = new THREE.Mesh(gatewayPedimentGeo, atlanteanMarbleMat);
-    pediment.position.set(0, 18.0, 0);
-    const topCrystal = new THREE.Mesh(crystalObeliskGeo, biolumCyanMat);
-    topCrystal.scale.setScalar(0.82);
-    topCrystal.position.set(0, 20.8, 0);
-    gateGroup.add(lintel, pediment, topCrystal);
-    atlantisGroup.add(gateGroup);
-  }
-
-  // 2D) 4 Radial Marble Causeway Bridges connecting Inner Boss Arena (r=34m) to Outer Ring (r=68m)
-  const radialCausewayGeo = new THREE.BoxGeometry(34.0, 3.2, 6.8);
-  disposableGeometries.push(radialCausewayGeo);
-  for (let c = 0; c < 4; c++) {
-    // Skip West (c === 2) because the Grand Western Ship Dock Causeway already spans -94..-32m
-    if (c === 2) continue;
-    const cAng = (c / 4) * Math.PI * 2;
-    const bridge = new THREE.Mesh(radialCausewayGeo, atlanteanMarbleMat);
-    const midR = 50.5;
-    bridge.position.set(Math.cos(cAng) * midR, arenaY - 1.6, Math.sin(cAng) * midR);
-    bridge.rotation.y = -cAng;
-    atlantisGroup.add(bridge);
-  }
-
-  // 2E) Outer Sunken Ring Colonnade, Aqueduct Arches & Tilted Obelisks (r = 68.0m)
-  const outerRingPlinthGeo = new THREE.BoxGeometry(11.6, 3.4, 5.2);
-  const outerObeliskGeo = new THREE.CylinderGeometry(0.5, 1.35, 17.5, 4);
-  outerObeliskGeo.translate(0, 8.75, 0);
-  const aqueductLintelGeo = new THREE.BoxGeometry(9.4, 1.3, 2.0);
-  disposableGeometries.push(outerRingPlinthGeo, outerObeliskGeo, aqueductLintelGeo);
-
-  const outerSegments = 16;
-  const outerR = RUINED_ATLANTIS_POS.outerRingRadius; // 68.0m
-  for (let s = 0; s < outerSegments; s++) {
-    const sAng = (s / outerSegments) * Math.PI * 2 + 0.19;
-    // Leave West Dock approach corridor open
-    if (Math.cos(sAng) < -0.92) continue;
-    const sx = Math.cos(sAng) * outerR;
-    const sz = Math.sin(sAng) * outerR;
-    const segGroup = new THREE.Group();
-    segGroup.position.set(sx, RUINED_ATLANTIS_POS.outerRingY, sz);
-    segGroup.rotation.y = -sAng + Math.PI / 2;
-
-    const segSlab = new THREE.Mesh(outerRingPlinthGeo, atlanteanMarbleMat);
-    segSlab.position.y = -1.4;
-    segGroup.add(segSlab);
-
-    const plinthFoam = new THREE.Mesh(outerPlinthFoamGeo, atlantisShoreFoamMat);
-    plinthFoam.position.set(sx, 0.06, sz);
-    atlantisGroup.add(plinthFoam);
-
-    if (s % 2 === 0) {
-      const obelisk = new THREE.Mesh(outerObeliskGeo, atlanteanTealStoneMat);
-      obelisk.rotation.z = (s % 4 === 0 ? 1 : -1) * 0.15;
-      obelisk.rotation.x = 0.07;
-      const tipGem = new THREE.Mesh(crystalObeliskGeo, biolumCyanMat);
-      tipGem.scale.setScalar(0.72);
-      tipGem.position.set(0, 17.6, 0);
-      obelisk.add(tipGem);
-      segGroup.add(obelisk);
-    } else {
-      for (const ox of [-3.4, 3.4]) {
-        const intactAqueduct = s % 3 === 0 || ox < 0;
-        const rCol = new THREE.Mesh(
-          intactAqueduct ? colShaftFullGeo : colShaftBrokenGeo,
-          atlanteanMarbleMat
-        );
-        rCol.position.set(ox, 0.2, 0);
-        segGroup.add(rCol);
-      }
-      if (s % 3 === 0) {
-        const aqBeam = new THREE.Mesh(aqueductLintelGeo, atlanteanTealStoneMat);
-        aqBeam.position.set(0, 14.0, 0);
-        segGroup.add(aqBeam);
-      }
-    }
-    atlantisGroup.add(segGroup);
-  }
-
-  // 2F) Western Ship Mooring Dock, Sea-Serpent Guardians & 18m Beacon Towers (localX = -94..-32)
-  const dockStartLocalX = RUINED_ATLANTIS_POS.dockX - RUINED_ATLANTIS_POS.x; // -94.0
-  const dockEndLocalX = -32.0;
-  const dockLen = dockEndLocalX - dockStartLocalX; // 62.0m
-  const dockDeckGeo = new THREE.BoxGeometry(dockLen, 3.4, 9.6);
-  const brazierPillarGeo = new THREE.CylinderGeometry(0.48, 0.62, 3.4, 8);
-  brazierPillarGeo.translate(0, 1.7, 0);
-  const beaconTowerGeo = new THREE.CylinderGeometry(1.25, 1.85, 16.8, 8);
-  beaconTowerGeo.translate(0, 8.4, 0);
-  const bollardGeo = new THREE.CylinderGeometry(0.34, 0.4, 1.15, 8);
-  bollardGeo.translate(0, 0.58, 0);
-  const serpentCoilGeo = new THREE.TorusGeometry(1.85, 0.48, 10, 24, Math.PI * 1.65);
-  disposableGeometries.push(
-    dockDeckGeo,
-    brazierPillarGeo,
-    beaconTowerGeo,
-    bollardGeo,
-    serpentCoilGeo
-  );
-
-  const dockDeckMesh = new THREE.Mesh(dockDeckGeo, atlanteanMarbleMat);
-  dockDeckMesh.position.set((dockStartLocalX + dockEndLocalX) * 0.5, arenaY - 1.7, 0);
-  atlantisGroup.add(dockDeckMesh);
-  for (const foamSideZ of [-5.25, 5.25]) {
-    const dockFoamStrip = new THREE.Mesh(dockSideFoamGeo, atlantisShoreFoamMat);
-    dockFoamStrip.position.set((dockStartLocalX + dockEndLocalX) * 0.5 - 1.0, 0.06, foamSideZ);
-    atlantisGroup.add(dockFoamStrip);
-  }
-
-  // Twin 18m Atlantean Beacon Lighthouses & Coiled Sea-Serpent Statues at Dock Head (localX = -91.5)
-  for (const sideZ of [-4.4, 4.4]) {
-    const bTower = new THREE.Mesh(beaconTowerGeo, atlanteanTealStoneMat);
-    bTower.position.set(dockStartLocalX + 2.4, arenaY, sideZ);
-    const bCap = new THREE.Mesh(colCapitalGeo, orichalcumGoldMat);
-    bCap.scale.setScalar(1.45);
-    bCap.position.set(dockStartLocalX + 2.4, arenaY + 16.9, sideZ);
-    const bCrystal = new THREE.Mesh(crystalObeliskGeo, biolumCyanMat);
-    bCrystal.scale.setScalar(1.15);
-    bCrystal.position.set(dockStartLocalX + 2.4, arenaY + 19.4, sideZ);
-    atlantisGroup.add(bTower, bCap, bCrystal);
-
-    // Coiled Sea-Serpent Guardian Statue flanking the dock entrance
-    const sCoil = new THREE.Mesh(serpentCoilGeo, atlanteanTealStoneMat);
-    sCoil.position.set(dockStartLocalX + 7.5, arenaY + 1.8, sideZ * 1.25);
-    sCoil.rotation.y = Math.PI / 2;
-    const sCrest = new THREE.Mesh(crystalObeliskGeo, orichalcumGoldMat);
-    sCrest.scale.set(0.45, 0.65, 0.85);
-    sCrest.position.set(dockStartLocalX + 6.8, arenaY + 4.1, sideZ * 1.25);
-    atlantisGroup.add(sCoil, sCrest);
-
-    // Golden-bronze ship mooring bollards along the dock head
-    const bollard = new THREE.Mesh(bollardGeo, orichalcumGoldMat);
-    bollard.position.set(dockStartLocalX + 0.8, arenaY, sideZ * 0.68);
-    atlantisGroup.add(bollard);
-  }
-
-  // Glowing cyan brazier pillars lining the Western Causeway
-  for (let lx = dockStartLocalX + 13.0; lx <= dockEndLocalX - 6.0; lx += 11.5) {
-    for (const sz of [-4.2, 4.2]) {
-      const bPillar = new THREE.Mesh(brazierPillarGeo, atlanteanMarbleMat);
-      bPillar.position.set(lx, arenaY, sz);
-      const bGem = new THREE.Mesh(crystalObeliskGeo, biolumCyanMat);
-      bGem.scale.setScalar(0.45);
-      bGem.position.set(lx, arenaY + 3.8, sz);
-      atlantisGroup.add(bPillar, bGem);
-    }
-  }
-
-  scene.add(atlantisGroup);
-  distanceCulledObjects.push({
-    obj: atlantisGroup,
-    cx: RUINED_ATLANTIS_POS.x,
-    cz: RUINED_ATLANTIS_POS.z,
-    radius: 75.0,
-  });
 
   // ============================================================================
   // 3. HARBOR NORTH BOARDING JETTY & SAILABLE 3-MASTED ROYAL EXPLORER FLAGSHIP
@@ -2207,21 +1716,7 @@ export function buildAtlantisAndShipModels(ctx: IWorldModelBuildContext): IAtlan
       }
     }
 
-    // 2) Animate Ruined Atlantis Boss Seal Astrolabe Rings, Waterline Foam & Crystal Core when visible
-    if (atlantisGroup.visible) {
-      atlantisShoreFoamMat.opacity = 0.34 + 0.14 * (0.5 + 0.5 * Math.sin(elapsedTime * 1.9));
-      const foamPulse = 1.0 + Math.sin(elapsedTime * 1.6) * 0.012;
-      arenaWaterFoam.scale.set(foamPulse, 1.0, foamPulse);
-      bossSealAstrolabeGroup.position.y =
-        arenaY + 13.8 + Math.sin(elapsedTime * 1.5) * 0.48;
-      sealCrystal.rotation.y = elapsedTime * 0.95;
-      astroRing1.rotation.y = elapsedTime * 0.65;
-      astroRing1.rotation.x = Math.sin(elapsedTime * 0.5) * 0.45;
-      astroRing2.rotation.z = -elapsedTime * 0.85;
-      astroRing2.rotation.y = Math.cos(elapsedTime * 0.6) * 0.52;
-    }
-
-    // 3) Animate Nordic Hot Spring Rising Geothermal Steam & Desert Sun Pyramid Disc when visible
+    // 2) Animate Nordic Hot Spring Rising Geothermal Steam & Desert Sun Pyramid Disc when visible
     if (nordicShrineGroup.visible) {
       for (let w = 0; w < steamWisps.length; w++) {
         const sw = steamWisps[w];
@@ -2249,7 +1744,6 @@ export function buildAtlantisAndShipModels(ctx: IWorldModelBuildContext): IAtlan
   };
 
   return {
-    atlantisGroup,
     sailableShipGroup,
     updateAtlantisAndShip,
   };

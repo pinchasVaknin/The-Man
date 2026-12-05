@@ -11,6 +11,7 @@ import { DEFAULT_STARTER_OWNED_ITEM_IDS } from '../domain/worldTypes';
 import type { ISmallAnimalState } from './boidsAndWildlifeSystem';
 import { resetActiveWorldBirds } from './boidsAndWildlifeSystem';
 import { resetActiveTempleMonksState } from './monkTempleSystem';
+import { resetAtlantisBossState } from './atlantisBossSystem';
 import {
   exportSkyPuzzleState,
   importSkyPuzzleState,
@@ -37,6 +38,14 @@ import {
   SURVIVAL_CABIN_SPAWN,
   WORLD_SPAWN,
   resetDragonPortalDebugOverride,
+  exportAstralCitadelPuzzleState,
+  importAstralCitadelPuzzleState,
+  resetAstralCitadelPuzzles,
+  type IAstralCitadelPuzzleState,
+  exportAbbeySanctumPuzzleState,
+  importAbbeySanctumPuzzleState,
+  resetAbbeySanctumPuzzles,
+  type IAbbeySanctumPuzzleState,
 } from '../domain/landmarksRegistry';
 import { walkableHeightAt, walkableHeightValueAt } from './terrainAndBiomeSystem';
 import { applyGameModeToPlayerState } from './playerPhysicsSystem';
@@ -144,6 +153,10 @@ export interface IWorldSaveSnapshot {
   skyPickups?: string[];
   /** Storm Fruit bushes still growing their fruit back. Absent in older saves. */
   stormFruitBushes?: IStormFruitBushState[];
+  /** Aetherwatch Citadel Meridian Dial puzzle state. Absent in older saves. */
+  astralCitadelPuzzle?: IAstralCitadelPuzzleState;
+  /** Aurelian Sea-Abbey Tidal Carillon puzzle state. Absent in older saves. */
+  abbeySanctumPuzzle?: IAbbeySanctumPuzzleState;
 }
 
 const STORAGE_KEY_PREFIX = 'THE_MAN_WORLD_SAVE_';
@@ -440,7 +453,9 @@ export function captureCurrentWorldSnapshot(
     timeOfDayHours: worldHours,
     skyPuzzles: exportSkyPuzzleState(),
     skyPickups: exportSkyPickupState(),
-    stormFruitBushes: exportStormFruitState()
+    stormFruitBushes: exportStormFruitState(),
+    astralCitadelPuzzle: exportAstralCitadelPuzzleState(),
+    abbeySanctumPuzzle: exportAbbeySanctumPuzzleState()
   };
 }
 
@@ -689,6 +704,8 @@ export function applyWorldSnapshotToLiveSystems(
   importSkyPuzzleState(snapshot.skyPuzzles);
   importSkyPickupState(snapshot.skyPickups);
   importStormFruitState(snapshot.stormFruitBushes);
+  importAstralCitadelPuzzleState(snapshot.astralCitadelPuzzle);
+  importAbbeySanctumPuzzleState(snapshot.abbeySanctumPuzzle);
 }
 
 /**
@@ -780,6 +797,9 @@ export function resetLiveWorldToFreshBaseline(
   resetSkyPickups();
   resetStormFruit();
   resetDragonPortalDebugOverride();
+  resetAstralCitadelPuzzles();
+  resetAbbeySanctumPuzzles();
+  resetAtlantisBossState();
 
   openDoorIds.clear();
 }

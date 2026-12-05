@@ -13,6 +13,8 @@
 import { getSkyIsland, SKY_HARBOR } from './skyboundLayout';
 import { BALCONY_TELESCOPE_SPOTS } from './skyHarborLayout';
 import { OBSERVATORY_GIANT_TELESCOPE, OBSERVATORY_TELESCOPE_PLATFORM } from './observatoryLayout';
+import { ASTRAL_SUMMIT_TELESCOPE } from '../astralCitadel/astralCitadelLayout';
+import { ABBEY_SUMMIT_TELESCOPE } from '../aurelianAbbey/aurelianAbbeyLayout';
 // #endregion
 
 // ======================== CONSTANTS & TYPES ======================== \\
@@ -27,6 +29,11 @@ export interface ISkyTelescope {
   readonly z: number;
   readonly targetIslandId: string;
   readonly interactRadius: number;
+  readonly targetNameKey?: string;
+  readonly targetLookX?: number;
+  readonly targetLookY?: number;
+  readonly targetLookZ?: number;
+  readonly targetRadius?: number;
 }
 
 /** Summary: Where the camera sits and what it aims at while looking through a telescope. */
@@ -81,6 +88,12 @@ export const SKY_TELESCOPES: readonly ISkyTelescope[] = [
     interactRadius: 2.8,
   },
 ];
+
+const ALL_TELESCOPES: readonly ISkyTelescope[] = [
+  ...SKY_TELESCOPES,
+  ASTRAL_SUMMIT_TELESCOPE,
+  ABBEY_SUMMIT_TELESCOPE,
+];
 // #endregion
 
 // #region Runtime Aim State
@@ -114,7 +127,7 @@ export function getTelescopeRuntimeAim(): { readonly id: string | null; readonly
  * @returns The telescope, or `undefined`.
  */
 export function getSkyTelescope(id: string): ISkyTelescope | undefined {
-  return SKY_TELESCOPES.find((t) => t.id === id);
+  return ALL_TELESCOPES.find((t) => t.id === id);
 }
 
 /**
@@ -127,7 +140,7 @@ export function getSkyTelescope(id: string): ISkyTelescope | undefined {
 export function findNearestSkyTelescope(x: number, y: number, z: number): ISkyTelescope | null {
   let best: ISkyTelescope | null = null;
   let bestDist = Infinity;
-  for (const scope of SKY_TELESCOPES) {
+  for (const scope of ALL_TELESCOPES) {
     if (Math.abs(y - scope.y) > 1.5) continue;
     const d = Math.hypot(x - scope.x, z - scope.z);
     if (d <= scope.interactRadius && d < bestDist) {
@@ -150,13 +163,14 @@ export function telescopeViewFor(scope: ISkyTelescope): ITelescopeView {
   const eyeX = scope.x;
   const eyeY = scope.y + EYEPIECE_HEIGHT_M;
   const eyeZ = scope.z;
-  const lookX = target.x;
-  const lookY = target.deckY + TARGET_LIFT_M;
-  const lookZ = target.z;
+  const lookX = scope.targetLookX ?? target.x;
+  const lookY = scope.targetLookY ?? target.deckY + TARGET_LIFT_M;
+  const lookZ = scope.targetLookZ ?? target.z;
+  const targetRadius = scope.targetRadius ?? target.radius;
   const dx = lookX - eyeX;
   const dz = lookZ - eyeZ;
   const distance = Math.hypot(dx, lookY - eyeY, dz);
-  const framingDeg = (2 * Math.atan(target.radius / distance) * 180) / Math.PI;
+  const framingDeg = (2 * Math.atan(targetRadius / distance) * 180) / Math.PI;
   return {
     eyeX,
     eyeY,

@@ -133,6 +133,8 @@ export function buildTelemetrySnapshot(input: IHudTelemetryInput): ITelemetrySna
   const viewingTelescope = player.telescopeViewId ? getSkyTelescope(player.telescopeViewId) : undefined;
   const nearTelescope = !viewingTelescope && lookedAt.kind === 'telescope' ? lookedAt.telescope : null;
   const nearMechanism = lookedAt.kind === 'sky_mechanism' ? lookedAt.mechanism : null;
+  const nearDial = lookedAt.kind === 'astral_dial' ? lookedAt.astralDial : null;
+  const nearCarillon = lookedAt.kind === 'abbey_carillon' ? lookedAt.abbeyCarillon : null;
   const inDragonRealm = isInsideDragonRealm(player.x, player.z, player.y);
   const dragonPortalActive = isSurfaceDragonPortalActive(input.activeAnimals ?? []);
   const dragonPortalDebugOverride = getDragonPortalDebugOverride();
@@ -384,13 +386,19 @@ export function buildTelemetrySnapshot(input: IHudTelemetryInput): ITelemetrySna
     ...(nearStormBush ? { nearbyStormFruitBush: true } : {}),
     ...(openJournal ? { journal: { title: t(openJournal.titleKey), lines: openJournal.lineKeys.map((k) => t(k)) } } : {}),
     ...(nearJournal ? { nearbyJournal: true } : {}),
-    ...(nearTelescope ? { nearbyTelescope: { id: nearTelescope.id, islandName: skyIslandName(nearTelescope.targetIslandId) } } : {}),
-    ...(viewingTelescope ? { telescopeView: { islandName: skyIslandName(viewingTelescope.targetIslandId) } } : {}),
+    ...(nearTelescope ? { nearbyTelescope: { id: nearTelescope.id, islandName: nearTelescope.targetNameKey ? t(nearTelescope.targetNameKey) : skyIslandName(nearTelescope.targetIslandId) } } : {}),
+    ...(viewingTelescope ? { telescopeView: { islandName: viewingTelescope.targetNameKey ? t(viewingTelescope.targetNameKey) : skyIslandName(viewingTelescope.targetIslandId) } } : {}),
     ...(nearbyDragonPortal ? { nearbyDragonPortal } : {}),
     dragonPortalActive,
     dragonPortalDebugOverride,
     ...(inDragonRealm ? { inDragonRealm: true } : {}),
-    ...(nearMechanism ? { nearbySkyMechanism: { id: nearMechanism.id, label: t(nearMechanism.labelKey) } } : {}),
+    ...(nearDial
+      ? { nearbySkyMechanism: { id: nearDial.id, label: t(nearDial.labelKey) } }
+      : nearCarillon
+        ? { nearbySkyMechanism: { id: nearCarillon.id, label: t(nearCarillon.labelKey) } }
+        : nearMechanism
+          ? { nearbySkyMechanism: { id: nearMechanism.id, label: t(nearMechanism.labelKey) } }
+          : {}),
     ...(isInsideSkyboundRegion(player.x, player.z) ? { skyWindCores: { active: getActiveWindCoreCount(), total: WIND_CORES.length } } : {}),
     ...(nearbyPlacedTrap ? { nearbyPlacedTrap } : {}),
     ...(player.heldTrapItemId

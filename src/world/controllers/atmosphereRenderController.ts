@@ -18,6 +18,8 @@ import {
   computeDynamicSolarCycle,
   isInsideSouthernMine,
   isInsideDragonRealm,
+  isInsideAtlantisDryDome,
+  isInsideAtlantisSubmergedZone,
 } from '../terrainMath';
 
 const _stormFogColor = new THREE.Color(0x3a4759);
@@ -286,6 +288,12 @@ export function applyDynamicAtmosphereToScene(
   }
   const mineBlend = _mineAtmo.blend;
   const inDragonRealm = playerPos ? isInsideDragonRealm(playerPos.x, playerPos.z, playerPos.y) : false;
+  const inAtlantisDryDome = playerPos
+    ? isInsideAtlantisDryDome(playerPos.x, playerPos.z, playerPos.y)
+    : false;
+  const inAtlantisUnderwater = playerPos
+    ? isInsideAtlantisSubmergedZone(playerPos.x, playerPos.z, playerPos.y)
+    : false;
   const isPlayerUndergroundInMine = mineBlend > 0.15 || inDragonRealm;
 
   const stormDark = weather ? weather.cloudDarkness : 0;
@@ -367,6 +375,38 @@ export function applyDynamicAtmosphereToScene(
     fog.density = 0.00145;
     bgColor.copy(fog.color);
     renderer.toneMappingExposure = 1.12;
+  } else if (inAtlantisDryDome) {
+    renderer.shadowMap.autoUpdate = true;
+    sky.visible = false;
+    sunDiscMesh.visible = false;
+
+    sunLight.color.setHex(0x8ae2ff);
+    sunLight.intensity = 2.05;
+    hemiLight.color.setHex(0x7dd3fc);
+    hemiLight.groundColor.setHex(0x2a241b);
+    hemiLight.intensity = 1.68;
+    scene.environmentIntensity = 0.68;
+
+    fog.color.setHex(0x0c4f78);
+    fog.density = 0.0018;
+    bgColor.copy(fog.color);
+    renderer.toneMappingExposure = 1.15;
+  } else if (inAtlantisUnderwater) {
+    renderer.shadowMap.autoUpdate = true;
+    sky.visible = false;
+    sunDiscMesh.visible = false;
+
+    sunLight.color.setHex(0x7dd3fc);
+    sunLight.intensity = 2.15;
+    hemiLight.color.setHex(0x63d2ff);
+    hemiLight.groundColor.setHex(0x072c46);
+    hemiLight.intensity = 1.56;
+    scene.environmentIntensity = 0.65;
+
+    fog.color.setHex(0x0a5d8f);
+    fog.density = 0.0056;
+    bgColor.copy(fog.color);
+    renderer.toneMappingExposure = 1.14;
   } else if (mineBlend > 0.001 && playerPos) {
     const target = mineAtmosphereAt(
       playerPos.x - ANCIENT_MINE_ORIGIN.x,

@@ -185,6 +185,12 @@ export interface IWorldChest {
   goldCoins?: number;
   /** When set, the chest is hidden and cannot be opened until this Skybound Isles puzzle is solved. */
   readonly requiresSkyPuzzle?: SkyPuzzleId;
+  /** When set, the chest cannot be opened until the Aetherwatch Citadel Meridian Vault is unlocked. */
+  readonly requiresAstralVault?: boolean;
+  /** When set, the chest cannot be opened until the Aurelian Sea-Abbey Tide-Vault is unlocked. */
+  readonly requiresAbbeyVault?: boolean;
+  /** When set, the chest cannot be opened until the Atlantis Arena Boss is defeated. */
+  readonly requiresAtlantisBoss?: boolean;
 }
 
 function createCatalogItem(

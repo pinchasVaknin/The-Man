@@ -14,6 +14,7 @@ import { easeWeatherSnapshot } from '../domain/weatherEase';
 import { t } from '../../locales';
 import { shouldExitTelescopeView, telescopeViewFor } from '../domain/landmarks/skyboundIsles/skyTelescopes';
 import { activateSkyMechanism } from '../domain/landmarks/skyboundIsles/skyPuzzles';
+import { activateAstralDial, activateAbbeyCarillon } from '../domain/landmarksRegistry';
 import { WIND_CORE_UNLOCKS } from '../domain/landmarks/skyboundIsles/windCoresLayout';
 import {
   DRAGON_PORTAL_TELEPORT_COOLDOWN_SEC,
@@ -651,6 +652,30 @@ export function createSimulationStep(ctx: ISimulationStepContext): (rawDt: numbe
                 if (message) {
                   hudFeedback.lootNotification = message;
                   hudFeedback.lootNotificationTimer = activation.solvedPuzzle ? 5.0 : 2.6;
+                }
+                emitHudSnapshot();
+              } else if (bestInteract.kind === 'astral_dial' && bestInteract.astralDial) {
+                const dialRes = activateAstralDial(bestInteract.astralDial.id);
+                if (dialRes?.unlockedNow) {
+                  soundEngine.playSkyChime();
+                  hudFeedback.lootNotification = t('hud.astral_vault_unlocked');
+                  hudFeedback.lootNotificationTimer = 5.0;
+                } else if (dialRes?.changed) {
+                  soundEngine.playFootstep('bridge', 0.8);
+                  hudFeedback.lootNotification = t('hud.astral_dial_turned', { step: String(dialRes.step) });
+                  hudFeedback.lootNotificationTimer = 2.4;
+                }
+                emitHudSnapshot();
+              } else if (bestInteract.kind === 'abbey_carillon' && bestInteract.abbeyCarillon) {
+                const chimeRes = activateAbbeyCarillon(bestInteract.abbeyCarillon.id);
+                if (chimeRes?.unlockedNow) {
+                  soundEngine.playSkyChime();
+                  hudFeedback.lootNotification = t('hud.abbey_vault_unlocked');
+                  hudFeedback.lootNotificationTimer = 5.0;
+                } else if (chimeRes?.changed) {
+                  soundEngine.playSkyChime();
+                  hudFeedback.lootNotification = t('hud.abbey_carillon_rung', { step: String(chimeRes.tone) });
+                  hudFeedback.lootNotificationTimer = 2.4;
                 }
                 emitHudSnapshot();
               } else if (bestInteract.kind === 'telescope' && bestInteract.telescope) {

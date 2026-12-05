@@ -3736,13 +3736,14 @@ test('hotSpringAndMonkSchedules_WhenVerifyingMultiDepthPoolBaguaNightBedsDojoAnd
   }
   assert.equal(springStarter.commuteState, 'to_fortress', 'Expected soaking commuter to begin returning to Fortress');
 
-  // 5) Ruined Atlantis ocean lagoon floor stays deeply submerged (< -3.5m) below WATER_LEVEL (0m)
-  const lagoonFloor = groundHeightAt(RUINED_ATLANTIS_POS.x + 48.0, RUINED_ATLANTIS_POS.z);
+  // 5) Deep-Sea Atlantis sunken seabed stays deeply submerged (< -20.0m) outside the Dry Dome, while Dry Dome excludes water
+  const lagoonFloor = groundHeightAt(RUINED_ATLANTIS_POS.x + 62.0, RUINED_ATLANTIS_POS.z);
   assert.ok(
-    lagoonFloor < -3.5,
-    `Expected Ruined Atlantis deep lagoon seabed (< -3.5m), got ${lagoonFloor}`
+    lagoonFloor < -20.0,
+    `Expected Deep-Sea Atlantis sunken seabed (< -20.0m), got ${lagoonFloor}`
   );
-  assert.equal(getWaterSurfaceHeightAt(RUINED_ATLANTIS_POS.x + 48.0, RUINED_ATLANTIS_POS.z, 0.5), WATER_LEVEL);
+  assert.equal(getWaterSurfaceHeightAt(RUINED_ATLANTIS_POS.x + 62.0, RUINED_ATLANTIS_POS.z, -10.0), WATER_LEVEL);
+  assert.equal(getWaterSurfaceHeightAt(RUINED_ATLANTIS_POS.x, RUINED_ATLANTIS_POS.z, -25.0), null);
 
   // 6) Sparring partner sits peacefully on rest bench instead of punching air when partner is provoked, then resumes sparring
   const baguaY = CHINESE_BAGUA_PLATFORM_POS.deckY + 0.37;

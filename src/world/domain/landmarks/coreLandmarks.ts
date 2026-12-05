@@ -232,40 +232,10 @@ export const VOLCANO_SANCTUM_POS = {
   entranceZ: 115.0,
 } as const;
 
-/**
- * Summary: Monumental Ruined Atlantis Sunken Ring & Central Boss Arena Sanctuary in the Deep Eastern Ocean.
- * Design: Located ~715m East-Southeast of the Harbor Pier at (980, 420) beyond coastal visibility so the player
- *         must sail across the open sea following the Atlantean Wayfinder Compass to discover it.
- */
-export const RUINED_ATLANTIS_POS = {
-  x: 980.0,
-  z: 420.0,
-  outerRadius: 96.0,
-  outerRingRadius: 68.0,
-  lagoonRadius: 50.0,
-  innerArenaRadius: 34.0,
-  arenaFloorY: 2.15,
-  outerRingY: 1.85,
-  dockX: 886.0,
-  dockZ: 420.0,
-  dockY: 2.15,
-} as const;
-
-/**
- * Summary: Placement of the colossal Dead King Skeleton Statue on its stepped Atlantean pedestal
- *          inside the northwest inner quadrant of Ruined Atlantis, facing the Western Dock approach.
- */
-export const ATLANTIS_DEAD_KING_STATUE_POS = {
-  localX: -5.55,
-  localZ: -13.4,
-  x: 980.0 - 5.55,
-  z: 420.0 - 13.4,
-  baseY: 2.15,
-  pedestalHeight: 1.4,
-  pedestalHalfExtent: 3.6,
-  statueScale: 6.2,
-  facingYaw: -0.66,
-} as const;
+export {
+  RUINED_ATLANTIS_POS,
+  ATLANTIS_DEAD_KING_STATUE_POS,
+} from './atlantis/atlantisLayout';
 
 /**
  * Summary: Sailable 3-Masted Royal Explorer Flagship moored beside the Harbor Pier,

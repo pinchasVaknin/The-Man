@@ -55,6 +55,13 @@ import {
   VOLCANO_SANCTUM_POS,
   NORDIC_FROST_SHRINE_POS,
   DESERT_PYRAMID_SANCTUARY_POS,
+  ASTRAL_CITADEL_POS,
+  closedAstralVaultGates,
+  AURELIAN_ABBEY_POS,
+  atlantisDomeCeilingYAt,
+  isInsideAtlantisDryDome,
+  isInsideAtlantisSubmergedZone,
+  closedAbbeyVaultGates,
   getLadderById,
   findWatchtowerLadderAt,
   findLookedAtWatchtowerLadder,
@@ -1921,6 +1928,38 @@ export function stepPlayerPhysics(
     }
   }
 
+  // Aetherwatch Citadel Sanctuary Vault Gate: blocks until the 3 Meridian Dials align to [3, 1, 2].
+  if (Math.hypot(nextX - ASTRAL_CITADEL_POS.x, nextZ - ASTRAL_CITADEL_POS.z) <= ASTRAL_CITADEL_POS.zoneRadius) {
+    const vaultGates = closedAstralVaultGates();
+    for (let i = 0; i < vaultGates.length; i++) {
+      const gate = vaultGates[i];
+      if ((gate.maxY !== undefined && state.y >= gate.maxY) || (gate.minY !== undefined && state.y + 1.6 < gate.minY)) {
+        continue;
+      }
+      const resolved = resolveHorizontalBoxCollision(nextX, nextZ, playerRadius, gate);
+      if (resolved.collided) {
+        nextX = resolved.x;
+        nextZ = resolved.z;
+      }
+    }
+  }
+
+  // Aurelian Sea-Abbey Tide-Vault Rune Gate: blocks until the 3 Tidal Carillons align to [2, 1, 3].
+  if (Math.hypot(nextX - AURELIAN_ABBEY_POS.x, nextZ - AURELIAN_ABBEY_POS.z) <= AURELIAN_ABBEY_POS.zoneRadius) {
+    const abbeyGates = closedAbbeyVaultGates();
+    for (let i = 0; i < abbeyGates.length; i++) {
+      const gate = abbeyGates[i];
+      if ((gate.maxY !== undefined && state.y >= gate.maxY) || (gate.minY !== undefined && state.y + 1.6 < gate.minY)) {
+        continue;
+      }
+      const resolved = resolveHorizontalBoxCollision(nextX, nextZ, playerRadius, gate);
+      if (resolved.collided) {
+        nextX = resolved.x;
+        nextZ = resolved.z;
+      }
+    }
+  }
+
   const inStaircaseOrLandingCorridor = isChineseFortressWalkableZone(nextX, nextZ);
   const alreadyOnUpperCitadel = state.y >= CHINESE_FORTRESS_POS.summitHeight - 1.5;
 
@@ -2047,7 +2086,9 @@ export function stepPlayerPhysics(
     (walkSurface.surface === 'ground' ||
       (walkSurface.surface === 'bridge' && isInsideSouthernMine(state.x, state.z, state.y)) ||
       // The Sky Harbor pond bed is reported as a sky ('bridge') surface; it holds real water.
-      (walkSurface.surface === 'bridge' && isInsideSkyHarborPond(state.x, state.z))) &&
+      (walkSurface.surface === 'bridge' && isInsideSkyHarborPond(state.x, state.z)) ||
+      // Submerged Atlantis plazas, viaduct bridges, and terraces are real underwater structures.
+      (walkSurface.surface === 'bridge' && isInsideAtlantisSubmergedZone(state.x, state.z, state.y))) &&
     waterSurfaceY - effectiveWalkHeight >= 0.65;
 
   let landedImpact = 0;
@@ -2151,6 +2192,12 @@ export function stepPlayerPhysics(
         state.y = mineCeilSample.ceilingY - 1.75;
         if (state.vy > 0) state.vy = 0;
       }
+    } else if (isInsideAtlantisDryDome(state.x, state.z, prevWalkY)) {
+      const domeCeilY = atlantisDomeCeilingYAt(state.x, state.z);
+      if (domeCeilY !== null && state.y > domeCeilY - 1.85) {
+        state.y = domeCeilY - 1.85;
+        if (state.vy > 0) state.vy = 0;
+      }
     }
 
     if (state.y <= effectiveFloorY || (wasGrounded && prevVy <= 0 && state.y - effectiveFloorY <= 0.85)) {
@@ -2180,7 +2227,9 @@ export function stepPlayerPhysics(
     state.inWater =
       !standingOnBoulder &&
       waterSurfaceY !== null &&
-      (walkSurface.surface === 'ground' || (walkSurface.surface === 'bridge' && isInsideSkyHarborPond(state.x, state.z))) &&
+      (walkSurface.surface === 'ground' ||
+        (walkSurface.surface === 'bridge' && isInsideSkyHarborPond(state.x, state.z)) ||
+        (walkSurface.surface === 'bridge' && isInsideAtlantisSubmergedZone(state.x, state.z, state.y))) &&
       state.y < waterSurfaceY - 0.08;
   }
 
