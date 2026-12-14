@@ -20,6 +20,7 @@ import {
 import { AURELIAN_ABBEY_POS } from '../domain/landmarks/aurelianAbbey/aurelianAbbeyLayout';
 import { QASR_MIRAJ_POS } from '../domain/landmarks/qasrMiraj/qasrMirajLayout';
 import { HRAFNSGORGE_POS } from '../domain/landmarks/hrafnsgorge/hrafnsgorgeLayout';
+import { SURYAVANA_POS } from '../domain/landmarks/suryavana/suryavanaLayout';
 // #endregion
 
 // ======================== CONTRACTS ======================== \\
@@ -251,6 +252,35 @@ export const HRAFN_EAST_GEOTHERMAL_KOI_POND: IKoiPond = {
   },
 };
 
+/** Summary: Suryavana Chand-Baori Sunken Emerald Stepwell Koi Pool. */
+export const SURYAVANA_STEPWELL_KOI_POND: IKoiPond = {
+  id: 'suryavana-stepwell-pond',
+  centerX: SURYAVANA_POS.poolCenterX,
+  centerZ: SURYAVANA_POS.poolCenterZ,
+  patrolRadiusX: 5.5,
+  patrolRadiusZ: 4.0,
+  maxRadius: SURYAVANA_POS.poolR,
+  surfaceY: SURYAVANA_POS.poolWaterY,
+  fishCount: 8,
+  columnAt: (x, z, currentY) => {
+    if (
+      x < SURYAVANA_POS.poolMinX + 0.5 ||
+      x > SURYAVANA_POS.poolMaxX - 0.5 ||
+      z < SURYAVANA_POS.poolMinZ + 0.5 ||
+      z > SURYAVANA_POS.poolMaxZ - 0.5
+    ) {
+      return null;
+    }
+    if (currentY > SURYAVANA_POS.poolWaterY + 3.0 || currentY < SURYAVANA_POS.poolBedY - 1.0) {
+      return null;
+    }
+    return {
+      surfaceY: SURYAVANA_POS.poolWaterY,
+      bedY: SURYAVANA_POS.poolBedY,
+    };
+  },
+};
+
 /** Summary: Every enclosed koi pond. */
 export const ENCLOSED_KOI_PONDS: readonly IKoiPond[] = [
   MINE_LAGOON_POND,
@@ -262,6 +292,7 @@ export const ENCLOSED_KOI_PONDS: readonly IKoiPond[] = [
   MIRAJ_PARADEISOS_KOI_POND,
   HRAFN_WEST_GEOTHERMAL_KOI_POND,
   HRAFN_EAST_GEOTHERMAL_KOI_POND,
+  SURYAVANA_STEPWELL_KOI_POND,
 ];
 
 /** Summary: Finds a pond by id, or undefined. */

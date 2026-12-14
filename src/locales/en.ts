@@ -676,7 +676,11 @@ export const en = {
     "hrafn_gorge_gate_door": "Porte Hrafn Gorge Gate",
     "hrafn_stave_hall_door": "Skaldhall South Stave Portal",
     "hrafn_stave_north_door": "Skaldhall Chasm Portal",
-    "hrafn_vault_ante_door": "Obsidian Crypt Antechamber Door"
+    "hrafn_vault_ante_door": "Obsidian Crypt Antechamber Door",
+    "suryavana_torana_gate_door": "Suraj Torana Sun-Gate",
+    "suryavana_mahal_south_door": "Hawa Mahal South Lattice Portal",
+    "suryavana_mahal_west_door": "Hawa Mahal Observatory Portal",
+    "suryavana_vault_ante_door": "Garbhagriha Solar Vault Antechamber"
   },
   "weather": {
     "clear_clouds": "Clear Sky",
@@ -758,7 +762,9 @@ export const en = {
     "miraj_minaret_deck": "Qasr Al-Miraj Minaret Balcony",
     "miraj_telescope_vista": "Rose Strait & Imperial Island",
     "hrafn_spire_deck": "Raven Bell-Spire Watchtower",
-    "hrafn_telescope_vista": "Aetherwatch & Northwest Highlands"
+    "hrafn_telescope_vista": "Aetherwatch & Northwest Highlands",
+    "suryavana_minaret_deck": "Nakshatra Minaret Observatory Deck",
+    "suryavana_telescope_vista": "Chand-Baori Stepwell & Sun-Mesa Desert"
   },
   "interactions": {
     "equipped_label": "[Equipped]",
@@ -1155,6 +1161,11 @@ export const en = {
     "hrafn_rune_overlook": "Attune Waterfall Overlook Runestone",
     "hrafn_runestone_turned": "Basalt Runestone attuned to rune notch {notch}/3",
     "hrafn_vault_unlocked": "All three Saga Runestones chime — the Obsidian Crypt Portcullis sinks into the rock!",
+    "suryavana_astrolabe_garden": "Align Chahar Bagh Solar Astrolabe",
+    "suryavana_astrolabe_jalmandir": "Align Jal Mandir Stepwell Astrolabe",
+    "suryavana_astrolabe_sundial": "Align Samrat Yantra Zenith Astrolabe",
+    "suryavana_astrolabe_turned": "Solar Astrolabe aligned to dial notch {notch}/3",
+    "suryavana_vault_unlocked": "All three Solar Astrolabes blaze — the Garbhagriha Sun-Seal Gate sinks into the stone!",
     "toggle_on": "On (F3)",
     "toggle_off": "Off (F3)"
   },
@@ -1228,7 +1239,8 @@ export const en = {
     "astral_lodge": "Astronomer's Observatory Bed",
     "abbey_scriptorium": "Abbey Archivist's Bed",
     "miraj_diwan": "Diwan Silk Scholar's Divan",
-    "hrafn_skaldhall": "Skaldhall Chieftain Fur Bed"
+    "hrafn_skaldhall": "Skaldhall Chieftain Fur Bed",
+    "suryavana_mahal": "Hawa Mahal Saffron Silk Divan"
   },
   "lab": {
     "categories": {

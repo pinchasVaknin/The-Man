@@ -721,4 +721,55 @@ export {
 } from './landmarks/hrafnsgorge/hrafnsgorgeSurface';
 // #endregion
 
+// ======================== SURYAVANA — CRIMSON SUN-STEPWELL & SAMRAT OBSERVATORY ======================== \\
+// #region Suryavana
+export {
+  SURYAVANA_POS,
+  SURYAVANA_APPROACH_WAYPOINTS,
+  SURYAVANA_TRAIL_CAIRNS,
+  SURYAVANA_DOORS,
+  SURYAVANA_LADDER,
+  SURYAVANA_ASTROLABES,
+  SURYAVANA_SUMMIT_TELESCOPE,
+  SURYAVANA_BEDS,
+  SURYAVANA_CHESTS,
+  SURYAVANA_ARCHERY_TARGETS,
+  SURYAVANA_STATUES,
+  SURYAVANA_TREES,
+  SURYAVANA_LANTERN_PYLONS,
+  type ISuryavanaAstrolabeDef,
+  type ISuryavanaStatueSpot,
+} from './landmarks/suryavana/suryavanaLayout';
+export {
+  SURYAVANA_SOLID_BOXES,
+  SURYAVANA_VAULT_GATE_BOX,
+} from './landmarks/suryavana/suryavanaColliders';
+export {
+  SURYAVANA_ASTROLABE_NOTCHES,
+  SURYAVANA_ASTROLABE_SOLUTION,
+  createInitialSuryavanaPuzzleState,
+  getSuryavanaSanctumPuzzleState,
+  resetSuryavanaSanctumPuzzles,
+  isSuryavanaVaultUnlocked,
+  exportSuryavanaSanctumPuzzleState,
+  importSuryavanaSanctumPuzzleState,
+  findNearestSuryavanaAstrolabe,
+  activateSuryavanaAstrolabe,
+  closedSuryavanaVaultGates,
+  type ISuryavanaPuzzleState,
+  type ISuryavanaAstrolabeActivationResult,
+} from './landmarks/suryavana/suryavanaPuzzles';
+export {
+  suryavanaTrailInfoAt,
+  suryavanaAscentRampHeightAt,
+  suryavanaSundialRampHeightAt,
+  suryavanaTerrainHeightAt,
+  suryavanaWaterSurfaceAt,
+  suryavanaWalkableHeightAt,
+  suryavanaRoofHeightAt,
+  suryavanaMinimapColorAt,
+} from './landmarks/suryavana/suryavanaSurface';
+// #endregion
+
+
 

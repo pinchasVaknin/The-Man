@@ -193,6 +193,8 @@ export interface IWorldChest {
   readonly requiresMirajVault?: boolean;
   /** When set, the chest cannot be opened until the Hrafnsgorge Obsidian Crypt Vault is unlocked. */
   readonly requiresHrafnVault?: boolean;
+  /** When set, the chest cannot be opened until the Suryavana Garbhagriha Solar Vault is unlocked. */
+  readonly requiresSuryavanaVault?: boolean;
   /** When set, the chest cannot be opened until the Atlantis Arena Boss is defeated. */
   readonly requiresAtlantisBoss?: boolean;
 }

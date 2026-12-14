@@ -54,6 +54,10 @@ import {
   importHrafnSanctumPuzzleState,
   resetHrafnSanctumPuzzles,
   type IHrafnSanctumPuzzleState,
+  exportSuryavanaSanctumPuzzleState,
+  importSuryavanaSanctumPuzzleState,
+  resetSuryavanaSanctumPuzzles,
+  type ISuryavanaPuzzleState,
 } from '../domain/landmarksRegistry';
 import { walkableHeightAt, walkableHeightValueAt } from './terrainAndBiomeSystem';
 import { applyGameModeToPlayerState } from './playerPhysicsSystem';
@@ -169,6 +173,8 @@ export interface IWorldSaveSnapshot {
   mirajSanctumPuzzle?: IMirajSanctumPuzzleState;
   /** Hrafnsgorge Basalt Sanctuary Runestone puzzle state. Absent in older saves. */
   hrafnSanctumPuzzle?: IHrafnSanctumPuzzleState;
+  /** Suryavana Solar Astrolabe puzzle state. Absent in older saves. */
+  suryavanaSanctumPuzzle?: ISuryavanaPuzzleState;
 }
 
 const STORAGE_KEY_PREFIX = 'THE_MAN_WORLD_SAVE_';
@@ -469,7 +475,8 @@ export function captureCurrentWorldSnapshot(
     astralCitadelPuzzle: exportAstralCitadelPuzzleState(),
     abbeySanctumPuzzle: exportAbbeySanctumPuzzleState(),
     mirajSanctumPuzzle: exportMirajSanctumPuzzleState(),
-    hrafnSanctumPuzzle: exportHrafnSanctumPuzzleState()
+    hrafnSanctumPuzzle: exportHrafnSanctumPuzzleState(),
+    suryavanaSanctumPuzzle: exportSuryavanaSanctumPuzzleState()
   };
 }
 
@@ -722,6 +729,7 @@ export function applyWorldSnapshotToLiveSystems(
   importAbbeySanctumPuzzleState(snapshot.abbeySanctumPuzzle);
   importMirajSanctumPuzzleState(snapshot.mirajSanctumPuzzle);
   importHrafnSanctumPuzzleState(snapshot.hrafnSanctumPuzzle);
+  importSuryavanaSanctumPuzzleState(snapshot.suryavanaSanctumPuzzle);
 }
 
 /**
@@ -817,6 +825,7 @@ export function resetLiveWorldToFreshBaseline(
   resetAbbeySanctumPuzzles();
   resetMirajSanctumPuzzles();
   resetHrafnSanctumPuzzles();
+  resetSuryavanaSanctumPuzzles();
   resetAtlantisBossState();
 
   openDoorIds.clear();

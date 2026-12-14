@@ -14,7 +14,7 @@ import { easeWeatherSnapshot } from '../domain/weatherEase';
 import { t } from '../../locales';
 import { shouldExitTelescopeView, telescopeViewFor } from '../domain/landmarks/skyboundIsles/skyTelescopes';
 import { activateSkyMechanism } from '../domain/landmarks/skyboundIsles/skyPuzzles';
-import { activateAstralDial, activateAbbeyCarillon, activateMirajAstrolabe, activateHrafnRunestone } from '../domain/landmarksRegistry';
+import { activateAstralDial, activateAbbeyCarillon, activateMirajAstrolabe, activateHrafnRunestone, activateSuryavanaAstrolabe } from '../domain/landmarksRegistry';
 import { WIND_CORE_UNLOCKS } from '../domain/landmarks/skyboundIsles/windCoresLayout';
 import {
   DRAGON_PORTAL_TELEPORT_COOLDOWN_SEC,
@@ -699,6 +699,18 @@ export function createSimulationStep(ctx: ISimulationStepContext): (rawDt: numbe
                 } else if (runeRes?.changed) {
                   soundEngine.playFootstep('bridge', 0.85);
                   hudFeedback.lootNotification = t('hud.hrafn_runestone_turned', { notch: String(runeRes.notch) });
+                  hudFeedback.lootNotificationTimer = 2.4;
+                }
+                emitHudSnapshot();
+              } else if (bestInteract.kind === 'suryavana_astrolabe' && bestInteract.suryavanaAstrolabe) {
+                const suryaRes = activateSuryavanaAstrolabe(bestInteract.suryavanaAstrolabe.id);
+                if (suryaRes?.unlockedNow) {
+                  soundEngine.playSkyChime();
+                  hudFeedback.lootNotification = t('hud.suryavana_vault_unlocked');
+                  hudFeedback.lootNotificationTimer = 5.0;
+                } else if (suryaRes?.changed) {
+                  soundEngine.playFootstep('bridge', 0.85);
+                  hudFeedback.lootNotification = t('hud.suryavana_astrolabe_turned', { notch: String(suryaRes.notch) });
                   hudFeedback.lootNotificationTimer = 2.4;
                 }
                 emitHudSnapshot();

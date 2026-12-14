@@ -119,6 +119,12 @@ import {
   hrafnsgorgeRoofHeightAt,
   isInsideHrafnsgorgeNoSnowZone,
   hrafnsgorgeMinimapColorAt,
+  suryavanaTrailInfoAt,
+  suryavanaTerrainHeightAt,
+  suryavanaWaterSurfaceAt,
+  suryavanaWalkableHeightAt,
+  suryavanaRoofHeightAt,
+  suryavanaMinimapColorAt,
 } from '../domain/landmarksRegistry';
 import {
   southernMineCeilingHeightAt,
@@ -705,6 +711,10 @@ export function getRoofHeightAt(x: number, z: number): number | null {
   if (hrafnRoofH !== null) {
     return hrafnRoofH;
   }
+  const suryavanaRoofH = suryavanaRoofHeightAt(x, z);
+  if (suryavanaRoofH !== null) {
+    return suryavanaRoofH;
+  }
   return null;
 }
 
@@ -975,6 +985,7 @@ export function trailFactorAt(x: number, z: number): number {
   const abbeyTrailDist = hillToAbbeyTrailInfoAt(x, z).dist;
   const mirajTrailDist = mirajTrailInfoAt(x, z).dist;
   const hrafnTrailDist = hrafnsgorgeTrailInfoAt(x, z).dist;
+  const suryavanaTrailDist = suryavanaTrailInfoAt(x, z).dist;
 
   const minDist = Math.min(
     ringDist,
@@ -989,7 +1000,8 @@ export function trailFactorAt(x: number, z: number): number {
     astralTrailDist,
     abbeyTrailDist,
     mirajTrailDist,
-    hrafnTrailDist
+    hrafnTrailDist,
+    suryavanaTrailDist
   );
   return 1.0 - smoothstep(1.3, 3.2, minDist);
 }
@@ -1841,6 +1853,7 @@ export function groundHeightAt(x: number, z: number): number {
   h = aurelianAbbeyTerrainHeightAt(x, z, h);
   h = qasrMirajTerrainHeightAt(x, z, h);
   h = hrafnsgorgeTerrainHeightAt(x, z, h);
+  h = suryavanaTerrainHeightAt(x, z, h);
 
   return h;
 }
@@ -1978,6 +1991,10 @@ export function getWaterSurfaceHeightAt(x: number, z: number, currentY?: number)
   const hrafnWaterY = hrafnsgorgeWaterSurfaceAt(x, z, currentY);
   if (hrafnWaterY !== null) {
     return hrafnWaterY;
+  }
+  const suryavanaWaterY = suryavanaWaterSurfaceAt(x, z, currentY);
+  if (suryavanaWaterY !== null) {
+    return suryavanaWaterY;
   }
   const atlantisDryCheck = atlantisWaterSurfaceAt(x, z, currentY);
   if (atlantisDryCheck !== undefined) {
@@ -2388,6 +2405,10 @@ export function walkableHeightAt(
   const hrafnWalk = hrafnsgorgeWalkableHeightAt(x, z, currentY);
   if (hrafnWalk !== null) {
     return writeWalkableSample(out, hrafnWalk.height, hrafnWalk.surface);
+  }
+  const suryavanaWalk = suryavanaWalkableHeightAt(x, z, currentY);
+  if (suryavanaWalk !== null) {
+    return writeWalkableSample(out, suryavanaWalk.height, suryavanaWalk.surface);
   }
 
   const groundH = groundHeightAt(x, z);
@@ -2858,6 +2879,10 @@ export function sampleMinimapColorAt(x: number, z: number): [number, number, num
   const hrafnColor = hrafnsgorgeMinimapColorAt(x, z);
   if (hrafnColor !== null) {
     return hrafnColor;
+  }
+  const suryavanaColor = suryavanaMinimapColorAt(x, z);
+  if (suryavanaColor !== null) {
+    return suryavanaColor;
   }
 
   // Ancient Dragon Citadel Ruins at SOUTHERN_DRAGON_RUINS_POS (-540, 540)

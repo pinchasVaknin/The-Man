@@ -34,6 +34,9 @@ import {
   HRAFN_VAULT_GATE_BOX,
   isHrafnVaultUnlocked,
   hrafnsgorgeBridgeHeightAt,
+  SURYAVANA_POS,
+  SURYAVANA_VAULT_GATE_BOX,
+  isSuryavanaVaultUnlocked,
   getObstacleColliderMetrics,
   groundHeightAt,
 } from '../terrainMath';
@@ -231,6 +234,23 @@ export function buildColliderDebugWireframes(
   );
   hrafnVaultGateMesh.scale.set(hrafnVaultW, hrafnVaultH, hrafnVaultD);
   group.add(hrafnVaultGateMesh);
+
+  // 2f. Suryavana dynamic Garbhagriha Sun-Seal Vault Gate (Cyan while locked)
+  const suryavanaVaultW = Math.max(0.12, SURYAVANA_VAULT_GATE_BOX.maxX - SURYAVANA_VAULT_GATE_BOX.minX);
+  const suryavanaVaultH = Math.max(
+    0.2,
+    (SURYAVANA_VAULT_GATE_BOX.maxY ?? SURYAVANA_POS.vaultFloorY + 4.8) -
+      (SURYAVANA_VAULT_GATE_BOX.minY ?? SURYAVANA_POS.vaultFloorY)
+  );
+  const suryavanaVaultD = Math.max(0.12, SURYAVANA_VAULT_GATE_BOX.maxZ - SURYAVANA_VAULT_GATE_BOX.minZ);
+  const suryavanaVaultGateMesh = new THREE.Mesh(unitBoxGeo, doorWireMat);
+  suryavanaVaultGateMesh.position.set(
+    (SURYAVANA_VAULT_GATE_BOX.minX + SURYAVANA_VAULT_GATE_BOX.maxX) * 0.5,
+    (SURYAVANA_VAULT_GATE_BOX.minY ?? SURYAVANA_POS.vaultFloorY) + suryavanaVaultH * 0.5,
+    (SURYAVANA_VAULT_GATE_BOX.minZ + SURYAVANA_VAULT_GATE_BOX.maxZ) * 0.5
+  );
+  suryavanaVaultGateMesh.scale.set(suryavanaVaultW, suryavanaVaultH, suryavanaVaultD);
+  group.add(suryavanaVaultGateMesh);
 
   // 3. HILL_WATCHTOWERS walls: the same local walls the physics blocks on (lower deck, and upper deck)
   for (const tw of HILL_WATCHTOWERS) {
@@ -448,6 +468,7 @@ export function buildColliderDebugWireframes(
     abbeyVaultGateMesh.visible = !isAbbeyVaultUnlocked();
     mirajVaultGateMesh.visible = !isMirajVaultUnlocked();
     hrafnVaultGateMesh.visible = !isHrafnVaultUnlocked();
+    suryavanaVaultGateMesh.visible = !isSuryavanaVaultUnlocked();
     const activeShip = getActiveSailableShip();
     sailableShipDebugGroup.visible = activeShip.spawned;
     if (activeShip.spawned) {
@@ -658,6 +679,26 @@ export function buildColliderDebugWireframes(
     );
     eastMesh.rotation.z = Math.atan2(P.galleryY - P.plazaY, P.eastStairMaxX - P.eastStairMinX);
     group.add(eastMesh);
+  }
+
+  // Suryavana East Ceremonial Ramp & Samrat Yantra Sundial Gnomon Staircase
+  {
+    const P = SURYAVANA_POS;
+    const rampLen = Math.hypot(P.rampFootX - P.rampTopX, P.plazaY - P.rampFootY);
+    const rampGeo = new THREE.BoxGeometry(rampLen, 0.14, P.rampHalfW * 2);
+    disposableGeometries.push(rampGeo);
+    const rampMesh = new THREE.Mesh(rampGeo, walkableRampWireMat);
+    rampMesh.position.set((P.rampTopX + P.rampFootX) * 0.5, (P.rampFootY + P.plazaY) * 0.5, P.z);
+    rampMesh.rotation.z = Math.atan2(P.rampFootY - P.plazaY, P.rampFootX - P.rampTopX);
+    group.add(rampMesh);
+
+    const sunLen = Math.hypot(P.sundialStartX - P.sundialTopX, P.sundialSummitY - P.plazaY);
+    const sunGeo = new THREE.BoxGeometry(sunLen, 0.14, P.sundialHalfW * 2);
+    disposableGeometries.push(sunGeo);
+    const sunMesh = new THREE.Mesh(sunGeo, walkableRampWireMat);
+    sunMesh.position.set((P.sundialTopX + P.sundialStartX) * 0.5, (P.plazaY + P.sundialSummitY) * 0.5, P.z);
+    sunMesh.rotation.z = Math.atan2(P.plazaY - P.sundialSummitY, P.sundialStartX - P.sundialTopX);
+    group.add(sunMesh);
   }
 
   scene.add(group);

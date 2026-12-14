@@ -137,6 +137,7 @@ export function buildTelemetrySnapshot(input: IHudTelemetryInput): ITelemetrySna
   const nearCarillon = lookedAt.kind === 'abbey_carillon' ? lookedAt.abbeyCarillon : null;
   const nearAstrolabe = lookedAt.kind === 'miraj_astrolabe' ? lookedAt.mirajAstrolabe : null;
   const nearRunestone = lookedAt.kind === 'hrafn_runestone' ? lookedAt.hrafnRunestone : null;
+  const nearSuryavanaAstrolabe = lookedAt.kind === 'suryavana_astrolabe' ? lookedAt.suryavanaAstrolabe : null;
   const inDragonRealm = isInsideDragonRealm(player.x, player.z, player.y);
   const dragonPortalActive = isSurfaceDragonPortalActive(input.activeAnimals ?? []);
   const dragonPortalDebugOverride = getDragonPortalDebugOverride();
@@ -402,9 +403,11 @@ export function buildTelemetrySnapshot(input: IHudTelemetryInput): ITelemetrySna
           ? { nearbySkyMechanism: { id: nearAstrolabe.id, label: t(nearAstrolabe.labelKey) } }
           : nearRunestone
             ? { nearbySkyMechanism: { id: nearRunestone.id, label: t(nearRunestone.labelKey) } }
-            : nearMechanism
-              ? { nearbySkyMechanism: { id: nearMechanism.id, label: t(nearMechanism.labelKey) } }
-              : {}),
+            : nearSuryavanaAstrolabe
+              ? { nearbySkyMechanism: { id: nearSuryavanaAstrolabe.id, label: t(nearSuryavanaAstrolabe.labelKey) } }
+              : nearMechanism
+                ? { nearbySkyMechanism: { id: nearMechanism.id, label: t(nearMechanism.labelKey) } }
+                : {}),
     ...(isInsideSkyboundRegion(player.x, player.z) ? { skyWindCores: { active: getActiveWindCoreCount(), total: WIND_CORES.length } } : {}),
     ...(nearbyPlacedTrap ? { nearbyPlacedTrap } : {}),
     ...(player.heldTrapItemId

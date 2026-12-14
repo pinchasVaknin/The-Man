@@ -81,6 +81,11 @@ import {
   HRAFNSGORGE_APPROACH_WAYPOINTS,
 } from './hrafnsgorge/hrafnsgorgeLayout';
 import { HRAFNSGORGE_SOLID_BOXES } from './hrafnsgorge/hrafnsgorgeColliders';
+import {
+  SURYAVANA_POS,
+  SURYAVANA_APPROACH_WAYPOINTS,
+} from './suryavana/suryavanaLayout';
+import { SURYAVANA_SOLID_BOXES } from './suryavana/suryavanaColliders';
 // #endregion
 
 // ======================== CONSTANTS & TYPES ======================== \\
@@ -1865,6 +1870,7 @@ export const SOLID_BUILDING_BOXES: ISolidBuildingBox[] = [
   ...AURELIAN_ABBEY_SOLID_BOXES,
   ...QASR_MIRAJ_SOLID_BOXES,
   ...HRAFNSGORGE_SOLID_BOXES,
+  ...SURYAVANA_SOLID_BOXES,
 ];
 // #endregion
 
@@ -2024,6 +2030,8 @@ export const CLEAR_ZONES = [
   ...MIRAJ_HEADLAND_WAYPOINTS.map((wp) => ({ x: wp.x, z: wp.z, r: 12.0 })),
   { x: HRAFNSGORGE_POS.x, z: HRAFNSGORGE_POS.z, r: HRAFNSGORGE_POS.zoneRadius },
   ...HRAFNSGORGE_APPROACH_WAYPOINTS.map((wp) => ({ x: wp.x, z: wp.z, r: 11.0 })),
+  { x: SURYAVANA_POS.x, z: SURYAVANA_POS.z, r: SURYAVANA_POS.zoneRadius },
+  ...SURYAVANA_APPROACH_WAYPOINTS.map((wp) => ({ x: wp.x, z: wp.z, r: 11.0 })),
 ];
 // #endregion
 
@@ -2340,6 +2348,12 @@ export const COLLIDABLE_WORLD_ENTITY_REGISTRY: readonly ICollidableWorldEntity[]
     category: 'building',
     collidable: true,
     solidBoxIds: HRAFNSGORGE_SOLID_BOXES.map((b) => b.id),
+  },
+  {
+    entityId: 'suryavana-stepwell-complex',
+    category: 'building',
+    collidable: true,
+    solidBoxIds: SURYAVANA_SOLID_BOXES.map((b) => b.id),
   },
 ] as const;
 

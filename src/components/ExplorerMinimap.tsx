@@ -51,6 +51,7 @@ import {
   AURELIAN_ABBEY_POS,
   QASR_MIRAJ_POS,
   HRAFNSGORGE_POS,
+  SURYAVANA_POS,
 } from '../world/domain/landmarksRegistry';
 
 /**
@@ -130,6 +131,7 @@ const WORLD_MAP_LANDMARKS: readonly IWorldMapLandmarkPin[] = [
   { id: 'aurelian_abbey', label: 'Aurelian Sea-Abbey & Nymphaeum', x: AURELIAN_ABBEY_POS.x, z: AURELIAN_ABBEY_POS.z, color: '#f59e0b' },
   { id: 'qasr_miraj', label: 'Qasr Al-Miraj — Rose-Canyon Palace', x: QASR_MIRAJ_POS.x, z: QASR_MIRAJ_POS.z, color: '#fb7185' },
   { id: 'hrafnsgorge', label: 'Hrafnsgorge — Obsidian Basalt Sanctuary', x: HRAFNSGORGE_POS.x, z: HRAFNSGORGE_POS.z, color: '#2dd4bf' },
+  { id: 'suryavana', label: 'Suryavana — Crimson Sun-Stepwell & Observatory', x: SURYAVANA_POS.x, z: SURYAVANA_POS.z, color: '#ea580c' },
 ];
 
 const UNDERGROUND_MINE_LANDMARKS: readonly IWorldMapLandmarkPin[] = [

@@ -42,11 +42,13 @@ import {
   ABBEY_ARCHERY_TARGETS,
   MIRAJ_ARCHERY_TARGETS,
   HRAFNSGORGE_ARCHERY_TARGETS,
+  SURYAVANA_ARCHERY_TARGETS,
   ARCHERY_TARGET_DIMENSIONS,
   closedAstralVaultGates,
   closedAbbeyVaultGates,
   closedMirajVaultGates,
   closedHrafnVaultGates,
+  closedSuryavanaVaultGates,
   MARKET_STALL_LOCATIONS,
   findNearestMarketStall,
   getMarketStallCatalogItems,
@@ -207,6 +209,7 @@ for (const tgt of [
   ...ABBEY_ARCHERY_TARGETS,
   ...MIRAJ_ARCHERY_TARGETS,
   ...HRAFNSGORGE_ARCHERY_TARGETS,
+  ...SURYAVANA_ARCHERY_TARGETS,
 ]) {
   const r = tgt.bullseyeRadius + 1.0;
   ARCHERY_TARGETS_SPATIAL_GRID.insert(tgt, tgt.x - r, tgt.x + r, tgt.z - r, tgt.z + r);
@@ -2371,7 +2374,8 @@ export function stepArrowsPhysics(
               box.id.startsWith('astral-archery-target-') ||
               box.id.startsWith('abbey-archery-target-') ||
               box.id.startsWith('miraj-archery-target-') ||
-              box.id.startsWith('hrafn-archery-')
+              box.id.startsWith('hrafn-archery-') ||
+              box.id.startsWith('suryavana-archery-')
             ) continue;
             if (pointInsideSolidBuildingBox(arr.x, arr.z, 0.04, box)) {
               if (box.minY !== undefined && arr.y < box.minY) continue;
@@ -2399,6 +2403,7 @@ export function stepArrowsPhysics(
               ...closedAbbeyVaultGates(),
               ...closedMirajVaultGates(),
               ...closedHrafnVaultGates(),
+              ...closedSuryavanaVaultGates(),
             ];
             for (let g = 0; g < vaultGates.length; g++) {
               const gate = vaultGates[g];

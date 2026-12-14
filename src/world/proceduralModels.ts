@@ -53,6 +53,7 @@ import { buildAstralCitadelModel } from './models/structures/astralCitadelBuilde
 import { buildAurelianAbbeyModel } from './models/structures/aurelianAbbeyBuilder';
 import { buildQasrMirajModel } from './models/structures/qasrMirajBuilder';
 import { buildHrafnsgorgeModel } from './models/structures/hrafnsgorgeBuilder';
+import { buildSuryavanaStructure } from './models/structures/suryavanaBuilder';
 import { buildAtlantisCityModels } from './models/structures/atlantisCityBuilder';
 import { buildEnvironmentAtmosphereModels } from './models/structures/environmentAtmosphereModels';
 import { createArchitecturalSharedAssets } from './models/structures/architecturalHelpers';
@@ -217,6 +218,8 @@ export async function buildRealisticWorld(
   await yieldToBrowser();
   const { updateHrafnsgorge } = buildHrafnsgorgeModel(ctx);
   await yieldToBrowser();
+  const { updateSuryavana } = buildSuryavanaStructure(ctx);
+  await yieldToBrowser();
   const { updateAtlantisCity } = buildAtlantisCityModels(ctx);
 
   await stage('sky and weather');
@@ -355,6 +358,7 @@ export async function buildRealisticWorld(
     updateAurelianAbbey(elapsedTime, playerX, playerZ, openDoorIds, playerState?.openedChestIds);
     updateQasrMiraj(elapsedTime, playerX, playerZ, openDoorIds, playerState?.openedChestIds);
     updateHrafnsgorge(elapsedTime, playerX, playerZ, openDoorIds, playerState?.openedChestIds);
+    updateSuryavana(elapsedTime, playerX, playerZ, openDoorIds, playerState?.openedChestIds);
     updateAtlantisCity(
       elapsedTime,
       playerX,

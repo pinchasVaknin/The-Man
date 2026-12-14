@@ -66,6 +66,8 @@ import {
   closedMirajVaultGates,
   HRAFNSGORGE_POS,
   closedHrafnVaultGates,
+  SURYAVANA_POS,
+  closedSuryavanaVaultGates,
   getLadderById,
   findWatchtowerLadderAt,
   findLookedAtWatchtowerLadder,
@@ -1995,6 +1997,22 @@ export function stepPlayerPhysics(
     const hrafnGates = closedHrafnVaultGates();
     for (let i = 0; i < hrafnGates.length; i++) {
       const gate = hrafnGates[i];
+      if ((gate.maxY !== undefined && state.y >= gate.maxY) || (gate.minY !== undefined && state.y + 1.6 < gate.minY)) {
+        continue;
+      }
+      const resolved = resolveHorizontalBoxCollision(nextX, nextZ, playerRadius, gate);
+      if (resolved.collided) {
+        nextX = resolved.x;
+        nextZ = resolved.z;
+      }
+    }
+  }
+
+  // Suryavana Gilded Sun-Seal Gate: blocks until the 3 Solar Astrolabes align to [2, 3, 1].
+  if (Math.hypot(nextX - SURYAVANA_POS.x, nextZ - SURYAVANA_POS.z) <= SURYAVANA_POS.zoneRadius) {
+    const suryavanaGates = closedSuryavanaVaultGates();
+    for (let i = 0; i < suryavanaGates.length; i++) {
+      const gate = suryavanaGates[i];
       if ((gate.maxY !== undefined && state.y >= gate.maxY) || (gate.minY !== undefined && state.y + 1.6 < gate.minY)) {
         continue;
       }
