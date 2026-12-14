@@ -146,6 +146,51 @@ test('atlantisPhysicsTransition_SwimsOutsideViaductAndWalksDryInsideDome', () =>
   assert.ok(Math.abs(player.y - RUINED_ATLANTIS_POS.arenaFloorY) < 0.05);
 });
 
+test('atlantisGodModeFlight_DivesSmoothlyUnderwaterAndLandsInsideDryDome', () => {
+  const player = createInitialPlayerState();
+  player.isFlying = true;
+  player.x = RUINED_ATLANTIS_POS.x - 62.0; // over sunken West Viaduct outside Dome
+  player.y = 4.0;
+  player.z = RUINED_ATLANTIS_POS.z;
+  player.vy = 0;
+
+  const diveInput = {
+    forward: 0,
+    right: 0,
+    jumpPressed: false,
+    jumpHeld: false,
+    sprint: false,
+    relaxed: true, // Ctrl descends in flight
+    lookYawDelta: 0,
+    lookPitchDelta: 0,
+  };
+
+  // Hold Ctrl for ~2.5s to dive straight through ocean surface (y=0) down below -15m
+  for (let i = 0; i < 150; i++) {
+    stepPlayerPhysics(player, diveInput, [], 1 / 60);
+  }
+  assert.ok(player.y < -15.0, `God-mode flight should dive deep underwater, got y=${player.y}`);
+  assert.equal(player.isFlying, true, 'Underwater diving must preserve God-mode flight');
+  assert.equal(player.isSwimming, false, 'God-mode flight must override swimming');
+  assert.equal(player.inWater, true, 'Underwater tint/state must stay active while diving below y=0');
+
+  // Continue diving down to sunken viaduct floor: hovering over submerged floor must NOT kick player out of flight
+  for (let i = 0; i < 90; i++) {
+    stepPlayerPhysics(player, diveInput, [], 1 / 60);
+  }
+  assert.equal(player.isFlying, true, 'Touching submerged ocean/viaduct floor must not cancel flight');
+
+  // Inside Dry Dome Arena, descending to dry arena floor cleanly lands onto feet
+  player.x = RUINED_ATLANTIS_POS.x;
+  player.z = RUINED_ATLANTIS_POS.z;
+  player.y = RUINED_ATLANTIS_POS.arenaFloorY + 0.08;
+  player.vy = -1.0;
+  stepPlayerPhysics(player, diveInput, [], 1 / 60);
+  assert.equal(player.isFlying, false, 'Landing on dry Arena floor inside Dome must exit flight');
+  assert.equal(player.onGround, true);
+  assert.equal(player.inWater, false);
+});
+
 test('atlantisBossVaultAndColliders_VaultUnlocksAfterBossAndCollidersPassAudit', () => {
   setAtlantisBossDefeated(false);
   const vaultChest = ATLANTIS_CHESTS.find((c) => c.id === 'chest-atlantis-sovereign-vault')!;

@@ -94,7 +94,7 @@ export const ATLANTIS_NORTH_CITADEL_POS = {
   z: RUINED_ATLANTIS_POS.z - 108.0,
   baseY: RUINED_ATLANTIS_POS.arenaFloorY,
   terraceTopY: -24.5,
-  spireTopY: -1.1,
+  spireTopY: -2.2,
 } as const;
 
 /**

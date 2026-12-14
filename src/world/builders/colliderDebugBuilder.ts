@@ -25,6 +25,15 @@ import {
   ABBEY_VAULT_GATE_BOX,
   isAbbeyVaultUnlocked,
   aurelianAbbeyBridgeHeightAt,
+  QASR_MIRAJ_POS,
+  MIRAJ_VAULT_GATE_BOX,
+  isMirajVaultUnlocked,
+  mirajEstuaryBridgeHeightAt,
+  mirajCausewayHeightAt,
+  HRAFNSGORGE_POS,
+  HRAFN_VAULT_GATE_BOX,
+  isHrafnVaultUnlocked,
+  hrafnsgorgeBridgeHeightAt,
   getObstacleColliderMetrics,
   groundHeightAt,
 } from '../terrainMath';
@@ -188,6 +197,40 @@ export function buildColliderDebugWireframes(
   );
   abbeyVaultGateMesh.scale.set(abbeyVaultW, abbeyVaultH, abbeyVaultD);
   group.add(abbeyVaultGateMesh);
+
+  // 2d. Qasr Al-Miraj dynamic Al-Khazneh Vault Gate (Cyan while locked)
+  const mirajVaultW = Math.max(0.12, MIRAJ_VAULT_GATE_BOX.maxX - MIRAJ_VAULT_GATE_BOX.minX);
+  const mirajVaultH = Math.max(
+    0.2,
+    (MIRAJ_VAULT_GATE_BOX.maxY ?? QASR_MIRAJ_POS.treasuryFloorY + 4.8) -
+      (MIRAJ_VAULT_GATE_BOX.minY ?? QASR_MIRAJ_POS.treasuryFloorY)
+  );
+  const mirajVaultD = Math.max(0.12, MIRAJ_VAULT_GATE_BOX.maxZ - MIRAJ_VAULT_GATE_BOX.minZ);
+  const mirajVaultGateMesh = new THREE.Mesh(unitBoxGeo, doorWireMat);
+  mirajVaultGateMesh.position.set(
+    (MIRAJ_VAULT_GATE_BOX.minX + MIRAJ_VAULT_GATE_BOX.maxX) * 0.5,
+    (MIRAJ_VAULT_GATE_BOX.minY ?? QASR_MIRAJ_POS.treasuryFloorY) + mirajVaultH * 0.5,
+    (MIRAJ_VAULT_GATE_BOX.minZ + MIRAJ_VAULT_GATE_BOX.maxZ) * 0.5
+  );
+  mirajVaultGateMesh.scale.set(mirajVaultW, mirajVaultH, mirajVaultD);
+  group.add(mirajVaultGateMesh);
+
+  // 2e. Hrafnsgorge dynamic Runic Vault Portcullis Gate (Cyan while locked)
+  const hrafnVaultW = Math.max(0.12, HRAFN_VAULT_GATE_BOX.maxX - HRAFN_VAULT_GATE_BOX.minX);
+  const hrafnVaultH = Math.max(
+    0.2,
+    (HRAFN_VAULT_GATE_BOX.maxY ?? HRAFNSGORGE_POS.vaultFloorY + 4.8) -
+      (HRAFN_VAULT_GATE_BOX.minY ?? HRAFNSGORGE_POS.vaultFloorY)
+  );
+  const hrafnVaultD = Math.max(0.12, HRAFN_VAULT_GATE_BOX.maxZ - HRAFN_VAULT_GATE_BOX.minZ);
+  const hrafnVaultGateMesh = new THREE.Mesh(unitBoxGeo, doorWireMat);
+  hrafnVaultGateMesh.position.set(
+    (HRAFN_VAULT_GATE_BOX.minX + HRAFN_VAULT_GATE_BOX.maxX) * 0.5,
+    (HRAFN_VAULT_GATE_BOX.minY ?? HRAFNSGORGE_POS.vaultFloorY) + hrafnVaultH * 0.5,
+    (HRAFN_VAULT_GATE_BOX.minZ + HRAFN_VAULT_GATE_BOX.maxZ) * 0.5
+  );
+  hrafnVaultGateMesh.scale.set(hrafnVaultW, hrafnVaultH, hrafnVaultD);
+  group.add(hrafnVaultGateMesh);
 
   // 3. HILL_WATCHTOWERS walls: the same local walls the physics blocks on (lower deck, and upper deck)
   for (const tw of HILL_WATCHTOWERS) {
@@ -403,6 +446,8 @@ export function buildColliderDebugWireframes(
     }
     astralVaultGateMesh.visible = !isAstralVaultUnlocked();
     abbeyVaultGateMesh.visible = !isAbbeyVaultUnlocked();
+    mirajVaultGateMesh.visible = !isMirajVaultUnlocked();
+    hrafnVaultGateMesh.visible = !isHrafnVaultUnlocked();
     const activeShip = getActiveSailableShip();
     sailableShipDebugGroup.visible = activeShip.spawned;
     if (activeShip.spawned) {
@@ -511,6 +556,108 @@ export function buildColliderDebugWireframes(
     gdMesh.position.set((P.grandDegreMinX + P.grandDegreMaxX) * 0.5, (P.courtyardY + P.cloisterY) * 0.5, P.z);
     gdMesh.rotation.z = Math.atan2(P.cloisterY - P.courtyardY, P.grandDegreMaxX - P.grandDegreMinX);
     group.add(gdMesh);
+  }
+
+  // Qasr Al-Miraj Estuary Arch Bridge, Sea-Aqueduct Causeway, South Descent Stair, East Quay Stair & Treasury Podium Stair
+  {
+    const P = QASR_MIRAJ_POS;
+    const estSegs = 6;
+    const dxEst = (P.estuaryBridgeEndX - P.estuaryBridgeStartX) / estSegs;
+    for (let i = 0; i < estSegs; i++) {
+      const xA = P.estuaryBridgeStartX + i * dxEst;
+      const xB = xA + dxEst;
+      const yA = mirajEstuaryBridgeHeightAt(xA) ?? P.estuaryBridgeStartY;
+      const yB = mirajEstuaryBridgeHeightAt(xB) ?? P.estuaryBridgeEndY;
+      const segGeo = new THREE.BoxGeometry(Math.hypot(dxEst, yB - yA), 0.14, P.estuaryBridgeHalfW * 2);
+      disposableGeometries.push(segGeo);
+      const mesh = new THREE.Mesh(segGeo, walkableRampWireMat);
+      mesh.position.set((xA + xB) * 0.5, (yA + yB) * 0.5, P.estuaryBridgeZ);
+      mesh.rotation.z = Math.atan2(yB - yA, dxEst);
+      group.add(mesh);
+    }
+    const seaSegs = 8;
+    const dxSea = (P.bridgeEndX - P.bridgeStartX) / seaSegs;
+    for (let i = 0; i < seaSegs; i++) {
+      const xA = P.bridgeStartX + i * dxSea;
+      const xB = xA + dxSea;
+      const yA = mirajCausewayHeightAt(xA) ?? P.forecourtY;
+      const yB = mirajCausewayHeightAt(xB) ?? P.courtyardY;
+      const segGeo = new THREE.BoxGeometry(Math.hypot(dxSea, yB - yA), 0.14, P.bridgeHalfW * 2);
+      disposableGeometries.push(segGeo);
+      const mesh = new THREE.Mesh(segGeo, walkableRampWireMat);
+      mesh.position.set((xA + xB) * 0.5, (yA + yB) * 0.5, P.z);
+      mesh.rotation.z = Math.atan2(yB - yA, dxSea);
+      group.add(mesh);
+    }
+    addSlopeRampWireframe(
+      P.southStairMinX,
+      P.southStairMaxX,
+      P.southStairTopZ,
+      P.southStairFootZ,
+      P.courtyardY,
+      P.paradeisosY
+    );
+    const quayLen = Math.hypot(P.quayStairMaxX - P.quayStairMinX, P.quayY - P.paradeisosY);
+    const quayRampGeo = new THREE.BoxGeometry(quayLen, 0.14, P.quayStairMaxZ - P.quayStairMinZ);
+    disposableGeometries.push(quayRampGeo);
+    const quayRampMesh = new THREE.Mesh(quayRampGeo, walkableRampWireMat);
+    quayRampMesh.position.set(
+      (P.quayStairMinX + P.quayStairMaxX) * 0.5,
+      (P.paradeisosY + P.quayY) * 0.5,
+      (P.quayStairMinZ + P.quayStairMaxZ) * 0.5
+    );
+    quayRampMesh.rotation.z = Math.atan2(P.quayY - P.paradeisosY, P.quayStairMaxX - P.quayStairMinX);
+    group.add(quayRampMesh);
+  }
+
+  // Hrafnsgorge Suspended Gorge Bridge, North Switchback Stairs & East Cliff Stair
+  {
+    const P = HRAFNSGORGE_POS;
+    const hrafnSegs = 8;
+    const dzBridge = (P.bridgeStartZ - P.bridgeEndZ) / hrafnSegs;
+    for (let i = 0; i < hrafnSegs; i++) {
+      const zA = P.bridgeEndZ + i * dzBridge;
+      const zB = zA + dzBridge;
+      const yA = hrafnsgorgeBridgeHeightAt(zA) ?? P.forecourtY;
+      const yB = hrafnsgorgeBridgeHeightAt(zB) ?? P.plazaY;
+      const segGeo = new THREE.BoxGeometry(P.bridgeHalfW * 2, 0.14, Math.hypot(dzBridge, yB - yA));
+      disposableGeometries.push(segGeo);
+      const mesh = new THREE.Mesh(segGeo, walkableRampWireMat);
+      mesh.position.set(P.x, (yA + yB) * 0.5, (zA + zB) * 0.5);
+      mesh.rotation.x = -Math.atan2(yB - yA, dzBridge);
+      group.add(mesh);
+    }
+    addSlopeRampWireframe(
+      P.stair1MinX,
+      P.stair1MaxX,
+      P.stair1TopZ,
+      P.stair1FootZ,
+      P.plazaY,
+      P.midLandingY
+    );
+    const stair2Len = Math.hypot(P.stair2MaxX - P.stair2MinX, P.midLandingY - P.pierY);
+    const stair2Geo = new THREE.BoxGeometry(stair2Len, 0.14, P.stair2MaxZ - P.stair2MinZ);
+    disposableGeometries.push(stair2Geo);
+    const stair2Mesh = new THREE.Mesh(stair2Geo, walkableRampWireMat);
+    stair2Mesh.position.set(
+      (P.stair2MinX + P.stair2MaxX) * 0.5,
+      (P.pierY + P.midLandingY) * 0.5,
+      (P.stair2MinZ + P.stair2MaxZ) * 0.5
+    );
+    stair2Mesh.rotation.z = Math.atan2(P.midLandingY - P.pierY, P.stair2MaxX - P.stair2MinX);
+    group.add(stair2Mesh);
+
+    const eastLen = Math.hypot(P.eastStairMaxX - P.eastStairMinX, P.galleryY - P.plazaY);
+    const eastGeo = new THREE.BoxGeometry(eastLen, 0.14, P.eastStairMaxZ - P.eastStairMinZ);
+    disposableGeometries.push(eastGeo);
+    const eastMesh = new THREE.Mesh(eastGeo, walkableRampWireMat);
+    eastMesh.position.set(
+      (P.eastStairMinX + P.eastStairMaxX) * 0.5,
+      (P.plazaY + P.galleryY) * 0.5,
+      (P.eastStairMinZ + P.eastStairMaxZ) * 0.5
+    );
+    eastMesh.rotation.z = Math.atan2(P.galleryY - P.plazaY, P.eastStairMaxX - P.eastStairMinX);
+    group.add(eastMesh);
   }
 
   scene.add(group);

@@ -15,6 +15,8 @@ import { BALCONY_TELESCOPE_SPOTS } from './skyHarborLayout';
 import { OBSERVATORY_GIANT_TELESCOPE, OBSERVATORY_TELESCOPE_PLATFORM } from './observatoryLayout';
 import { ASTRAL_SUMMIT_TELESCOPE } from '../astralCitadel/astralCitadelLayout';
 import { ABBEY_SUMMIT_TELESCOPE } from '../aurelianAbbey/aurelianAbbeyLayout';
+import { MIRAJ_SUMMIT_TELESCOPE } from '../qasrMiraj/qasrMirajLayout';
+import { HRAFNSGORGE_SUMMIT_TELESCOPE } from '../hrafnsgorge/hrafnsgorgeLayout';
 // #endregion
 
 // ======================== CONSTANTS & TYPES ======================== \\
@@ -93,6 +95,8 @@ const ALL_TELESCOPES: readonly ISkyTelescope[] = [
   ...SKY_TELESCOPES,
   ASTRAL_SUMMIT_TELESCOPE,
   ABBEY_SUMMIT_TELESCOPE,
+  MIRAJ_SUMMIT_TELESCOPE,
+  HRAFNSGORGE_SUMMIT_TELESCOPE,
 ];
 // #endregion
 

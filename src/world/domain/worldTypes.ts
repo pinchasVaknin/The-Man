@@ -189,6 +189,10 @@ export interface IWorldChest {
   readonly requiresAstralVault?: boolean;
   /** When set, the chest cannot be opened until the Aurelian Sea-Abbey Tide-Vault is unlocked. */
   readonly requiresAbbeyVault?: boolean;
+  /** When set, the chest cannot be opened until Qasr Al-Miraj Al-Khazneh Vault is unlocked. */
+  readonly requiresMirajVault?: boolean;
+  /** When set, the chest cannot be opened until the Hrafnsgorge Obsidian Crypt Vault is unlocked. */
+  readonly requiresHrafnVault?: boolean;
   /** When set, the chest cannot be opened until the Atlantis Arena Boss is defeated. */
   readonly requiresAtlantisBoss?: boolean;
 }

@@ -308,7 +308,7 @@ function createUnderwaterSurfaceCeilingMaterial(disposables: THREE.Material[]): 
     `,
     transparent: true,
     depthWrite: false,
-    side: THREE.DoubleSide,
+    side: THREE.FrontSide,
   });
   disposables.push(mat);
   return mat;
@@ -499,14 +499,40 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
-  const godRayMat = new THREE.MeshBasicMaterial({
-    color: 0x7dd3fc,
+  const godRayMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vNormalWorld;
+      varying vec3 vWorldPos;
+      void main() {
+        vUv = uv;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        vNormalWorld = normalize((modelMatrix * vec4(normal, 0.0)).xyz);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      varying vec2 vUv;
+      varying vec3 vNormalWorld;
+      varying vec3 vWorldPos;
+      void main() {
+        vec3 viewDir = normalize(cameraPosition - vWorldPos);
+        float edgeFade = pow(abs(dot(normalize(vNormalWorld), viewDir)), 1.9);
+        float verticalFade = pow(sin(clamp(vUv.y, 0.0, 1.0) * 3.14159265), 1.5);
+        float shimmer = 0.78 + 0.22 * sin(vUv.x * 12.566 + uTime * 0.7);
+        float alpha = edgeFade * verticalFade * shimmer * 0.12;
+        gl_FragColor = vec4(0.45, 0.86, 1.0, alpha);
+      }
+    `,
     transparent: true,
-    opacity: 0.09,
-    side: THREE.DoubleSide,
+    side: THREE.FrontSide,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    fog: false,
   });
   const poseidonBronzeMat = new THREE.MeshStandardMaterial({
     color: 0x5eb8c4,
@@ -534,6 +560,20 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
     metalness: 0.03,
     flatShading: true,
   });
+  const windowGlowGoldMat = new THREE.MeshBasicMaterial({
+    color: 0xfde047,
+    transparent: true,
+    opacity: 0.72,
+    depthWrite: false,
+    fog: false,
+  });
+  const windowGlowCyanMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.76,
+    depthWrite: false,
+    fog: false,
+  });
   const domeMat = createForceDomeShaderMaterial(disposableMaterials);
   const surfaceCeilingMat = createUnderwaterSurfaceCeilingMaterial(disposableMaterials);
 
@@ -553,32 +593,32 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
     godRayMat,
     poseidonBronzeMat,
     domeRibMat,
-    reefRockMat
+    reefRockMat,
+    windowGlowGoldMat,
+    windowGlowCyanMat
   );
 
-  // 2. Overhead Sunlit Water Ceiling + 8 Volumetric Diagonal God-Rays
+  // 2. Overhead Sunlit Water Ceiling (downward-facing only) + Soft Outer-Basin Volumetric Sun Shafts (outside Dome!)
   const waterCeilingGeo = new THREE.CircleGeometry(270, 48);
   waterCeilingGeo.rotateX(Math.PI / 2);
-  const godRayGeo = new THREE.CylinderGeometry(4.5, 19.5, 44.0, 12, 1, true);
+  const godRayGeo = new THREE.CylinderGeometry(4.5, 14.5, 23.0, 14, 1, true);
   disposableGeometries.push(waterCeilingGeo, godRayGeo);
 
   const waterCeilingMesh = new THREE.Mesh(waterCeilingGeo, surfaceCeilingMat);
-  waterCeilingMesh.position.y = WATER_LEVEL - 0.14;
+  waterCeilingMesh.position.y = WATER_LEVEL - 0.35;
   rootGroup.add(waterCeilingMesh);
 
   const rayPositions: ReadonlyArray<readonly [number, number, number, number]> = [
-    [-28, -22, 0.22, -0.18],
-    [24, -18, 0.2, -0.16],
-    [0, -92, 0.18, -0.18],
-    [76, -68, 0.22, -0.15],
-    [-68, -62, 0.24, -0.16],
-    [-58, 56, 0.22, -0.16],
-    [54, 58, 0.2, -0.18],
-    [6, 12, 0.19, -0.17],
+    [0, -96, 0.16, -0.14],
+    [84, -72, 0.18, -0.15],
+    [-82, -68, 0.2, -0.14],
+    [-86, 68, 0.18, -0.16],
+    [76, 74, 0.16, -0.16],
+    [104, -8, 0.17, -0.15],
   ];
   for (const [rx, rz, rotX, rotZ] of rayPositions) {
     const ray = new THREE.Mesh(godRayGeo, godRayMat);
-    ray.position.set(rx, -14.5, rz);
+    ray.position.set(rx, -14.8, rz);
     ray.rotation.set(rotX, 0, rotZ);
     rootGroup.add(ray);
   }
@@ -665,6 +705,109 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
   // 4. Stepped Colosseum Tiers, Corinthian Drum Arcade, 4 Pediment Gateways, Banners & Braziers
   const animatedBanners: IAnimatedBanner[] = [];
   const animatedFlames: IAnimatedBrazierFlame[] = [];
+  const bannerPoleGeo = new THREE.CylinderGeometry(0.14, 0.18, 6.6, 8);
+  const bannerCrossGeo = new THREE.BoxGeometry(2.6, 0.22, 0.22);
+  const bannerClothGeo = new THREE.PlaneGeometry(2.3, 4.4, 4, 8);
+  const brazierPedGeo = new THREE.CylinderGeometry(0.46, 0.68, 1.35, 8);
+  const brazierBowlGeo = new THREE.CylinderGeometry(1.18, 0.52, 0.78, 10);
+  const outerFlameGeo = new THREE.SphereGeometry(0.62, 10, 8);
+  outerFlameGeo.scale(0.86, 1.85, 0.86);
+  const innerFlameGeo = new THREE.SphereGeometry(0.36, 8, 6);
+  innerFlameGeo.scale(0.82, 1.72, 0.82);
+  const gwStatuePedGeo = new THREE.BoxGeometry(2.2, 1.4, 2.2);
+  disposableGeometries.push(
+    bannerPoleGeo,
+    bannerCrossGeo,
+    bannerClothGeo,
+    brazierPedGeo,
+    brazierBowlGeo,
+    outerFlameGeo,
+    innerFlameGeo,
+    gwStatuePedGeo
+  );
+
+  // Twin Bronze Sovereign Sentinels, Flanking Royal Banners & Throne Braziers beside Lord Thalassar
+  for (const sideX of [-5.8, 5.8]) {
+    buildTridentStandard(
+      daisGroup,
+      sideX * 0.76,
+      0.0,
+      -2.2,
+      0.0,
+      bannerPoleGeo,
+      bannerCrossGeo,
+      bannerClothGeo,
+      atlantisStoneMat,
+      goldMat,
+      tridentBannerMat,
+      animatedBanners,
+      sideX * 0.5
+    );
+    buildGlowingBrazier(
+      daisGroup,
+      sideX * 0.92,
+      0.0,
+      1.6,
+      brazierBowlGeo,
+      brazierPedGeo,
+      outerFlameGeo,
+      innerFlameGeo,
+      atlantisTrimMat,
+      goldMat,
+      outerFlameMat,
+      innerFlameMat,
+      animatedFlames,
+      sideX * 0.9,
+      0.78
+    );
+    const tGuardPed = new THREE.Mesh(gwStatuePedGeo, atlantisTrimMat);
+    tGuardPed.position.set(sideX * 1.16, 0.7, -0.4);
+    daisGroup.add(tGuardPed);
+    try {
+      const throneSentinel = createStaticStatue({
+        kind: 'warrior-monk',
+        pose: { clip: 'idle', atSeconds: 0.35 },
+        scale: 1.45,
+        weaponVisible: true,
+        castShadow: !isSoftwareGl,
+        receiveShadow: !isSoftwareGl,
+      });
+      throneSentinel.skinnedMesh.material = poseidonBronzeMat;
+      throneSentinel.group.position.set(sideX * 1.16, 1.4, -0.4);
+      daisGroup.add(throneSentinel.group);
+    } catch {
+      // Skip skinned sentinel in non-WebGL unit environment
+    }
+  }
+
+  // 8 Warm Interior Arena Braziers & Ambient Warm Torch Pools inside Dry Dome (r = 35.6m)
+  for (let b = 0; b < 8; b++) {
+    const ba = ((b + 0.5) / 8) * Math.PI * 2;
+    buildGlowingBrazier(
+      rootGroup,
+      Math.cos(ba) * 35.6,
+      y0,
+      Math.sin(ba) * 35.6,
+      brazierBowlGeo,
+      brazierPedGeo,
+      outerFlameGeo,
+      innerFlameGeo,
+      atlantisStoneMat,
+      goldMat,
+      outerFlameMat,
+      innerFlameMat,
+      animatedFlames,
+      b * 0.85 + 0.4,
+      0.8
+    );
+  }
+  for (let lp = 0; lp < 2; lp++) {
+    const arenaWarmLight = new THREE.PointLight(0xffb347, 7.5, 58.0, 1.15);
+    arenaWarmLight.position.set(0, y0 + 8.5, lp === 0 ? -16.0 : 16.0);
+    arenaWarmLight.userData.baseIntensity = 7.5;
+    lanternLights.push(arenaWarmLight);
+    rootGroup.add(arenaWarmLight);
+  }
 
   // Concentric 6 tiered seating rings (interrupted cleanly at the 4 Cardinal Gateway corridors)
   for (let t = 0; t < 6; t++) {
@@ -702,11 +845,15 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
     }
   }
 
-  // Outer Drum Colonnade Wall, Solid Parapet Wainscot & Interlocking Cornice (r = 46.8..50.6m)
+  // Outer Drum Colonnade Wall, Curved Roman Arches, Parapet Wainscot & Interlocking Cornice (r = 46.8..50.6m)
   const rimPromenadeY = RUINED_ATLANTIS_POS.colosseumRimY; // -16.5m
   const drumPierGeo = new THREE.BoxGeometry(2.8, 9.8, 3.8);
-  const drumArchLintelGeo = new THREE.BoxGeometry(10.6, 1.75, 3.4);
+  const drumArchLintelGeo = new THREE.BoxGeometry(10.6, 1.5, 3.4);
+  const drumArchCurveGeo = new THREE.TorusGeometry(3.65, 0.48, 6, 12, Math.PI);
   const drumColGeo = new THREE.CylinderGeometry(0.46, 0.56, 4.6, 10);
+  const drumBayGlowGeo = new THREE.PlaneGeometry(5.6, 3.8);
+  const drumGoldMedalGeo = new THREE.CylinderGeometry(0.62, 0.62, 0.25, 10);
+  drumGoldMedalGeo.rotateX(Math.PI / 2);
   const drumBaseRingGeo = new THREE.TorusGeometry(49.5, 1.05, 8, 56);
   drumBaseRingGeo.rotateX(Math.PI / 2);
   const drumGoldTrimGeo = new THREE.TorusGeometry(49.6, 0.28, 6, 56);
@@ -714,7 +861,10 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
   disposableGeometries.push(
     drumPierGeo,
     drumArchLintelGeo,
+    drumArchCurveGeo,
     drumColGeo,
+    drumBayGlowGeo,
+    drumGoldMedalGeo,
     drumBaseRingGeo,
     drumGoldTrimGeo
   );
@@ -724,12 +874,6 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
   const upperRimGoldBand = new THREE.Mesh(drumGoldTrimGeo, goldMat);
   upperRimGoldBand.position.y = rimPromenadeY + 0.58;
   rootGroup.add(upperRimCornice, upperRimGoldBand);
-
-  const brazierPedGeo = new THREE.CylinderGeometry(0.46, 0.68, 1.35, 8);
-  const brazierBowlGeo = new THREE.CylinderGeometry(1.18, 0.52, 0.78, 10);
-  const outerFlameGeo = new THREE.ConeGeometry(0.88, 2.75, 8);
-  const innerFlameGeo = new THREE.ConeGeometry(0.48, 1.9, 8);
-  disposableGeometries.push(brazierPedGeo, brazierBowlGeo, outerFlameGeo, innerFlameGeo);
 
   for (let q = 0; q < 4; q++) {
     const startAng = q * (Math.PI * 0.5) + 0.135;
@@ -767,12 +911,27 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
       innerCol.position.set(Math.cos(ang) * 47.3, y0 + 7.2, Math.sin(ang) * 47.3);
       rootGroup.add(innerCol);
 
+      // Golden Colosseum Frieze Medallion above every outer pier
+      const medal = new THREE.Mesh(drumGoldMedalGeo, goldMat);
+      medal.position.set(Math.cos(ang) * 50.65, rimPromenadeY - 0.72, Math.sin(ang) * 50.65);
+      medal.rotation.y = -ang + Math.PI / 2;
+      rootGroup.add(medal);
+
       if (p < pillarsInQuad - 1) {
         const midAng = ang + ((endAng - startAng) / (pillarsInQuad - 1)) * 0.5;
         const lintel = new THREE.Mesh(drumArchLintelGeo, atlantisStoneMat);
         lintel.position.set(Math.cos(midAng) * 48.7, rimPromenadeY - 0.72, Math.sin(midAng) * 48.7);
         lintel.rotation.y = -midAng + Math.PI / 2;
         rootGroup.add(lintel);
+
+        // True curved Roman/Atlantean arch framing every bay + subtle warm interior glow
+        const archRib = new THREE.Mesh(drumArchCurveGeo, warmColosseumWallMat);
+        archRib.position.set(Math.cos(midAng) * 49.4, y0 + 5.2, Math.sin(midAng) * 49.4);
+        archRib.rotation.y = -midAng + Math.PI / 2;
+        const bayGlow = new THREE.Mesh(drumBayGlowGeo, warmGatewayGlowMat);
+        bayGlow.position.set(Math.cos(midAng) * 48.15, y0 + 6.8, Math.sin(midAng) * 48.15);
+        bayGlow.rotation.y = -midAng + Math.PI / 2;
+        rootGroup.add(archRib, bayGlow);
 
         // Mid-bay colonnade column splitting each bay into twin Classical arches
         const midCol = new THREE.Mesh(drumColGeo, atlantisStoneMat);
@@ -803,26 +962,18 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
     }
   }
 
-  // Shared banner & gateway meshes
-  const bannerPoleGeo = new THREE.CylinderGeometry(0.14, 0.18, 6.6, 8);
-  const bannerCrossGeo = new THREE.BoxGeometry(2.6, 0.22, 0.22);
-  const bannerClothGeo = new THREE.PlaneGeometry(2.3, 4.4, 4, 8);
+  // Shared gateway meshes
   const gwJambGeo = new THREE.BoxGeometry(2.3, 12.0, 4.4);
   const gwLintelGeo = new THREE.BoxGeometry(15.6, 2.2, 4.8);
   const gwPedimentGeo = new THREE.ConeGeometry(8.8, 4.2, 4);
   gwPedimentGeo.rotateY(Math.PI / 4);
   gwPedimentGeo.scale(1.0, 1.0, 0.45);
   const curtainGeo = new THREE.PlaneGeometry(10.2, 8.8);
-  const gwStatuePedGeo = new THREE.BoxGeometry(2.2, 1.4, 2.2);
   disposableGeometries.push(
-    bannerPoleGeo,
-    bannerCrossGeo,
-    bannerClothGeo,
     gwJambGeo,
     gwLintelGeo,
     gwPedimentGeo,
-    curtainGeo,
-    gwStatuePedGeo
+    curtainGeo
   );
 
   // 4 Cardinal Monumental Pediment Gateways (East, South, West, North)
@@ -920,19 +1071,38 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
   const apexKeystoneRing = new THREE.Mesh(apexRingGeo, goldMat);
   apexKeystoneRing.position.y = RUINED_ATLANTIS_POS.domeApexY - 0.12;
   const apexLens = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 0.28, 24), cyanCoreMat);
-  disposableGeometries.push(apexLens.geometry);
+  const apexOuterSpinGeo = new THREE.TorusGeometry(6.8, 0.14, 6, 32);
+  apexOuterSpinGeo.rotateX(Math.PI / 2);
+  const apexInnerSpinGeo = new THREE.TorusGeometry(4.9, 0.16, 6, 28);
+  apexInnerSpinGeo.rotateX(Math.PI / 2);
+  const apexPortalHaloGeo = new THREE.RingGeometry(2.9, 7.2, 32);
+  apexPortalHaloGeo.rotateX(Math.PI / 2);
+  disposableGeometries.push(
+    apexLens.geometry,
+    apexOuterSpinGeo,
+    apexInnerSpinGeo,
+    apexPortalHaloGeo
+  );
   apexLens.position.y = RUINED_ATLANTIS_POS.domeApexY - 0.12;
-  rootGroup.add(apexKeystoneRing, apexLens);
+  const apexOuterSpinRing = new THREE.Mesh(apexOuterSpinGeo, cyanEnergyMat);
+  apexOuterSpinRing.position.y = RUINED_ATLANTIS_POS.domeApexY - 0.45;
+  const apexInnerSpinRing = new THREE.Mesh(apexInnerSpinGeo, goldMat);
+  apexInnerSpinRing.position.y = RUINED_ATLANTIS_POS.domeApexY - 0.28;
+  const apexPortalHalo = new THREE.Mesh(apexPortalHaloGeo, cyanEnergyMat);
+  apexPortalHalo.position.y = RUINED_ATLANTIS_POS.domeApexY - 0.32;
+  rootGroup.add(apexKeystoneRing, apexLens, apexOuterSpinRing, apexInnerSpinRing, apexPortalHalo);
 
   // 6. Four Cardinal Arched Viaduct Causeway Bridges (r = 50..124m) & Glowing Lantern Bollards
   const viaductDeckGeo = new THREE.BoxGeometry(74.0, 1.4, 10.2);
   const viaductPierGeo = new THREE.BoxGeometry(3.4, 6.8, 10.6);
+  const viaductUnderArchGeo = new THREE.TorusGeometry(6.0, 0.72, 6, 12, Math.PI);
   const viaductRailGeo = new THREE.BoxGeometry(74.0, 0.9, 0.65);
   const bollardPostGeo = new THREE.CylinderGeometry(0.28, 0.36, 1.9, 8);
   const bollardOrbGeo = new THREE.OctahedronGeometry(0.42, 0);
   disposableGeometries.push(
     viaductDeckGeo,
     viaductPierGeo,
+    viaductUnderArchGeo,
     viaductRailGeo,
     bollardPostGeo,
     bollardOrbGeo
@@ -957,6 +1127,14 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
       const pier = new THREE.Mesh(viaductPierGeo, atlantisTrimMat);
       pier.position.set(px, y0 - 3.9, 0);
       vGroup.add(pier);
+
+      if (px + 7.0 <= 118.0) {
+        for (const az of [-4.2, 4.2]) {
+          const vArch = new THREE.Mesh(viaductUnderArchGeo, atlantisStoneMat);
+          vArch.position.set(px + 7.0, y0 - 6.75, az);
+          vGroup.add(vArch);
+        }
+      }
 
       for (const sideZ of [-4.75, 4.75]) {
         const post = new THREE.Mesh(bollardPostGeo, atlantisStoneMat);
@@ -992,7 +1170,8 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
   // 7. Arched Aqueduct Sky-Bridges spanning between districts (r = 72m, deck y = -17.5m)
   const aqSpanGeo = new THREE.BoxGeometry(16.5, 1.5, 5.6);
   const aqLegGeo = new THREE.CylinderGeometry(1.05, 1.35, 14.2, 10);
-  disposableGeometries.push(aqSpanGeo, aqLegGeo);
+  const aqArchGeo = new THREE.TorusGeometry(6.0, 0.65, 6, 12, Math.PI);
+  disposableGeometries.push(aqSpanGeo, aqLegGeo, aqArchGeo);
   for (let s = 0; s < 12; s++) {
     const a = ((s + 0.5) / 12) * Math.PI * 2;
     // Leave cardinal viaduct rays unobstructed
@@ -1005,7 +1184,9 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
 
     const topSpan = new THREE.Mesh(aqSpanGeo, atlantisStoneMat);
     topSpan.position.y = RUINED_ATLANTIS_POS.aqueductDeckY - y0 - 0.75; // +7.75m
-    aq.add(topSpan);
+    const aqArch = new THREE.Mesh(aqArchGeo, warmColosseumWallMat);
+    aqArch.position.y = RUINED_ATLANTIS_POS.aqueductDeckY - y0 - 7.15;
+    aq.add(topSpan, aqArch);
     for (const lx of [-6.4, 6.4]) {
       const leg = new THREE.Mesh(aqLegGeo, atlantisTrimMat);
       leg.position.set(lx, 1.1, 0);
@@ -1014,22 +1195,26 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
     rootGroup.add(aq);
   }
 
-  // 8. Monumental North Citadel Spire & Vertical Cyan Energy Beam ((980, 312))
+  // 8. Monumental North Citadel Spire & Submerged Arcane Conduit ((980, 312), all heights < -1.5m!)
   const citGroup = new THREE.Group();
   citGroup.position.set(ATLANTIS_NORTH_CITADEL_POS.localX, y0, ATLANTIS_NORTH_CITADEL_POS.localZ);
   const citBase1Geo = new THREE.CylinderGeometry(20.0, 22.0, 2.2, 16);
   const citBase2Geo = new THREE.CylinderGeometry(14.0, 15.2, 1.6, 16);
-  const citKeepGeo = new THREE.CylinderGeometry(6.8, 8.6, 14.5, 12);
-  const citSpireGeo = new THREE.ConeGeometry(5.6, 12.5, 8);
+  const citKeepGeo = new THREE.CylinderGeometry(6.8, 8.6, 11.8, 12);
+  const citDrumGeo = new THREE.CylinderGeometry(5.2, 5.8, 4.6, 12);
+  const citSpireGeo = new THREE.ConeGeometry(4.8, 7.6, 8);
   const citDomeGeo = new THREE.SphereGeometry(4.4, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5);
-  const beamCoreGeo = new THREE.CylinderGeometry(1.5, 1.9, 28.0, 16, 1, true);
-  const beamAuraGeo = new THREE.CylinderGeometry(3.4, 4.6, 28.0, 16, 1, true);
+  const citWindowGeo = new THREE.BoxGeometry(1.1, 3.8, 0.28);
+  const beamCoreGeo = new THREE.CylinderGeometry(1.35, 1.85, 22.6, 16, 1, true);
+  const beamAuraGeo = new THREE.CylinderGeometry(3.2, 4.4, 22.6, 16, 1, true);
   disposableGeometries.push(
     citBase1Geo,
     citBase2Geo,
     citKeepGeo,
+    citDrumGeo,
     citSpireGeo,
     citDomeGeo,
+    citWindowGeo,
     beamCoreGeo,
     beamAuraGeo
   );
@@ -1039,33 +1224,74 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
   const c2 = new THREE.Mesh(citBase2Geo, atlantisStoneMat);
   c2.position.y = 0.75;
   const cKeep = new THREE.Mesh(citKeepGeo, warmColosseumWallMat);
-  cKeep.position.y = 8.4;
+  cKeep.position.y = 7.2;
+  const cDrum = new THREE.Mesh(citDrumGeo, atlantisStoneMat);
+  cDrum.position.y = 14.9;
   const cSpire = new THREE.Mesh(citSpireGeo, atlantisTrimMat);
-  cSpire.position.y = 21.0;
-  const cCrown = new THREE.Mesh(new THREE.OctahedronGeometry(1.4, 0), cyanCoreMat);
+  cSpire.position.y = 20.6;
+  const cCrown = new THREE.Mesh(new THREE.OctahedronGeometry(1.05, 0), cyanCoreMat);
   disposableGeometries.push(cCrown.geometry);
-  cCrown.position.y = 27.6;
-  citGroup.add(c1, c2, cKeep, cSpire, cCrown);
+  cCrown.position.y = 23.8; // world Y = -2.2m (strictly below water!)
+  citGroup.add(c1, c2, cKeep, cDrum, cSpire, cCrown);
 
-  // Flanking Domed Citadel Side Shrines
-  for (const sx of [-11.5, 11.5]) {
-    const sCyl = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 4.2, 7.6, 10), atlantisStoneMat);
-    disposableGeometries.push(sCyl.geometry);
-    sCyl.position.set(sx, 4.6, 2.5);
-    const sDome = new THREE.Mesh(citDomeGeo, goldMat);
-    sDome.position.set(sx, 8.4, 2.5);
-    citGroup.add(sCyl, sDome);
+  // Glowing Turquoise & Golden Cathedral Slit Windows around Citadel Keep & Upper Drum
+  for (let w = 0; w < 8; w++) {
+    const wa = (w / 8) * Math.PI * 2;
+    const winMesh = new THREE.Mesh(citWindowGeo, w % 2 === 0 ? windowGlowCyanMat : windowGlowGoldMat);
+    winMesh.position.set(Math.cos(wa) * 7.8, 7.6, Math.sin(wa) * 7.8);
+    winMesh.rotation.y = -wa + Math.PI / 2;
+    const winUpper = new THREE.Mesh(citWindowGeo, windowGlowCyanMat);
+    winUpper.scale.set(0.75, 0.7, 1.0);
+    winUpper.position.set(Math.cos(wa) * 5.55, 14.9, Math.sin(wa) * 5.55);
+    winUpper.rotation.y = -wa + Math.PI / 2;
+    citGroup.add(winMesh, winUpper);
   }
 
-  // Towering Vertical Cyan Energy Beam piercing upward to the surface waves
+  // Flanking Domed Citadel Side Shrines & Corner Pinnacles
+  for (const sx of [-11.5, 11.5]) {
+    const sCyl = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 4.2, 8.2, 10), atlantisStoneMat);
+    disposableGeometries.push(sCyl.geometry);
+    sCyl.position.set(sx, 4.9, 2.5);
+    const sDome = new THREE.Mesh(citDomeGeo, goldMat);
+    sDome.position.set(sx, 9.0, 2.5);
+    const sFinial = new THREE.Mesh(citSpireGeo, atlantisTrimMat);
+    sFinial.scale.set(0.32, 0.48, 0.32);
+    sFinial.position.set(sx, 14.4, 2.5);
+    citGroup.add(sCyl, sDome, sFinial);
+  }
+
+  // Submerged Vertical Cyan Energy Beam (top = -2.5m strictly underwater!) + Conduit Link to Dome Apex
   const beamCore = new THREE.Mesh(beamCoreGeo, cyanCoreMat);
-  beamCore.position.set(0, 13.5, 6.5);
+  beamCore.position.set(0, 12.2, 6.5);
   const beamAura = new THREE.Mesh(beamAuraGeo, cyanEnergyMat);
-  beamAura.position.set(0, 13.5, 6.5);
+  beamAura.position.set(0, 12.2, 6.5);
   citGroup.add(beamCore, beamAura);
   rootGroup.add(citGroup);
 
-  // 9. Northeast Acropolis & Colossal Poseidon Statue with Giant Golden Trident ((1058, 346))
+  const conduitLen = 96.0;
+  const conduitGeo = new THREE.CylinderGeometry(0.22, 0.34, conduitLen, 8, 1, true);
+  conduitGeo.rotateX(Math.PI / 2);
+  disposableGeometries.push(conduitGeo);
+  const conduitBeam = new THREE.Mesh(conduitGeo, portalCurtainMat);
+  conduitBeam.position.set(0, -3.0, -52.0);
+  conduitBeam.rotation.x = 0.014;
+  rootGroup.add(conduitBeam);
+
+  // Subtle Monument Spotlights highlighting Poseidon Colossus, North Citadel, and Dead King Shrine
+  const monumentLightSpots: ReadonlyArray<readonly [number, number, number, number, number]> = [
+    [ATLANTIS_POSEIDON_STATUE_POS.localX, -7.5, ATLANTIS_POSEIDON_STATUE_POS.localZ, 0x38bdf8, 8.5],
+    [ATLANTIS_NORTH_CITADEL_POS.localX, -9.0, ATLANTIS_NORTH_CITADEL_POS.localZ + 8.0, 0x67e8f9, 8.0],
+    [ATLANTIS_DEAD_KING_STATUE_POS.localX, -18.0, ATLANTIS_DEAD_KING_STATUE_POS.localZ, 0xfbbf24, 6.2],
+  ];
+  for (const [lx, ly, lz, hex, power] of monumentLightSpots) {
+    const monLight = new THREE.PointLight(hex, power, 54.0, 1.25);
+    monLight.position.set(lx, ly, lz);
+    monLight.userData.baseIntensity = power;
+    lanternLights.push(monLight);
+    rootGroup.add(monLight);
+  }
+
+  // 9. Northeast Acropolis & Colossal Poseidon Statue with Giant Golden Trident ((1058, 346), max Y <= -1.8m)
   const posGroup = new THREE.Group();
   posGroup.position.set(
     ATLANTIS_POSEIDON_STATUE_POS.localX,
@@ -1076,8 +1302,8 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
 
   const posStep1Geo = new THREE.BoxGeometry(36.0, 2.2, 36.0);
   const posStep2Geo = new THREE.BoxGeometry(26.0, 1.8, 26.0);
-  const posPedGeo = new THREE.BoxGeometry(12.8, 9.2, 12.8);
-  const posTempleColGeo = new THREE.CylinderGeometry(0.58, 0.7, 8.8, 10);
+  const posPedGeo = new THREE.BoxGeometry(12.8, 7.6, 12.8);
+  const posTempleColGeo = new THREE.CylinderGeometry(0.58, 0.7, 7.6, 10);
   disposableGeometries.push(posStep1Geo, posStep2Geo, posPedGeo, posTempleColGeo);
 
   const pStep1 = new THREE.Mesh(posStep1Geo, atlantisTrimMat);
@@ -1085,46 +1311,46 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
   const pStep2 = new THREE.Mesh(posStep2Geo, atlantisStoneMat);
   pStep2.position.y = 0.65;
   const pPed = new THREE.Mesh(posPedGeo, warmColosseumWallMat);
-  pPed.position.y = 5.9;
+  pPed.position.y = 5.1;
   posGroup.add(pStep1, pStep2, pPed);
 
   for (const cxCol of [-10.5, -4.5, 4.5, 10.5]) {
     for (const czCol of [-10.5, 10.5]) {
       const col = new THREE.Mesh(posTempleColGeo, atlantisStoneMat);
-      col.position.set(cxCol, 5.6, czCol);
+      col.position.set(cxCol, 5.0, czCol);
       posGroup.add(col);
     }
   }
 
-  // Colossal Poseidon Statue atop pedestal (topY = -15.5m)
+  // Colossal Poseidon Statue atop pedestal (submerged safely below ocean waves)
   try {
     const poseidonRig = createStaticStatue({
       kind: 'warrior-monk',
       pose: { clip: 'idle', atSeconds: 0.25 },
-      scale: 8.2,
+      scale: 7.2,
       weaponVisible: false,
       castShadow: !isSoftwareGl,
       receiveShadow: !isSoftwareGl,
     });
     poseidonRig.skinnedMesh.material = poseidonBronzeMat;
-    poseidonRig.group.position.set(0, 10.5, 0);
+    poseidonRig.group.position.set(0, 8.9, 0);
     posGroup.add(poseidonRig.group);
   } catch {
-    const fallbackTorso = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 3.0, 12.0, 12), poseidonBronzeMat);
+    const fallbackTorso = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.8, 10.5, 12), poseidonBronzeMat);
     disposableGeometries.push(fallbackTorso.geometry);
-    fallbackTorso.position.set(0, 16.5, 0);
+    fallbackTorso.position.set(0, 14.2, 0);
     posGroup.add(fallbackTorso);
   }
 
-  // Sculpted Orichalcum Sea-King Crown & Giant 18m Golden Trident held by Poseidon
-  const pCrownBand = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.24, 6, 16), goldMat);
+  // Sculpted Orichalcum Sea-King Crown & Giant Trident held by Poseidon (max Y = -1.8m)
+  const pCrownBand = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.22, 6, 16), goldMat);
   pCrownBand.rotation.x = Math.PI / 2;
-  pCrownBand.position.set(0, 23.6, 0.15);
-  const gTridentShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 17.5, 10), goldMat);
-  gTridentShaft.position.set(3.4, 17.6, 1.4);
-  const gTridentCross = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.42, 0.42), goldMat);
-  gTridentCross.position.set(3.4, 24.4, 1.4);
-  const gTridentProng = new THREE.ConeGeometry(0.36, 2.75, 6);
+  pCrownBand.position.set(0, 20.4, 0.15);
+  const gTridentShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 14.5, 10), goldMat);
+  gTridentShaft.position.set(3.2, 15.8, 1.3);
+  const gTridentCross = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.4, 0.4), goldMat);
+  gTridentCross.position.set(3.2, 21.8, 1.3);
+  const gTridentProng = new THREE.ConeGeometry(0.34, 2.4, 6);
   disposableGeometries.push(
     pCrownBand.geometry,
     gTridentShaft.geometry,
@@ -1132,14 +1358,14 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
     gTridentProng
   );
   posGroup.add(pCrownBand, gTridentShaft, gTridentCross);
-  for (const px of [-1.42, 0, 1.42]) {
+  for (const px of [-1.35, 0, 1.35]) {
     const pr = new THREE.Mesh(gTridentProng, px === 0 ? cyanCoreMat : goldMat);
-    pr.position.set(3.4 + px, px === 0 ? 25.95 : 25.45, 1.4);
+    pr.position.set(3.2 + px, px === 0 ? 23.0 : 22.6, 1.3);
     posGroup.add(pr);
   }
   rootGroup.add(posGroup);
 
-  // 10. NW Royal Baths & SW Sunken Basilica Domed Palaces (with Banners & Braziers)
+  // 10. NW Royal Baths & SW Sunken Basilica Domed Palaces (with Lit Windows, Banners & Colonades)
   const palBaseGeo = new THREE.CylinderGeometry(18.5, 20.5, 5.2, 16);
   const palRotundaGeo = new THREE.CylinderGeometry(7.2, 7.8, 8.8, 12);
   const palDomeGeo = new THREE.SphereGeometry(7.3, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5);
@@ -1166,6 +1392,13 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
       const pCol = new THREE.Mesh(palColGeo, atlantisStoneMat);
       pCol.position.set(Math.cos(ka) * 12.2, 4.3, Math.sin(ka) * 12.2);
       pg.add(pCol);
+
+      if (k % 2 === 0) {
+        const pWin = new THREE.Mesh(citWindowGeo, i === 0 ? windowGlowCyanMat : windowGlowGoldMat);
+        pWin.position.set(Math.cos(ka) * 7.65, 4.6, Math.sin(ka) * 7.65);
+        pWin.rotation.y = -ka + Math.PI / 2;
+        pg.add(pWin);
+      }
     }
     buildTridentStandard(
       pg,
@@ -1185,12 +1418,12 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
     rootGroup.add(pg);
   }
 
-  // 10b. Flanking Multi-Tiered Domed Skyline Palaces framing the North Citadel & Ocean Horizon
+  // 10b. Flanking Multi-Tiered Domed Skyline Palaces + Glowing Sanctuary Windows + 4 Obelisk Spires
   const vistaPalaces: ReadonlyArray<readonly [number, number, number]> = [
-    [-46, -104, 1.05],
-    [46, -104, 1.05],
-    [-92, -22, 0.92],
-    [98, 22, 0.92],
+    [-46, -104, 0.92],
+    [46, -104, 0.92],
+    [-92, -22, 0.88],
+    [98, 22, 0.88],
   ];
   for (let vp = 0; vp < vistaPalaces.length; vp++) {
     const [vx, vz, vs] = vistaPalaces[vp];
@@ -1207,16 +1440,44 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
     vpUpper.scale.set(0.52, 0.72, 0.52);
     vpUpper.position.y = 14.2;
     const vpSpire = new THREE.Mesh(citSpireGeo, goldMat);
-    vpSpire.scale.set(0.65, 0.58, 0.65);
-    vpSpire.position.y = 20.6;
+    vpSpire.scale.set(0.65, 0.72, 0.65);
+    vpSpire.position.y = 19.6;
     vpg.add(vpBase, vpRot, vpDom, vpUpper, vpSpire);
     for (let k = 0; k < 6; k++) {
       const ka = (k / 6) * Math.PI * 2;
       const pCol = new THREE.Mesh(palColGeo, atlantisStoneMat);
       pCol.position.set(Math.cos(ka) * 11.2, 4.3, Math.sin(ka) * 11.2);
-      vpg.add(pCol);
+      const vpWin = new THREE.Mesh(citWindowGeo, vp % 2 === 0 ? windowGlowGoldMat : windowGlowCyanMat);
+      vpWin.position.set(Math.cos(ka) * 7.6, 4.6, Math.sin(ka) * 7.6);
+      vpWin.rotation.y = -ka + Math.PI / 2;
+      vpg.add(pCol, vpWin);
     }
     rootGroup.add(vpg);
+  }
+
+  // 4 Outer Basin Tiered Atlantean Obelisk Spires (capped around -7m underwater)
+  const obeliskShaftGeo = new THREE.CylinderGeometry(1.1, 2.3, 14.5, 4);
+  obeliskShaftGeo.rotateY(Math.PI / 4);
+  const obeliskTipGeo = new THREE.ConeGeometry(1.1, 3.2, 4);
+  obeliskTipGeo.rotateY(Math.PI / 4);
+  disposableGeometries.push(obeliskShaftGeo, obeliskTipGeo);
+  for (const [ox, oz] of [
+    [-104, -54],
+    [108, -18],
+    [-44, 108],
+    [52, -112],
+  ] as const) {
+    const obGroup = new THREE.Group();
+    obGroup.position.set(ox, y0, oz);
+    const obPlinth = new THREE.Mesh(gwStatuePedGeo, atlantisTrimMat);
+    obPlinth.scale.set(2.4, 2.2, 2.4);
+    obPlinth.position.y = 1.1;
+    const obShaft = new THREE.Mesh(obeliskShaftGeo, atlantisStoneMat);
+    obShaft.position.y = 9.4;
+    const obTip = new THREE.Mesh(obeliskTipGeo, cyanCoreMat);
+    obTip.position.y = 18.2;
+    obGroup.add(obPlinth, obShaft, obTip);
+    rootGroup.add(obGroup);
   }
 
   // 11. Southeast Dead King Necropolis Memorial (ded_king_skelton.glb preserved!)
@@ -1258,16 +1519,17 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
       ctx.logger.warn('Atlantis Dead King statue could not load', { error: String(err) });
     });
 
-  // 12. Craggy Perimeter Coral Reef Cliffs, Cliffside Temple Balconies & Vibrant Coral Gardens
+  // 12. Craggy Perimeter Coral Reef Cliffs, Ruined Portico Arches, Shelf Corals & Kelp Forests
   const reefSpireGeo = new THREE.ConeGeometry(8.5, 19.0, 6);
-  const reefLedgeGeo = new THREE.BoxGeometry(10.5, 3.2, 10.5);
+  const reefLedgeGeo = new THREE.BoxGeometry(10.5, 14.0, 10.5);
   const coralBranchGeo = new THREE.ConeGeometry(0.65, 2.4, 5);
-  const coralFanGeo = new THREE.CylinderGeometry(1.15, 0.28, 0.85, 7);
-  disposableGeometries.push(reefSpireGeo, reefLedgeGeo, coralBranchGeo, coralFanGeo);
+  const coralFanGeo = new THREE.CylinderGeometry(1.45, 0.35, 0.55, 8);
+  const kelpRibbonGeo = new THREE.BoxGeometry(0.45, 9.5, 0.12);
+  disposableGeometries.push(reefSpireGeo, reefLedgeGeo, coralBranchGeo, coralFanGeo, kelpRibbonGeo);
 
   for (let i = 0; i < ATLANTIS_REEF_PEAKS.length; i++) {
     const rp = ATLANTIS_REEF_PEAKS[i];
-    // Cluster 3 rugged jagged spires + stepped temple terrace per reef cliff peak (replaces smooth blobs)
+    // Cluster 3 rugged jagged spires + stepped temple terrace per reef cliff peak
     for (let s = 0; s < 3; s++) {
       const ang = i * 1.3 + s * 2.1;
       const offR = s === 0 ? 0 : 7.5 + s * 2.2;
@@ -1283,12 +1545,12 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
       rootGroup.add(crag);
     }
 
-    // Ruined coral-overgrown stone balcony & Royal Trident Banner perched along inner reef face
+    // Ruined coral-overgrown stone balcony & sunken portico archway grounded firmly into reef slope
     const toCenterAng = Math.atan2(-rp.localZ, -rp.localX);
     const terrace = new THREE.Mesh(reefLedgeGeo, atlantisTrimMat);
     terrace.position.set(
       rp.localX + Math.cos(toCenterAng) * 8.5,
-      rp.topY - 3.6,
+      rp.topY - 9.0,
       rp.localZ + Math.sin(toCenterAng) * 8.5
     );
     terrace.rotation.y = -toCenterAng;
@@ -1310,6 +1572,15 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
         animatedBanners,
         i * 0.9
       );
+      // Ruined reef portico arch framing foreground silhouettes
+      const ruinArch = new THREE.Mesh(drumArchCurveGeo, atlantisStoneMat);
+      ruinArch.position.set(
+        rp.localX + Math.cos(toCenterAng) * 9.5,
+        rp.topY - 1.4,
+        rp.localZ + Math.sin(toCenterAng) * 9.5
+      );
+      ruinArch.rotation.y = -toCenterAng + Math.PI / 2;
+      rootGroup.add(ruinArch);
     }
   }
 
@@ -1320,9 +1591,20 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
     emissive: new THREE.Color(0x281238),
     emissiveIntensity: 0.45,
   });
-  disposableMaterials.push(coralMat);
-  const coralCount = isSoftwareGl ? 96 : 168;
+  const kelpMat = new THREE.MeshStandardMaterial({
+    color: 0x0d9488,
+    roughness: 0.64,
+    metalness: 0.04,
+    emissive: new THREE.Color(0x064e3b),
+    emissiveIntensity: 0.42,
+  });
+  disposableMaterials.push(coralMat, kelpMat);
+  const coralCount = isSoftwareGl ? 104 : 184;
   const coralInst = new THREE.InstancedMesh(coralBranchGeo, coralMat, coralCount);
+  const coralPlateCount = isSoftwareGl ? 64 : 120;
+  const coralPlateInst = new THREE.InstancedMesh(coralFanGeo, coralMat, coralPlateCount);
+  const kelpCount = isSoftwareGl ? 48 : 88;
+  const kelpInst = new THREE.InstancedMesh(kelpRibbonGeo, kelpMat, kelpCount);
   const coralColors = [0xf43f5e, 0xf97316, 0xc026d3, 0x8b5cf6, 0x06b6d4, 0xf59e0b, 0xec4899];
   const dummy = new THREE.Object3D();
   const cTmp = new THREE.Color();
@@ -1346,15 +1628,90 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
   if (coralInst.instanceColor) coralInst.instanceColor.needsUpdate = true;
   rootGroup.add(coralInst);
 
+  for (let i = 0; i < coralPlateCount; i++) {
+    const rp = ATLANTIS_REEF_PEAKS[i % ATLANTIS_REEF_PEAKS.length];
+    const ang = (i * 1.732) % (Math.PI * 2);
+    const rr = 3.0 + ((i * 5.1) % Math.max(6, rp.radius * 0.52));
+    dummy.position.set(
+      rp.localX + Math.cos(ang) * rr,
+      rp.topY - 3.2 - (i % 4) * 1.35,
+      rp.localZ + Math.sin(ang) * rr
+    );
+    const sc = 0.9 + (i % 3) * 0.45;
+    dummy.scale.set(sc * 1.25, sc * 0.7, sc);
+    dummy.rotation.set(0.14, ang, ((i % 2) * 2 - 1) * 0.12);
+    dummy.updateMatrix();
+    coralPlateInst.setMatrixAt(i, dummy.matrix);
+    coralPlateInst.setColorAt(i, cTmp.setHex(coralColors[(i + 2) % coralColors.length]));
+  }
+  coralPlateInst.instanceMatrix.needsUpdate = true;
+  if (coralPlateInst.instanceColor) coralPlateInst.instanceColor.needsUpdate = true;
+  rootGroup.add(coralPlateInst);
+
+  for (let i = 0; i < kelpCount; i++) {
+    const ba = (i * 2.39996) % (Math.PI * 2);
+    const br = 88.0 + ((i * 9.3) % 52.0);
+    dummy.position.set(Math.cos(ba) * br, y0 - 0.5, Math.sin(ba) * br);
+    const hScale = 0.75 + (i % 4) * 0.35;
+    dummy.scale.set(1.0, hScale, 1.0);
+    dummy.rotation.set(((i % 3) - 1) * 0.08, ba, (((i + 1) % 3) - 1) * 0.1);
+    dummy.updateMatrix();
+    kelpInst.setMatrixAt(i, dummy.matrix);
+  }
+  kelpInst.instanceMatrix.needsUpdate = true;
+  rootGroup.add(kelpInst);
+
+  // Mid-Basin Sunken Corinthian Ruined Colonnades & Foreground Coral Outcrops (filling the seabed!)
+  const midBasinSpots: ReadonlyArray<readonly [number, number, number]> = [
+    [-46, 52, 0.4],
+    [48, 48, -0.5],
+    [-48, -46, 2.2],
+    [52, -44, -2.1],
+    [-86, 28, 0.8],
+    [92, 32, -0.9],
+    [-28, 96, 0.15],
+    [28, 98, -0.25],
+  ];
+  const plazaSlabGeo = new THREE.BoxGeometry(10.5, 1.2, 6.4);
+  const brokenColGeo = new THREE.CylinderGeometry(0.55, 0.65, 6.2, 10);
+  const lowReefRockGeo = new THREE.DodecahedronGeometry(4.8, 0);
+  disposableGeometries.push(plazaSlabGeo, brokenColGeo, lowReefRockGeo);
+  for (let m = 0; m < midBasinSpots.length; m++) {
+    const [mx, mz, yaw] = midBasinSpots[m];
+    const ru = new THREE.Group();
+    ru.position.set(mx, y0 - 3.2, mz);
+    ru.rotation.y = yaw;
+    const slab = new THREE.Mesh(plazaSlabGeo, atlantisTrimMat);
+    slab.position.y = 0.4;
+    const colL = new THREE.Mesh(brokenColGeo, warmColosseumWallMat);
+    colL.position.set(-3.4, 3.6, 0);
+    const colR = new THREE.Mesh(brokenColGeo, warmColosseumWallMat);
+    colR.scale.y = 0.72;
+    colR.position.set(3.4, 2.7, 0);
+    const lanternCap = new THREE.Mesh(bollardOrbGeo, cyanCoreMat);
+    lanternCap.position.set(-3.4, 7.1, 0);
+    const archSpan = new THREE.Mesh(drumArchCurveGeo, atlantisStoneMat);
+    archSpan.scale.set(0.92, 0.75, 0.8);
+    archSpan.position.set(0, 6.1, 0);
+    ru.add(slab, colL, colR, lanternCap, archSpan);
+    if (m % 2 === 0) {
+      const rockMound = new THREE.Mesh(lowReefRockGeo, reefRockMat);
+      rockMound.scale.set(1.3, 0.72, 1.1);
+      rockMound.position.set(6.5, 0.8, 3.2);
+      ru.add(rockMound);
+    }
+    rootGroup.add(ru);
+  }
+
   // 13. Bioluminescent Abyssal Medusa Bells & Rising Bubble Stream
   const animatedMedusas: IAnimatedMedusa[] = [];
-  const medBellGeo = new THREE.SphereGeometry(2.1, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58);
-  const medCoreGeo = new THREE.SphereGeometry(0.95, 10, 8);
-  const medTentGeo = new THREE.CylinderGeometry(0.05, 0.02, 5.2, 5);
+  const medBellGeo = new THREE.SphereGeometry(1.45, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58);
+  const medCoreGeo = new THREE.SphereGeometry(0.55, 10, 8);
+  const medTentGeo = new THREE.CylinderGeometry(0.04, 0.015, 3.8, 5);
   const medMat = new THREE.MeshBasicMaterial({
     color: 0x38bdf8,
     transparent: true,
-    opacity: 0.62,
+    opacity: 0.48,
     side: THREE.DoubleSide,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
@@ -1362,7 +1719,7 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
   const medPinkMat = new THREE.MeshBasicMaterial({
     color: 0xa855f7,
     transparent: true,
-    opacity: 0.52,
+    opacity: 0.42,
     side: THREE.DoubleSide,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
@@ -1371,25 +1728,26 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
   disposableMaterials.push(medMat, medPinkMat);
 
   const medSpots: ReadonlyArray<readonly [number, number, number]> = [
-    [94, -56, -8.5],
-    [108, -68, -12.0],
-    [-86, -42, -10.5],
-    [-78, 54, -9.5],
-    [42, -88, -7.8],
-    [-22, 86, -11.0],
+    [98, -58, -8.5],
+    [114, -72, -12.0],
+    [-98, -52, -10.5],
+    [-108, 66, -9.5],
+    [46, -96, -7.8],
+    [-28, 108, -11.0],
   ];
   for (let m = 0; m < medSpots.length; m++) {
     const [mx, mz, my] = medSpots[m];
     const mg = new THREE.Group();
     mg.position.set(mx, my, mz);
-    const bell = new THREE.Mesh(medBellGeo, m % 2 === 0 ? medMat : medPinkMat);
-    const inner = new THREE.Mesh(medCoreGeo, cyanEnergyMat);
-    inner.position.y = 0.25;
+    const mat = m % 2 === 0 ? medMat : medPinkMat;
+    const bell = new THREE.Mesh(medBellGeo, mat);
+    const inner = new THREE.Mesh(medCoreGeo, mat);
+    inner.position.y = 0.22;
     mg.add(bell, inner);
     for (let t = 0; t < 5; t++) {
       const ta = (t / 5) * Math.PI * 2;
-      const tent = new THREE.Mesh(medTentGeo, m % 2 === 0 ? medMat : medPinkMat);
-      tent.position.set(Math.cos(ta) * 0.85, -2.4, Math.sin(ta) * 0.85);
+      const tent = new THREE.Mesh(medTentGeo, mat);
+      tent.position.set(Math.cos(ta) * 0.62, -1.8, Math.sin(ta) * 0.62);
       mg.add(tent);
     }
     rootGroup.add(mg);
@@ -1420,29 +1778,28 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
   const bubblePlumePoints = new THREE.Points(bubbleGeo, bubbleMat);
   rootGroup.add(bubblePlumePoints);
 
-  // 14. Surface Wayfinder Mooring Pier & Dive Beacon at (dockX = 886, dockZ = 420, y = 2.15)
+  // 14. Surface Wayfinder Mooring Pier & Submerged Dive Sonar at (dockX = 886, dockZ = 420, y = 2.15)
+  //     Zero glowing lights above WATER_LEVEL so ocean surface looks calm & natural.
   const dockLocalX = RUINED_ATLANTIS_POS.dockX - RUINED_ATLANTIS_POS.x; // -94.0
   const dockGroup = new THREE.Group();
   dockGroup.position.set(dockLocalX + 3.5, RUINED_ATLANTIS_POS.dockY, 0);
   const pierDeckGeo = new THREE.BoxGeometry(11.4, 0.9, 9.8);
-  const pierPylonGeo = new THREE.CylinderGeometry(0.45, 0.65, 5.2, 8);
-  const diveBeamGeo = new THREE.CylinderGeometry(0.85, 1.8, 28.0, 12, 1, true);
-  disposableGeometries.push(pierDeckGeo, pierPylonGeo, diveBeamGeo);
+  const pierBollardGeo = new THREE.CylinderGeometry(0.36, 0.52, 1.6, 8);
+  const diveBeamGeo = new THREE.CylinderGeometry(0.85, 1.8, 20.5, 12, 1, true);
+  disposableGeometries.push(pierDeckGeo, pierBollardGeo, diveBeamGeo);
 
   const pierDeck = new THREE.Mesh(pierDeckGeo, atlantisStoneMat);
   pierDeck.position.y = -0.45;
   dockGroup.add(pierDeck);
   for (const px of [-4.2, 4.2]) {
     for (const pz of [-4.1, 4.1]) {
-      const pylon = new THREE.Mesh(pierPylonGeo, atlantisTrimMat);
-      pylon.position.set(px, 0.8, pz);
-      const orb = new THREE.Mesh(bollardOrbGeo, cyanCoreMat);
-      orb.position.set(px, 3.8, pz);
-      dockGroup.add(pylon, orb);
+      const bollard = new THREE.Mesh(pierBollardGeo, atlantisTrimMat);
+      bollard.position.set(px, 0.35, pz);
+      dockGroup.add(bollard);
     }
   }
   const diveSonarBeam = new THREE.Mesh(diveBeamGeo, cyanEnergyMat);
-  diveSonarBeam.position.set(0, -14.2, 0);
+  diveSonarBeam.position.set(0, -15.5, 0); // top Y = 2.15 - 15.5 + 10.25 = -3.1m strictly below waves
   dockGroup.add(diveSonarBeam);
   rootGroup.add(dockGroup);
 
@@ -1508,6 +1865,7 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
 
     domeMat.uniforms.uTime.value = elapsedTime;
     surfaceCeilingMat.uniforms.uTime.value = elapsedTime;
+    godRayMat.uniforms.uTime.value = elapsedTime;
 
     // Gentle ocean current sway on Royal Trident Banners
     for (let i = 0; i < animatedBanners.length; i++) {
@@ -1525,10 +1883,12 @@ export function buildAtlantisCityModels(ctx: IWorldModelBuildContext): IAtlantis
       fl.inner.scale.setScalar(0.92 + Math.sin(elapsedTime * 12.0 + fl.phase) * 0.12);
     }
 
-    // Citadel Vertical Energy Beam Pulse
+    // Citadel Vertical Energy Beam Pulse + Counter-Rotating Dome Apex Vortex
     const beamPulse = 0.92 + Math.sin(elapsedTime * 3.4) * 0.12;
     beamAura.scale.set(beamPulse, 1.0, beamPulse);
     cyanEnergyMat.opacity = 0.62 + Math.sin(elapsedTime * 2.8) * 0.16;
+    apexOuterSpinRing.rotation.z = elapsedTime * 0.55;
+    apexInnerSpinRing.rotation.z = -elapsedTime * 0.85;
 
     // Drifting Bioluminescent Medusa Bells
     for (let i = 0; i < animatedMedusas.length; i++) {

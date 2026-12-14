@@ -100,11 +100,25 @@ import {
   aurelianAbbeyWalkableHeightAt,
   aurelianAbbeyRoofHeightAt,
   aurelianAbbeyMinimapColorAt,
+  QASR_MIRAJ_POS,
+  mirajTrailInfoAt,
+  qasrMirajTerrainHeightAt,
+  qasrMirajWaterSurfaceAt,
+  qasrMirajWalkableHeightAt,
+  qasrMirajRoofHeightAt,
+  qasrMirajMinimapColorAt,
   isInsideAtlantisBasin,
   atlantisTerrainHeightAt,
   atlantisWaterSurfaceAt,
   atlantisWalkableHeightAt,
   atlantisMinimapColorAt,
+  hrafnsgorgeTrailInfoAt,
+  hrafnsgorgeTerrainHeightAt,
+  hrafnsgorgeWaterSurfaceAt,
+  hrafnsgorgeWalkableHeightAt,
+  hrafnsgorgeRoofHeightAt,
+  isInsideHrafnsgorgeNoSnowZone,
+  hrafnsgorgeMinimapColorAt,
 } from '../domain/landmarksRegistry';
 import {
   southernMineCeilingHeightAt,
@@ -683,6 +697,14 @@ export function getRoofHeightAt(x: number, z: number): number | null {
   if (abbeyRoofH !== null) {
     return abbeyRoofH;
   }
+  const mirajRoofH = qasrMirajRoofHeightAt(x, z);
+  if (mirajRoofH !== null) {
+    return mirajRoofH;
+  }
+  const hrafnRoofH = hrafnsgorgeRoofHeightAt(x, z);
+  if (hrafnRoofH !== null) {
+    return hrafnRoofH;
+  }
   return null;
 }
 
@@ -951,6 +973,8 @@ export function trailFactorAt(x: number, z: number): number {
 
   const astralTrailDist = hotspringToCitadelTrailInfoAt(x, z).dist;
   const abbeyTrailDist = hillToAbbeyTrailInfoAt(x, z).dist;
+  const mirajTrailDist = mirajTrailInfoAt(x, z).dist;
+  const hrafnTrailDist = hrafnsgorgeTrailInfoAt(x, z).dist;
 
   const minDist = Math.min(
     ringDist,
@@ -963,7 +987,9 @@ export function trailFactorAt(x: number, z: number): number {
     sacredApproachDist,
     dragonShrinePassDist,
     astralTrailDist,
-    abbeyTrailDist
+    abbeyTrailDist,
+    mirajTrailDist,
+    hrafnTrailDist
   );
   return 1.0 - smoothstep(1.3, 3.2, minDist);
 }
@@ -1813,6 +1839,8 @@ export function groundHeightAt(x: number, z: number): number {
 
   h = astralCitadelTerrainHeightAt(x, z, h);
   h = aurelianAbbeyTerrainHeightAt(x, z, h);
+  h = qasrMirajTerrainHeightAt(x, z, h);
+  h = hrafnsgorgeTerrainHeightAt(x, z, h);
 
   return h;
 }
@@ -1871,6 +1899,23 @@ export function isNavigableOceanForShip(x: number, z: number): boolean {
   ) {
     return false;
   }
+  // Keep clear of Qasr Al-Miraj Sea-Aqueduct, Cliff Peninsula & East Jade Quay (allows mooring south of z = 879 or east of x = 511)
+  if (
+    x >= 325.0 &&
+    x <= 525.0 &&
+    z >= 776.0 &&
+    z <= 858.0
+  ) {
+    return false;
+  }
+  if (
+    x >= QASR_MIRAJ_POS.quayMinX - 3.5 &&
+    x <= QASR_MIRAJ_POS.quayMaxX + 3.5 &&
+    z >= QASR_MIRAJ_POS.quayMinZ - 3.5 &&
+    z <= QASR_MIRAJ_POS.quayMaxZ + 2.8
+  ) {
+    return false;
+  }
   return groundHeightAt(x, z) < WATER_LEVEL + 0.45;
 }
 // #endregion
@@ -1926,6 +1971,14 @@ export function getWaterSurfaceHeightAt(x: number, z: number, currentY?: number)
   if (abbeyWaterY !== null) {
     return abbeyWaterY;
   }
+  const mirajWaterY = qasrMirajWaterSurfaceAt(x, z, currentY);
+  if (mirajWaterY !== null) {
+    return mirajWaterY;
+  }
+  const hrafnWaterY = hrafnsgorgeWaterSurfaceAt(x, z, currentY);
+  if (hrafnWaterY !== null) {
+    return hrafnWaterY;
+  }
   const atlantisDryCheck = atlantisWaterSurfaceAt(x, z, currentY);
   if (atlantisDryCheck !== undefined) {
     return atlantisDryCheck;
@@ -1959,6 +2012,7 @@ export function northernSnowZoneFactorAt(x: number, z: number): number {
     isChineseFortressWalkableZone(x, z) ||
     isInsideSacredCloudMountainNoSnowZone(x, z) ||
     isInsideAurelianAbbeyNoSnowZone(x, z) ||
+    isInsideHrafnsgorgeNoSnowZone(x, z) ||
     insideAstralCompound
   ) {
     return 0;
@@ -2326,6 +2380,14 @@ export function walkableHeightAt(
   const abbeyWalk = aurelianAbbeyWalkableHeightAt(x, z, currentY);
   if (abbeyWalk !== null) {
     return writeWalkableSample(out, abbeyWalk.height, abbeyWalk.surface);
+  }
+  const mirajWalk = qasrMirajWalkableHeightAt(x, z, currentY);
+  if (mirajWalk !== null) {
+    return writeWalkableSample(out, mirajWalk.height, mirajWalk.surface);
+  }
+  const hrafnWalk = hrafnsgorgeWalkableHeightAt(x, z, currentY);
+  if (hrafnWalk !== null) {
+    return writeWalkableSample(out, hrafnWalk.height, hrafnWalk.surface);
   }
 
   const groundH = groundHeightAt(x, z);
@@ -2788,6 +2850,14 @@ export function sampleMinimapColorAt(x: number, z: number): [number, number, num
   const abbeyColor = aurelianAbbeyMinimapColorAt(x, z);
   if (abbeyColor !== null) {
     return abbeyColor;
+  }
+  const mirajColor = qasrMirajMinimapColorAt(x, z);
+  if (mirajColor !== null) {
+    return mirajColor;
+  }
+  const hrafnColor = hrafnsgorgeMinimapColorAt(x, z);
+  if (hrafnColor !== null) {
+    return hrafnColor;
   }
 
   // Ancient Dragon Citadel Ruins at SOUTHERN_DRAGON_RUINS_POS (-540, 540)

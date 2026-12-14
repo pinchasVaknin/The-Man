@@ -40,9 +40,13 @@ import {
   HOT_SPRING_ARCHERY_TARGETS,
   ASTRAL_ARCHERY_TARGETS,
   ABBEY_ARCHERY_TARGETS,
+  MIRAJ_ARCHERY_TARGETS,
+  HRAFNSGORGE_ARCHERY_TARGETS,
   ARCHERY_TARGET_DIMENSIONS,
   closedAstralVaultGates,
   closedAbbeyVaultGates,
+  closedMirajVaultGates,
+  closedHrafnVaultGates,
   MARKET_STALL_LOCATIONS,
   findNearestMarketStall,
   getMarketStallCatalogItems,
@@ -196,7 +200,14 @@ export class SpatialHashGrid2D<T> {
 
 /** Precomputed spatial grid for archery targets. */
 export const ARCHERY_TARGETS_SPATIAL_GRID = new SpatialHashGrid2D<IArcheryTargetDef>(32);
-for (const tgt of [...ARCHERY_TARGETS, ...HOT_SPRING_ARCHERY_TARGETS, ...ASTRAL_ARCHERY_TARGETS, ...ABBEY_ARCHERY_TARGETS]) {
+for (const tgt of [
+  ...ARCHERY_TARGETS,
+  ...HOT_SPRING_ARCHERY_TARGETS,
+  ...ASTRAL_ARCHERY_TARGETS,
+  ...ABBEY_ARCHERY_TARGETS,
+  ...MIRAJ_ARCHERY_TARGETS,
+  ...HRAFNSGORGE_ARCHERY_TARGETS,
+]) {
   const r = tgt.bullseyeRadius + 1.0;
   ARCHERY_TARGETS_SPATIAL_GRID.insert(tgt, tgt.x - r, tgt.x + r, tgt.z - r, tgt.z + r);
 }
@@ -2355,7 +2366,13 @@ export function stepArrowsPhysics(
           const nearbyBoxes = getNearbySolidBuildingBoxes(arr.x, arr.z);
           for (let b = 0; b < nearbyBoxes.length; b++) {
             const box = nearbyBoxes[b];
-            if (box.id.startsWith('fortress-archery-target-') || box.id.startsWith('astral-archery-target-') || box.id.startsWith('abbey-archery-target-')) continue;
+            if (
+              box.id.startsWith('fortress-archery-target-') ||
+              box.id.startsWith('astral-archery-target-') ||
+              box.id.startsWith('abbey-archery-target-') ||
+              box.id.startsWith('miraj-archery-target-') ||
+              box.id.startsWith('hrafn-archery-')
+            ) continue;
             if (pointInsideSolidBuildingBox(arr.x, arr.z, 0.04, box)) {
               if (box.minY !== undefined && arr.y < box.minY) continue;
               if (box.maxY !== undefined && arr.y > box.maxY) continue;
@@ -2377,7 +2394,12 @@ export function stepArrowsPhysics(
             }
           }
           if (!struck) {
-            const vaultGates = [...closedAstralVaultGates(), ...closedAbbeyVaultGates()];
+            const vaultGates = [
+              ...closedAstralVaultGates(),
+              ...closedAbbeyVaultGates(),
+              ...closedMirajVaultGates(),
+              ...closedHrafnVaultGates(),
+            ];
             for (let g = 0; g < vaultGates.length; g++) {
               const gate = vaultGates[g];
               if (pointInsideSolidBuildingBox(arr.x, arr.z, 0.04, gate)) {

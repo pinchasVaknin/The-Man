@@ -14,7 +14,7 @@ import { easeWeatherSnapshot } from '../domain/weatherEase';
 import { t } from '../../locales';
 import { shouldExitTelescopeView, telescopeViewFor } from '../domain/landmarks/skyboundIsles/skyTelescopes';
 import { activateSkyMechanism } from '../domain/landmarks/skyboundIsles/skyPuzzles';
-import { activateAstralDial, activateAbbeyCarillon } from '../domain/landmarksRegistry';
+import { activateAstralDial, activateAbbeyCarillon, activateMirajAstrolabe, activateHrafnRunestone } from '../domain/landmarksRegistry';
 import { WIND_CORE_UNLOCKS } from '../domain/landmarks/skyboundIsles/windCoresLayout';
 import {
   DRAGON_PORTAL_TELEPORT_COOLDOWN_SEC,
@@ -675,6 +675,30 @@ export function createSimulationStep(ctx: ISimulationStepContext): (rawDt: numbe
                 } else if (chimeRes?.changed) {
                   soundEngine.playSkyChime();
                   hudFeedback.lootNotification = t('hud.abbey_carillon_rung', { step: String(chimeRes.tone) });
+                  hudFeedback.lootNotificationTimer = 2.4;
+                }
+                emitHudSnapshot();
+              } else if (bestInteract.kind === 'miraj_astrolabe' && bestInteract.mirajAstrolabe) {
+                const astroRes = activateMirajAstrolabe(bestInteract.mirajAstrolabe.id);
+                if (astroRes?.unlockedNow) {
+                  soundEngine.playSkyChime();
+                  hudFeedback.lootNotification = t('hud.miraj_vault_unlocked');
+                  hudFeedback.lootNotificationTimer = 5.0;
+                } else if (astroRes?.changed) {
+                  soundEngine.playFootstep('bridge', 0.85);
+                  hudFeedback.lootNotification = t('hud.miraj_astrolabe_turned', { notch: String(astroRes.notch) });
+                  hudFeedback.lootNotificationTimer = 2.4;
+                }
+                emitHudSnapshot();
+              } else if (bestInteract.kind === 'hrafn_runestone' && bestInteract.hrafnRunestone) {
+                const runeRes = activateHrafnRunestone(bestInteract.hrafnRunestone.id);
+                if (runeRes?.unlockedNow) {
+                  soundEngine.playSkyChime();
+                  hudFeedback.lootNotification = t('hud.hrafn_vault_unlocked');
+                  hudFeedback.lootNotificationTimer = 5.0;
+                } else if (runeRes?.changed) {
+                  soundEngine.playFootstep('bridge', 0.85);
+                  hudFeedback.lootNotification = t('hud.hrafn_runestone_turned', { notch: String(runeRes.notch) });
                   hudFeedback.lootNotificationTimer = 2.4;
                 }
                 emitHudSnapshot();

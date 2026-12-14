@@ -669,7 +669,14 @@ export const en = {
     "astral_lodge_door": "Astronomer's Lodge",
     "abbey_seagate_door": "Aurelian Sea-Gate Portcullis",
     "abbey_scriptorium_door": "Coastal Scriptorium",
-    "abbey_nave_door": "High Abbey Nave"
+    "abbey_nave_door": "High Abbey Nave",
+    "miraj_grand_gate_door": "Porte Al-Miraj Grand Gate",
+    "miraj_diwan_door": "Diwan Al-Nujum Star Library",
+    "miraj_treasury_door": "Al-Khazneh Treasury Portal",
+    "hrafn_gorge_gate_door": "Porte Hrafn Gorge Gate",
+    "hrafn_stave_hall_door": "Skaldhall South Stave Portal",
+    "hrafn_stave_north_door": "Skaldhall Chasm Portal",
+    "hrafn_vault_ante_door": "Obsidian Crypt Antechamber Door"
   },
   "weather": {
     "clear_clouds": "Clear Sky",
@@ -747,7 +754,11 @@ export const en = {
     "astral_target_north": "Citadel Range — North Target",
     "astral_observatory_deck": "Observatory Summit Deck",
     "abbey_belltower_deck": "Carillon Bell-Spire Deck",
-    "abbey_telescope_vista": "Eastern Sea & Floating Isles"
+    "abbey_telescope_vista": "Eastern Sea & Floating Isles",
+    "miraj_minaret_deck": "Qasr Al-Miraj Minaret Balcony",
+    "miraj_telescope_vista": "Rose Strait & Imperial Island",
+    "hrafn_spire_deck": "Raven Bell-Spire Watchtower",
+    "hrafn_telescope_vista": "Aetherwatch & Northwest Highlands"
   },
   "interactions": {
     "equipped_label": "[Equipped]",
@@ -1134,6 +1145,16 @@ export const en = {
     "abbey_chime_cloister": "Ring Hanging Cloister Carillon",
     "abbey_carillon_rung": "Tidal Carillon tuned to resonance tone {tone}/3",
     "abbey_vault_unlocked": "All three Tidal Carillons chime as one — the Tide-Vault Gate sinks into the apse!",
+    "miraj_astrolabe_courtyard": "Align Courtyard Celestial Astrolabe",
+    "miraj_astrolabe_paradeisos": "Align Paradeisos Plunge Astrolabe",
+    "miraj_astrolabe_treasury": "Align Treasury Hypostyle Astrolabe",
+    "miraj_astrolabe_turned": "Celestial Astrolabe aligned to dial {notch}/3",
+    "miraj_vault_unlocked": "All three Astrolabes resonate — the Al-Khazneh Royal Vault Gate sinks into the stone!",
+    "hrafn_rune_lagoon": "Attune Lagoon Geothermal Runestone",
+    "hrafn_rune_gallery": "Attune Hanging Gallery Runestone",
+    "hrafn_rune_overlook": "Attune Waterfall Overlook Runestone",
+    "hrafn_runestone_turned": "Basalt Runestone attuned to rune notch {notch}/3",
+    "hrafn_vault_unlocked": "All three Saga Runestones chime — the Obsidian Crypt Portcullis sinks into the rock!",
     "toggle_on": "On (F3)",
     "toggle_off": "Off (F3)"
   },
@@ -1205,7 +1226,9 @@ export const en = {
     "stone_house": "Stone House Bed",
     "sleeping_bag": "Sleeping Bag",
     "astral_lodge": "Astronomer's Observatory Bed",
-    "abbey_scriptorium": "Abbey Archivist's Bed"
+    "abbey_scriptorium": "Abbey Archivist's Bed",
+    "miraj_diwan": "Diwan Silk Scholar's Divan",
+    "hrafn_skaldhall": "Skaldhall Chieftain Fur Bed"
   },
   "lab": {
     "categories": {

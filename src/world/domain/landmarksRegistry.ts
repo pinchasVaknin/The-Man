@@ -620,3 +620,105 @@ export {
 } from './landmarks/atlantis/atlantisProgress';
 // #endregion
 
+// ======================== QASR AL-MIRAJ — HANGING WATER-PALACE & TREASURY ======================== \\
+// #region Qasr Al-Miraj
+export {
+  QASR_MIRAJ_POS,
+  MIRAJ_APPROACH_WAYPOINTS,
+  MIRAJ_HEADLAND_WAYPOINTS,
+  MIRAJ_TRAIL_CAIRNS,
+  QASR_MIRAJ_DOORS,
+  QASR_MIRAJ_LADDER,
+  QASR_MIRAJ_ASTROLABES,
+  MIRAJ_SUMMIT_TELESCOPE,
+  QASR_MIRAJ_BEDS,
+  QASR_MIRAJ_CHESTS,
+  MIRAJ_ARCHERY_TARGETS,
+  QASR_MIRAJ_STATUES,
+  MIRAJ_GARDEN_TREES,
+  MIRAJ_LANTERN_PYLONS,
+  type IMirajAstrolabeDef,
+  type IMirajStatueSpot,
+} from './landmarks/qasrMiraj/qasrMirajLayout';
+export {
+  QASR_MIRAJ_SOLID_BOXES,
+  MIRAJ_VAULT_GATE_BOX,
+} from './landmarks/qasrMiraj/qasrMirajColliders';
+export {
+  MIRAJ_ASTROLABE_NOTCHES,
+  MIRAJ_ASTROLABE_SOLUTION,
+  createInitialMirajPuzzleState,
+  getMirajSanctumPuzzleState,
+  resetMirajSanctumPuzzles,
+  isMirajVaultUnlocked,
+  exportMirajSanctumPuzzleState,
+  importMirajSanctumPuzzleState,
+  findNearestMirajAstrolabe,
+  activateMirajAstrolabe,
+  closedMirajVaultGates,
+  type IMirajSanctumPuzzleState,
+  type IMirajAstrolabeActivationResult,
+} from './landmarks/qasrMiraj/qasrMirajPuzzles';
+export {
+  mirajTrailInfoAt,
+  mirajEstuaryBridgeHeightAt,
+  mirajCausewayHeightAt,
+  qasrMirajTerrainHeightAt,
+  qasrMirajWaterSurfaceAt,
+  qasrMirajWalkableHeightAt,
+  qasrMirajRoofHeightAt,
+  qasrMirajMinimapColorAt,
+} from './landmarks/qasrMiraj/qasrMirajSurface';
+// #endregion
+
+// ======================== HRAFNSGORGE — OBSIDIAN BASALT SANCTUARY & STAVE HALL ======================== \\
+// #region Hrafnsgorge
+export {
+  HRAFNSGORGE_POS,
+  HRAFNSGORGE_APPROACH_WAYPOINTS,
+  HRAFNSGORGE_TRAIL_CAIRNS,
+  HRAFNSGORGE_DOORS,
+  HRAFNSGORGE_LADDER,
+  HRAFNSGORGE_RUNESTONES,
+  HRAFNSGORGE_SUMMIT_TELESCOPE,
+  HRAFNSGORGE_BEDS,
+  HRAFNSGORGE_CHESTS,
+  HRAFNSGORGE_ARCHERY_TARGETS,
+  HRAFNSGORGE_STATUES,
+  HRAFNSGORGE_TREES,
+  HRAFNSGORGE_BRAZIER_PYLONS,
+  type IHrafnRunestoneDef,
+  type IHrafnStatueSpot,
+} from './landmarks/hrafnsgorge/hrafnsgorgeLayout';
+export {
+  HRAFNSGORGE_SOLID_BOXES,
+  HRAFN_VAULT_GATE_BOX,
+} from './landmarks/hrafnsgorge/hrafnsgorgeColliders';
+export {
+  HRAFN_RUNESTONE_NOTCHES,
+  HRAFN_RUNESTONE_SOLUTION,
+  createInitialHrafnPuzzleState,
+  getHrafnSanctumPuzzleState,
+  resetHrafnSanctumPuzzles,
+  isHrafnVaultUnlocked,
+  exportHrafnSanctumPuzzleState,
+  importHrafnSanctumPuzzleState,
+  findNearestHrafnRunestone,
+  activateHrafnRunestone,
+  closedHrafnVaultGates,
+  type IHrafnSanctumPuzzleState,
+  type IHrafnRunestoneActivationResult,
+} from './landmarks/hrafnsgorge/hrafnsgorgePuzzles';
+export {
+  hrafnsgorgeTrailInfoAt,
+  hrafnsgorgeBridgeHeightAt,
+  hrafnsgorgeTerrainHeightAt,
+  hrafnsgorgeWaterSurfaceAt,
+  hrafnsgorgeWalkableHeightAt,
+  hrafnsgorgeRoofHeightAt,
+  isInsideHrafnsgorgeNoSnowZone,
+  hrafnsgorgeMinimapColorAt,
+} from './landmarks/hrafnsgorge/hrafnsgorgeSurface';
+// #endregion
+
+

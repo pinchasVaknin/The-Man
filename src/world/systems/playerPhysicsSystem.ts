@@ -62,6 +62,10 @@ import {
   isInsideAtlantisDryDome,
   isInsideAtlantisSubmergedZone,
   closedAbbeyVaultGates,
+  QASR_MIRAJ_POS,
+  closedMirajVaultGates,
+  HRAFNSGORGE_POS,
+  closedHrafnVaultGates,
   getLadderById,
   findWatchtowerLadderAt,
   findLookedAtWatchtowerLadder,
@@ -1047,8 +1051,12 @@ export function stepPlayerPhysics(
     if (state.isFlying) {
       state.mountedHorseId = null;
       state.onGround = false;
-      state.vy = 4.5;
-      state.y += 0.6;
+      state.isSwimming = false;
+      const inDeepSeaNow =
+        getWaterSurfaceHeightAt(state.x, state.z, state.y) !== null &&
+        state.y < WATER_LEVEL - 0.15;
+      state.vy = inDeepSeaNow ? 1.5 : 4.5;
+      state.y += inDeepSeaNow ? 0.25 : 0.6;
     } else {
       state.vy = 0;
     }
@@ -1247,9 +1255,11 @@ export function stepPlayerPhysics(
       const onSacredMtn = isInsideSacredCloudMountainZone(state.x, state.z);
       const floorY =
         !onSacredMtn && (state.y > 76.0 || (state.y > baseGroundY + 18.0 && state.x < 280.0))
-          ? Math.max(baseGroundY, WATER_LEVEL - 0.5)
-          : Math.max(walkableHeightValueAt(state.x, state.z, state.y), WATER_LEVEL - 0.5);
-      if (state.y < floorY + 0.15 && input.relaxed) {
+          ? baseGroundY
+          : walkableHeightValueAt(state.x, state.z, state.y);
+      const flyWaterY = getWaterSurfaceHeightAt(state.x, state.z, state.y);
+      const isOverDeepWaterFloor = flyWaterY !== null && floorY < flyWaterY - 0.65;
+      if (!isOverDeepWaterFloor && state.y < floorY + 0.15 && input.relaxed) {
         state.y = floorY;
         state.vy = 0;
         state.isFlying = false;
@@ -1263,6 +1273,10 @@ export function stepPlayerPhysics(
     state.bobAmount = 0;
     state.bobPhase = 0;
     state.isCrouching = false;
+    state.isSwimming = false;
+    const flyWaterNow =
+      !wasInDragonRealm && !wasInMine ? getWaterSurfaceHeightAt(state.x, state.z, state.y) : null;
+    state.inWater = flyWaterNow !== null && state.y < flyWaterNow - 0.08;
     state.currentBiome = getSurfaceBiomeAt(state.x, state.z, state.y);
 
     // Ensure any unmounted horses (e.g. dismounted in mid-air via double-space) fall back to the ground!
@@ -1949,6 +1963,38 @@ export function stepPlayerPhysics(
     const abbeyGates = closedAbbeyVaultGates();
     for (let i = 0; i < abbeyGates.length; i++) {
       const gate = abbeyGates[i];
+      if ((gate.maxY !== undefined && state.y >= gate.maxY) || (gate.minY !== undefined && state.y + 1.6 < gate.minY)) {
+        continue;
+      }
+      const resolved = resolveHorizontalBoxCollision(nextX, nextZ, playerRadius, gate);
+      if (resolved.collided) {
+        nextX = resolved.x;
+        nextZ = resolved.z;
+      }
+    }
+  }
+
+  // Qasr Al-Miraj Al-Khazneh Vault Gate: blocks until the 3 Astrolabes align to [3, 1, 2].
+  if (Math.hypot(nextX - QASR_MIRAJ_POS.x, nextZ - QASR_MIRAJ_POS.z) <= QASR_MIRAJ_POS.zoneRadius) {
+    const mirajGates = closedMirajVaultGates();
+    for (let i = 0; i < mirajGates.length; i++) {
+      const gate = mirajGates[i];
+      if ((gate.maxY !== undefined && state.y >= gate.maxY) || (gate.minY !== undefined && state.y + 1.6 < gate.minY)) {
+        continue;
+      }
+      const resolved = resolveHorizontalBoxCollision(nextX, nextZ, playerRadius, gate);
+      if (resolved.collided) {
+        nextX = resolved.x;
+        nextZ = resolved.z;
+      }
+    }
+  }
+
+  // Hrafnsgorge Runic Portcullis Gate: blocks until the 3 Runestones align to [2, 3, 1].
+  if (Math.hypot(nextX - HRAFNSGORGE_POS.x, nextZ - HRAFNSGORGE_POS.z) <= HRAFNSGORGE_POS.zoneRadius) {
+    const hrafnGates = closedHrafnVaultGates();
+    for (let i = 0; i < hrafnGates.length; i++) {
+      const gate = hrafnGates[i];
       if ((gate.maxY !== undefined && state.y >= gate.maxY) || (gate.minY !== undefined && state.y + 1.6 < gate.minY)) {
         continue;
       }

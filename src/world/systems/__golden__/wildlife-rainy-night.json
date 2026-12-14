@@ -2036,28 +2036,560 @@
     "alertLevel": "grazing",
     "id": 145,
     "isDead": false,
-    "species": "skeleton_dragon",
+    "species": "koifish",
     "vx": 0,
     "vz": 0,
     "wakeMeter": 0,
-    "x": 1579,
-    "y": 121.8,
-    "yaw": 1.319469,
-    "z": -12
+    "x": 327.2555,
+    "y": 3.17,
+    "yaw": 3.871255,
+    "z": -515
    },
    {
     "aiBehavior": "grazing",
     "alertLevel": "grazing",
     "id": 146,
     "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 326.731846,
+    "y": 3.17,
+    "yaw": 5.241255,
+    "z": -513.340728
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 147,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 324.400926,
+    "y": 3.17,
+    "yaw": 0.32807,
+    "z": -513.248722
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 148,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 324.545635,
+    "y": 3.17,
+    "yaw": 1.69807,
+    "z": -515.4894
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 149,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 325.81027,
+    "y": 3.17,
+    "yaw": 3.06807,
+    "z": -517.083881
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 150,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 327.098055,
+    "y": 3.17,
+    "yaw": 4.43807,
+    "z": -515.608732
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 151,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 327.444571,
+    "y": 3.17,
+    "yaw": 5.80807,
+    "z": -513.903644
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 152,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 325.450568,
+    "y": 3.17,
+    "yaw": 0.894885,
+    "z": -512.693024
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 153,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.8712,
+    "y": 7.17,
+    "yaw": 2.264885,
+    "z": 806.5
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 154,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.19253,
+    "y": 7.17,
+    "yaw": 3.634885,
+    "z": 807.743585
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 155,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 417.431439,
+    "y": 7.17,
+    "yaw": 5.004885,
+    "z": 806.997611
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 156,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 418.526524,
+    "y": 7.17,
+    "yaw": 0.0917,
+    "z": 805.54626
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 157,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 420.186462,
+    "y": 7.17,
+    "yaw": 1.4617,
+    "z": 805.662974
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 158,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.605217,
+    "y": 7.17,
+    "yaw": 2.8317,
+    "z": 807.126659
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 159,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.8712,
+    "y": 7.17,
+    "yaw": 4.2017,
+    "z": 833.5
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 160,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.19253,
+    "y": 7.17,
+    "yaw": 5.5717,
+    "z": 834.743585
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 161,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 417.431439,
+    "y": 7.17,
+    "yaw": 0.658514,
+    "z": 833.997611
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 162,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 418.526524,
+    "y": 7.17,
+    "yaw": 2.028514,
+    "z": 832.54626
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 163,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 420.186462,
+    "y": 7.17,
+    "yaw": 3.398514,
+    "z": 832.662974
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 164,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.605217,
+    "y": 7.17,
+    "yaw": 4.768514,
+    "z": 834.126659
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 165,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.891,
+    "y": 4.07,
+    "yaw": 6.138514,
+    "z": 874
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 166,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.196905,
+    "y": 4.07,
+    "yaw": 1.225329,
+    "z": 875.271848
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 167,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 430.39579,
+    "y": 4.07,
+    "yaw": 2.595329,
+    "z": 874.50892
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 168,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 431.515764,
+    "y": 4.07,
+    "yaw": 3.965329,
+    "z": 873.024584
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 169,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 433.213427,
+    "y": 4.07,
+    "yaw": 5.335329,
+    "z": 873.14395
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 170,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.618972,
+    "y": 4.07,
+    "yaw": 0.422144,
+    "z": 874.640901
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 171,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.708,
+    "y": 30.62,
+    "yaw": 1.792144,
+    "z": -785
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 172,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -422.324973,
+    "y": 30.62,
+    "yaw": 3.162144,
+    "z": -783.869468
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 173,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -423.925964,
+    "y": 30.62,
+    "yaw": 4.532144,
+    "z": -784.547627
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 174,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -422.930432,
+    "y": 30.62,
+    "yaw": 5.902144,
+    "z": -785.867036
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 175,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.421399,
+    "y": 30.62,
+    "yaw": 0.988958,
+    "z": -785.760933
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 176,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.949803,
+    "y": 30.62,
+    "yaw": 2.358958,
+    "z": -784.43031
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 177,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.708,
+    "y": 30.62,
+    "yaw": 3.728958,
+    "z": -785
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 178,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -397.324973,
+    "y": 30.62,
+    "yaw": 5.098958,
+    "z": -783.869468
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 179,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -398.925964,
+    "y": 30.62,
+    "yaw": 0.185773,
+    "z": -784.547627
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 180,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -397.930432,
+    "y": 30.62,
+    "yaw": 1.555773,
+    "z": -785.867036
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 181,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.421399,
+    "y": 30.62,
+    "yaw": 2.925773,
+    "z": -785.760933
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 182,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.949803,
+    "y": 30.62,
+    "yaw": 4.295773,
+    "z": -784.43031
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 183,
+    "isDead": false,
+    "species": "skeleton_dragon",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 1538,
+    "y": 121.773869,
+    "yaw": 1.319469,
+    "z": -18
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 184,
+    "isDead": false,
     "species": "hydra_dragon",
     "vx": 0,
     "vz": 0,
     "wakeMeter": 0,
-    "x": 1621,
-    "y": 121.8,
-    "yaw": -1.319469,
-    "z": -12
+    "x": 1856,
+    "y": 121.888493,
+    "yaw": -1.413717,
+    "z": -18
    }
   ],
   "birds": [
@@ -4337,28 +4869,560 @@
     "alertLevel": "grazing",
     "id": 145,
     "isDead": false,
-    "species": "skeleton_dragon",
+    "species": "koifish",
     "vx": 0,
     "vz": 0,
     "wakeMeter": 0,
-    "x": 1579,
-    "y": 121.8,
-    "yaw": 1.319469,
-    "z": -12
+    "x": 327.2555,
+    "y": 3.17,
+    "yaw": 3.871255,
+    "z": -515
    },
    {
     "aiBehavior": "grazing",
     "alertLevel": "grazing",
     "id": 146,
     "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 326.731846,
+    "y": 3.17,
+    "yaw": 5.241255,
+    "z": -513.340728
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 147,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 324.400926,
+    "y": 3.17,
+    "yaw": 0.32807,
+    "z": -513.248722
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 148,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 324.545635,
+    "y": 3.17,
+    "yaw": 1.69807,
+    "z": -515.4894
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 149,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 325.81027,
+    "y": 3.17,
+    "yaw": 3.06807,
+    "z": -517.083881
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 150,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 327.098055,
+    "y": 3.17,
+    "yaw": 4.43807,
+    "z": -515.608732
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 151,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 327.444571,
+    "y": 3.17,
+    "yaw": 5.80807,
+    "z": -513.903644
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 152,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 325.450568,
+    "y": 3.17,
+    "yaw": 0.894885,
+    "z": -512.693024
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 153,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.8712,
+    "y": 7.17,
+    "yaw": 2.264885,
+    "z": 806.5
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 154,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.19253,
+    "y": 7.17,
+    "yaw": 3.634885,
+    "z": 807.743585
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 155,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 417.431439,
+    "y": 7.17,
+    "yaw": 5.004885,
+    "z": 806.997611
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 156,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 418.526524,
+    "y": 7.17,
+    "yaw": 0.0917,
+    "z": 805.54626
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 157,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 420.186462,
+    "y": 7.17,
+    "yaw": 1.4617,
+    "z": 805.662974
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 158,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.605217,
+    "y": 7.17,
+    "yaw": 2.8317,
+    "z": 807.126659
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 159,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.8712,
+    "y": 7.17,
+    "yaw": 4.2017,
+    "z": 833.5
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 160,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.19253,
+    "y": 7.17,
+    "yaw": 5.5717,
+    "z": 834.743585
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 161,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 417.431439,
+    "y": 7.17,
+    "yaw": 0.658514,
+    "z": 833.997611
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 162,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 418.526524,
+    "y": 7.17,
+    "yaw": 2.028514,
+    "z": 832.54626
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 163,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 420.186462,
+    "y": 7.17,
+    "yaw": 3.398514,
+    "z": 832.662974
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 164,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.605217,
+    "y": 7.17,
+    "yaw": 4.768514,
+    "z": 834.126659
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 165,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.891,
+    "y": 4.07,
+    "yaw": 6.138514,
+    "z": 874
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 166,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.196905,
+    "y": 4.07,
+    "yaw": 1.225329,
+    "z": 875.271848
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 167,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 430.39579,
+    "y": 4.07,
+    "yaw": 2.595329,
+    "z": 874.50892
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 168,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 431.515764,
+    "y": 4.07,
+    "yaw": 3.965329,
+    "z": 873.024584
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 169,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 433.213427,
+    "y": 4.07,
+    "yaw": 5.335329,
+    "z": 873.14395
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 170,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.618972,
+    "y": 4.07,
+    "yaw": 0.422144,
+    "z": 874.640901
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 171,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.708,
+    "y": 30.62,
+    "yaw": 1.792144,
+    "z": -785
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 172,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -422.324973,
+    "y": 30.62,
+    "yaw": 3.162144,
+    "z": -783.869468
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 173,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -423.925964,
+    "y": 30.62,
+    "yaw": 4.532144,
+    "z": -784.547627
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 174,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -422.930432,
+    "y": 30.62,
+    "yaw": 5.902144,
+    "z": -785.867036
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 175,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.421399,
+    "y": 30.62,
+    "yaw": 0.988958,
+    "z": -785.760933
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 176,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.949803,
+    "y": 30.62,
+    "yaw": 2.358958,
+    "z": -784.43031
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 177,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.708,
+    "y": 30.62,
+    "yaw": 3.728958,
+    "z": -785
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 178,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -397.324973,
+    "y": 30.62,
+    "yaw": 5.098958,
+    "z": -783.869468
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 179,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -398.925964,
+    "y": 30.62,
+    "yaw": 0.185773,
+    "z": -784.547627
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 180,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -397.930432,
+    "y": 30.62,
+    "yaw": 1.555773,
+    "z": -785.867036
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 181,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.421399,
+    "y": 30.62,
+    "yaw": 2.925773,
+    "z": -785.760933
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 182,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.949803,
+    "y": 30.62,
+    "yaw": 4.295773,
+    "z": -784.43031
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 183,
+    "isDead": false,
+    "species": "skeleton_dragon",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 1538,
+    "y": 121.773869,
+    "yaw": 1.319469,
+    "z": -18
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 184,
+    "isDead": false,
     "species": "hydra_dragon",
     "vx": 0,
     "vz": 0,
     "wakeMeter": 0,
-    "x": 1621,
-    "y": 121.8,
-    "yaw": -1.319469,
-    "z": -12
+    "x": 1856,
+    "y": 121.888493,
+    "yaw": -1.413717,
+    "z": -18
    }
   ],
   "birds": [
@@ -4609,13 +5673,13 @@
     "id": 0,
     "isDead": false,
     "species": "rabbit",
-    "vx": -2.056727,
-    "vz": 6.481502,
+    "vx": -2.172822,
+    "vz": 6.443512,
     "wakeMeter": 1,
-    "x": 88.171685,
-    "y": 2.336066,
-    "yaw": -0.307272,
-    "z": 32.724583
+    "x": 87.050734,
+    "y": 2.487336,
+    "yaw": -0.325236,
+    "z": 27.159216
    },
    {
     "aiBehavior": "sleeping",
@@ -4653,7 +5717,7 @@
     "species": "rabbit",
     "vx": 0,
     "vz": 0,
-    "wakeMeter": 0.37848,
+    "wakeMeter": 0,
     "x": -64,
     "y": 12.986558,
     "yaw": 4.11,
@@ -4898,7 +5962,7 @@
     "z": 24
    },
    {
-    "aiBehavior": "grazing",
+    "aiBehavior": "sleeping",
     "alertLevel": "grazing",
     "id": 21,
     "isDead": false,
@@ -4912,7 +5976,7 @@
     "z": 192
    },
    {
-    "aiBehavior": "grazing",
+    "aiBehavior": "sleeping",
     "alertLevel": "grazing",
     "id": 22,
     "isDead": false,
@@ -5088,7 +6152,7 @@
     "vx": -1.75,
     "vz": 0,
     "wakeMeter": 0,
-    "x": -167.5875,
+    "x": -167.791667,
     "y": 2.25,
     "yaw": -1.570796,
     "z": -45
@@ -5102,10 +6166,10 @@
     "vx": 1.69333,
     "vz": -0.441738,
     "wakeMeter": 0,
-    "x": -197.462449,
+    "x": -196.926228,
     "y": 2.25,
     "yaw": 1.825979,
-    "z": -40.314144
+    "z": -40.454027
    },
    {
     "aiBehavior": "grazing",
@@ -5620,10 +6684,10 @@
     "vx": 0,
     "vz": 0,
     "wakeMeter": 0,
-    "x": -74,
+    "x": -73.869415,
     "y": 1.878513,
     "yaw": 4.39222,
-    "z": 34
+    "z": 33.565929
    },
    {
     "aiBehavior": "sleeping",
@@ -5633,7 +6697,7 @@
     "species": "rabbit",
     "vx": 0,
     "vz": 0,
-    "wakeMeter": 0.148523,
+    "wakeMeter": 0,
     "x": -68,
     "y": 22.000904,
     "yaw": 5.76222,
@@ -5901,7 +6965,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": -136,
-    "y": -0.649984,
+    "y": -0.649987,
     "yaw": 0.376294,
     "z": 38
    },
@@ -5915,7 +6979,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": -146,
-    "y": -0.649951,
+    "y": -0.649964,
     "yaw": 1.746294,
     "z": 44
    },
@@ -5929,7 +6993,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": -140,
-    "y": -0.649976,
+    "y": -0.649981,
     "yaw": 3.116294,
     "z": 29
    },
@@ -5943,7 +7007,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": -132,
-    "y": -0.649989,
+    "y": -0.649991,
     "yaw": 4.486294,
     "z": 54
    },
@@ -5957,23 +7021,23 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": -152,
-    "y": -0.649918,
+    "y": -0.649946,
     "yaw": 5.856294,
     "z": 36
    },
    {
-    "aiBehavior": "sleeping",
-    "alertLevel": "grazing",
+    "aiBehavior": "fleeing",
+    "alertLevel": "fleeing",
     "id": 97,
     "isDead": false,
     "species": "koifish",
-    "vx": 0,
-    "vz": 0,
+    "vx": 0.789826,
+    "vz": -4.734572,
     "wakeMeter": 0,
-    "x": -124,
-    "y": -0.649998,
-    "yaw": 0.943109,
-    "z": 35
+    "x": -125.031614,
+    "y": -0.393021,
+    "yaw": -3.306891,
+    "z": 35.349215
    },
    {
     "aiBehavior": "sleeping",
@@ -5985,23 +7049,23 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": -144,
-    "y": -0.649956,
+    "y": -0.649969,
     "yaw": 2.313109,
     "z": 52
    },
    {
-    "aiBehavior": "fleeing",
-    "alertLevel": "fleeing",
+    "aiBehavior": "sleeping",
+    "alertLevel": "grazing",
     "id": 99,
     "isDead": false,
     "species": "koifish",
-    "vx": 4.048115,
-    "vz": 2.579295,
+    "vx": 0,
+    "vz": 0,
     "wakeMeter": 0,
-    "x": -41.089129,
-    "y": -0.357841,
-    "yaw": 1.003501,
-    "z": -30.75219
+    "x": -45,
+    "y": -0.65,
+    "yaw": 3.683109,
+    "z": -30
    },
    {
     "aiBehavior": "sleeping",
@@ -6032,18 +7096,18 @@
     "z": -35
    },
    {
-    "aiBehavior": "fleeing",
-    "alertLevel": "fleeing",
+    "aiBehavior": "sleeping",
+    "alertLevel": "grazing",
     "id": 102,
     "isDead": false,
     "species": "koifish",
-    "vx": -0.419753,
-    "vz": 4.781611,
+    "vx": 0,
+    "vz": 0,
     "wakeMeter": 0,
-    "x": -37.442051,
-    "y": -0.388125,
-    "yaw": -0.08756,
-    "z": -27.511381
+    "x": -42,
+    "y": -0.65,
+    "yaw": 1.509923,
+    "z": -28
    },
    {
     "aiBehavior": "sleeping",
@@ -6638,65 +7702,597 @@
     "alertLevel": "grazing",
     "id": 145,
     "isDead": false,
-    "species": "skeleton_dragon",
+    "species": "koifish",
     "vx": 0,
     "vz": 0,
     "wakeMeter": 0,
-    "x": 1579,
-    "y": 121.8,
-    "yaw": 1.319469,
-    "z": -12
+    "x": 327.2555,
+    "y": 3.17,
+    "yaw": 3.871255,
+    "z": -515
    },
    {
     "aiBehavior": "grazing",
     "alertLevel": "grazing",
     "id": 146,
     "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 326.731846,
+    "y": 3.17,
+    "yaw": 5.241255,
+    "z": -513.340728
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 147,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 324.400926,
+    "y": 3.17,
+    "yaw": 0.32807,
+    "z": -513.248722
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 148,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 324.545635,
+    "y": 3.17,
+    "yaw": 1.69807,
+    "z": -515.4894
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 149,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 325.81027,
+    "y": 3.17,
+    "yaw": 3.06807,
+    "z": -517.083881
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 150,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 327.098055,
+    "y": 3.17,
+    "yaw": 4.43807,
+    "z": -515.608732
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 151,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 327.444571,
+    "y": 3.17,
+    "yaw": 5.80807,
+    "z": -513.903644
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 152,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 325.450568,
+    "y": 3.17,
+    "yaw": 0.894885,
+    "z": -512.693024
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 153,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.8712,
+    "y": 7.17,
+    "yaw": 2.264885,
+    "z": 806.5
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 154,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.19253,
+    "y": 7.17,
+    "yaw": 3.634885,
+    "z": 807.743585
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 155,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 417.431439,
+    "y": 7.17,
+    "yaw": 5.004885,
+    "z": 806.997611
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 156,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 418.526524,
+    "y": 7.17,
+    "yaw": 0.0917,
+    "z": 805.54626
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 157,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 420.186462,
+    "y": 7.17,
+    "yaw": 1.4617,
+    "z": 805.662974
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 158,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.605217,
+    "y": 7.17,
+    "yaw": 2.8317,
+    "z": 807.126659
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 159,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.8712,
+    "y": 7.17,
+    "yaw": 4.2017,
+    "z": 833.5
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 160,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.19253,
+    "y": 7.17,
+    "yaw": 5.5717,
+    "z": 834.743585
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 161,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 417.431439,
+    "y": 7.17,
+    "yaw": 0.658514,
+    "z": 833.997611
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 162,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 418.526524,
+    "y": 7.17,
+    "yaw": 2.028514,
+    "z": 832.54626
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 163,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 420.186462,
+    "y": 7.17,
+    "yaw": 3.398514,
+    "z": 832.662974
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 164,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.605217,
+    "y": 7.17,
+    "yaw": 4.768514,
+    "z": 834.126659
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 165,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.891,
+    "y": 4.07,
+    "yaw": 6.138514,
+    "z": 874
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 166,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.196905,
+    "y": 4.07,
+    "yaw": 1.225329,
+    "z": 875.271848
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 167,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 430.39579,
+    "y": 4.07,
+    "yaw": 2.595329,
+    "z": 874.50892
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 168,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 431.515764,
+    "y": 4.07,
+    "yaw": 3.965329,
+    "z": 873.024584
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 169,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 433.213427,
+    "y": 4.07,
+    "yaw": 5.335329,
+    "z": 873.14395
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 170,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.618972,
+    "y": 4.07,
+    "yaw": 0.422144,
+    "z": 874.640901
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 171,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.708,
+    "y": 30.62,
+    "yaw": 1.792144,
+    "z": -785
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 172,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -422.324973,
+    "y": 30.62,
+    "yaw": 3.162144,
+    "z": -783.869468
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 173,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -423.925964,
+    "y": 30.62,
+    "yaw": 4.532144,
+    "z": -784.547627
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 174,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -422.930432,
+    "y": 30.62,
+    "yaw": 5.902144,
+    "z": -785.867036
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 175,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.421399,
+    "y": 30.62,
+    "yaw": 0.988958,
+    "z": -785.760933
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 176,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.949803,
+    "y": 30.62,
+    "yaw": 2.358958,
+    "z": -784.43031
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 177,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.708,
+    "y": 30.62,
+    "yaw": 3.728958,
+    "z": -785
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 178,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -397.324973,
+    "y": 30.62,
+    "yaw": 5.098958,
+    "z": -783.869468
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 179,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -398.925964,
+    "y": 30.62,
+    "yaw": 0.185773,
+    "z": -784.547627
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 180,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -397.930432,
+    "y": 30.62,
+    "yaw": 1.555773,
+    "z": -785.867036
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 181,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.421399,
+    "y": 30.62,
+    "yaw": 2.925773,
+    "z": -785.760933
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 182,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.949803,
+    "y": 30.62,
+    "yaw": 4.295773,
+    "z": -784.43031
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 183,
+    "isDead": false,
+    "species": "skeleton_dragon",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 1538,
+    "y": 121.773869,
+    "yaw": 1.319469,
+    "z": -18
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 184,
+    "isDead": false,
     "species": "hydra_dragon",
     "vx": 0,
     "vz": 0,
     "wakeMeter": 0,
-    "x": 1621,
-    "y": 121.8,
-    "yaw": -1.319469,
-    "z": -12
+    "x": 1856,
+    "y": 121.888493,
+    "yaw": -1.413717,
+    "z": -18
    }
   ],
   "birds": [
    {
-    "x": 5.89426,
-    "y": 5.720515,
-    "z": 18.087422
+    "x": 14.744733,
+    "y": 25.324689,
+    "z": 21.971309
    },
    {
-    "x": 6.997162,
-    "y": 6.333106,
-    "z": 29.294901
+    "x": 12.961962,
+    "y": 26.342047,
+    "z": 34.995805
    },
    {
-    "x": 0.993072,
-    "y": 6.206593,
-    "z": 41.096743
+    "x": 11.383674,
+    "y": 25.902464,
+    "z": 46.527006
    },
    {
-    "x": -12,
-    "y": 5.778885,
-    "z": 36.2
+    "x": 5.565891,
+    "y": 25.500587,
+    "z": 40.996472
    },
    {
-    "x": -23.2,
-    "y": 5.776638,
-    "z": 37.398969
+    "x": -6.037002,
+    "y": 25.401384,
+    "z": 40.372664
    },
    {
-    "x": -35.036276,
-    "y": 5.78651,
-    "z": 31.3
+    "x": -17.883032,
+    "y": 24.353583,
+    "z": 30.336462
    },
    {
-    "x": -30.2,
-    "y": 5.335632,
-    "z": 18
+    "x": -14.505487,
+    "y": 24.92494,
+    "z": 16.544689
    },
    {
     "x": -31.398969,
@@ -6704,38 +8300,38 @@
     "z": 6.8
    },
    {
-    "x": -20.417102,
-    "y": 23.402717,
-    "z": 8.443403
+    "x": -25.3,
+    "y": 5.501162,
+    "z": -5.036276
    },
    {
-    "x": -3.561962,
-    "y": 22.838135,
-    "z": 11.491081
+    "x": -12,
+    "y": 2.000003,
+    "z": -0.2
    },
    {
-    "x": 9.605454,
-    "y": 24.210182,
-    "z": 9.450479
+    "x": -0.8,
+    "y": 2.000004,
+    "z": -1.398969
    },
    {
-    "x": 20.407164,
-    "y": 27.295886,
-    "z": 14.102259
+    "x": 11.036276,
+    "y": 2.708909,
+    "z": 4.7
    },
    {
     "x": 70.1,
-    "y": 2.000003,
+    "y": 2.00003,
     "z": -24
    },
    {
     "x": 71.555891,
-    "y": 5.555503,
+    "y": 5.555524,
     "z": -10.4
    },
    {
     "x": 64.15,
-    "y": 5.653287,
+    "y": 5.653298,
     "z": 3.972621
    },
    {
@@ -6744,14 +8340,14 @@
     "z": -1.9
    },
    {
-    "x": 54.324166,
-    "y": 26.38359,
-    "z": -5.838367
+    "x": 34.4,
+    "y": 5.572373,
+    "z": -0.444109
    },
    {
-    "x": 42.030277,
-    "y": 23.578017,
-    "z": -10.069532
+    "x": 20.027379,
+    "y": 5.916325,
+    "z": -7.85
    },
    {
     "x": 25.9,
@@ -6765,22 +8361,22 @@
    },
    {
     "x": 31.85,
-    "y": 7.064071,
+    "y": 7.064072,
     "z": -51.972621
    },
    {
     "x": 48,
-    "y": 6.173826,
+    "y": 6.173837,
     "z": -46.1
    },
    {
     "x": 61.6,
-    "y": 5.844399,
+    "y": 5.844428,
     "z": -47.555891
    },
    {
     "x": 75.972621,
-    "y": 3.483006,
+    "y": 3.48306,
     "z": -40.15
    },
    {
@@ -6789,34 +8385,34 @@
     "z": -38
    },
    {
-    "x": -14.783765,
-    "y": 23.080719,
-    "z": -32.330049
+    "x": -23.82975,
+    "y": 6.003433,
+    "z": -25.2
    },
    {
-    "x": -27.618932,
-    "y": 23.024124,
-    "z": 0.82533
+    "x": -30.8,
+    "y": 6.850004,
+    "z": -11.672828
    },
    {
-    "x": -51.132447,
-    "y": 21.904768,
-    "z": -6.35833
+    "x": -46,
+    "y": 7.55245,
+    "z": -17.2
    },
    {
-    "x": -61.945894,
-    "y": 18.989699,
-    "z": -7.716604
+    "x": -58.8,
+    "y": 9.589015,
+    "z": -15.82975
    },
    {
-    "x": -73.291862,
-    "y": 15.144279,
-    "z": -22.353466
+    "x": -72.327172,
+    "y": 13.652862,
+    "z": -22.8
    },
    {
-    "x": -68.46564,
-    "y": 39.235424,
-    "z": -40.00358
+    "x": -66.8,
+    "y": 35.818151,
+    "z": -38
    },
    {
     "x": -68.17025,
@@ -6896,27 +8492,27 @@
   ],
   "frame": 449,
   "result": {
-   "nearestBirdDist": 12.73095,
-   "nearestCritterDist": 5.794608,
+   "nearestBirdDist": 80.771579,
+   "nearestCritterDist": 2.2815,
    "scamperedCritterCount": 0,
-   "startledFlockCount": 2
+   "startledFlockCount": 0
   }
  },
  {
   "animals": [
    {
-    "aiBehavior": "seeking_shelter",
-    "alertLevel": "grazing",
+    "aiBehavior": "fleeing",
+    "alertLevel": "fleeing",
     "id": 0,
     "isDead": false,
     "species": "rabbit",
-    "vx": -3.188986,
-    "vz": -1.67044,
+    "vx": -2.172822,
+    "vz": 6.443512,
     "wakeMeter": 1,
-    "x": 80.520027,
-    "y": 1.428062,
-    "yaw": -2.053314,
-    "z": 30.858201
+    "x": 87.050734,
+    "y": 2.487336,
+    "yaw": -0.325236,
+    "z": 27.159216
    },
    {
     "aiBehavior": "sleeping",
@@ -6947,18 +8543,18 @@
     "z": -22
    },
    {
-    "aiBehavior": "fleeing",
-    "alertLevel": "fleeing",
+    "aiBehavior": "sleeping",
+    "alertLevel": "grazing",
     "id": 3,
     "isDead": false,
     "species": "rabbit",
-    "vx": 2.60697,
-    "vz": 6.280423,
-    "wakeMeter": 1,
-    "x": -60.277941,
-    "y": 4.05579,
-    "yaw": 0.393451,
-    "z": -14.024875
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -64,
+    "y": 12.986558,
+    "yaw": 4.11,
+    "z": -24
    },
    {
     "aiBehavior": "sleeping",
@@ -7199,7 +8795,7 @@
     "z": 24
    },
    {
-    "aiBehavior": "grazing",
+    "aiBehavior": "sleeping",
     "alertLevel": "grazing",
     "id": 21,
     "isDead": false,
@@ -7213,7 +8809,7 @@
     "z": 192
    },
    {
-    "aiBehavior": "grazing",
+    "aiBehavior": "sleeping",
     "alertLevel": "grazing",
     "id": 22,
     "isDead": false,
@@ -7389,7 +8985,7 @@
     "vx": -1.75,
     "vz": 0,
     "wakeMeter": 0,
-    "x": -171.9625,
+    "x": -172.166667,
     "y": 2.25,
     "yaw": -1.570796,
     "z": -45
@@ -7403,10 +8999,10 @@
     "vx": -0.656627,
     "vz": -1.622141,
     "wakeMeter": 0,
-    "x": -196.519063,
+    "x": -196.726995,
     "y": 2.25,
     "yaw": -2.756964,
-    "z": -43.071053
+    "z": -43.584731
    },
    {
     "aiBehavior": "grazing",
@@ -7921,24 +9517,24 @@
     "vx": 0,
     "vz": 0,
     "wakeMeter": 0,
-    "x": -74,
+    "x": -73.869415,
     "y": 1.878513,
     "yaw": 4.39222,
-    "z": 34
+    "z": 33.565929
    },
    {
-    "aiBehavior": "fleeing",
-    "alertLevel": "fleeing",
+    "aiBehavior": "sleeping",
+    "alertLevel": "grazing",
     "id": 73,
     "isDead": false,
     "species": "rabbit",
-    "vx": -6.253577,
-    "vz": -2.670725,
-    "wakeMeter": 0.90551,
-    "x": -77.797271,
-    "y": 16.813926,
-    "yaw": -1.97442,
-    "z": -36.184136
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -68,
+    "y": 22.000904,
+    "yaw": 5.76222,
+    "z": -32
    },
    {
     "aiBehavior": "sleeping",
@@ -8193,18 +9789,18 @@
     "z": 46
    },
    {
-    "aiBehavior": "sleeping",
-    "alertLevel": "grazing",
+    "aiBehavior": "fleeing",
+    "alertLevel": "fleeing",
     "id": 92,
     "isDead": false,
     "species": "koifish",
-    "vx": 0,
-    "vz": 0,
+    "vx": 4.789861,
+    "vz": 0.311813,
     "wakeMeter": 0,
-    "x": -136,
-    "y": -0.65,
-    "yaw": 0.376294,
-    "z": 38
+    "x": -140.154734,
+    "y": -0.404359,
+    "yaw": -4.777396,
+    "z": 37.386621
    },
    {
     "aiBehavior": "sleeping",
@@ -8263,18 +9859,18 @@
     "z": 36
    },
    {
-    "aiBehavior": "sleeping",
-    "alertLevel": "grazing",
+    "aiBehavior": "fleeing",
+    "alertLevel": "fleeing",
     "id": 97,
     "isDead": false,
     "species": "koifish",
-    "vx": 0,
-    "vz": 0,
+    "vx": -2.167242,
+    "vz": -4.28288,
     "wakeMeter": 0,
-    "x": -124,
-    "y": -0.65,
-    "yaw": 0.943109,
-    "z": 35
+    "x": -119.516137,
+    "y": -0.272204,
+    "yaw": -2.673137,
+    "z": 34.068009
    },
    {
     "aiBehavior": "sleeping",
@@ -8291,18 +9887,18 @@
     "z": 52
    },
    {
-    "aiBehavior": "wandering",
+    "aiBehavior": "sleeping",
     "alertLevel": "grazing",
     "id": 99,
     "isDead": false,
     "species": "koifish",
-    "vx": -1.496628,
-    "vz": -0.441308,
+    "vx": 0,
+    "vz": 0,
     "wakeMeter": 0,
-    "x": -41.217105,
-    "y": -0.35871,
-    "yaw": -1.857539,
-    "z": -31.764583
+    "x": -45,
+    "y": -0.65,
+    "yaw": 3.683109,
+    "z": -30
    },
    {
     "aiBehavior": "sleeping",
@@ -8333,18 +9929,18 @@
     "z": -35
    },
    {
-    "aiBehavior": "wandering",
+    "aiBehavior": "sleeping",
     "alertLevel": "grazing",
     "id": 102,
     "isDead": false,
     "species": "koifish",
-    "vx": -1.375169,
-    "vz": -0.710549,
+    "vx": 0,
+    "vz": 0,
     "wakeMeter": 0,
-    "x": -38.420848,
-    "y": -0.404468,
-    "yaw": -2.047714,
-    "z": -26.95725
+    "x": -42,
+    "y": -0.65,
+    "yaw": 1.509923,
+    "z": -28
    },
    {
     "aiBehavior": "sleeping",
@@ -8939,65 +10535,597 @@
     "alertLevel": "grazing",
     "id": 145,
     "isDead": false,
-    "species": "skeleton_dragon",
+    "species": "koifish",
     "vx": 0,
     "vz": 0,
     "wakeMeter": 0,
-    "x": 1579,
-    "y": 121.8,
-    "yaw": 1.319469,
-    "z": -12
+    "x": 327.2555,
+    "y": 3.17,
+    "yaw": 3.871255,
+    "z": -515
    },
    {
     "aiBehavior": "grazing",
     "alertLevel": "grazing",
     "id": 146,
     "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 326.731846,
+    "y": 3.17,
+    "yaw": 5.241255,
+    "z": -513.340728
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 147,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 324.400926,
+    "y": 3.17,
+    "yaw": 0.32807,
+    "z": -513.248722
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 148,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 324.545635,
+    "y": 3.17,
+    "yaw": 1.69807,
+    "z": -515.4894
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 149,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 325.81027,
+    "y": 3.17,
+    "yaw": 3.06807,
+    "z": -517.083881
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 150,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 327.098055,
+    "y": 3.17,
+    "yaw": 4.43807,
+    "z": -515.608732
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 151,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 327.444571,
+    "y": 3.17,
+    "yaw": 5.80807,
+    "z": -513.903644
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 152,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 325.450568,
+    "y": 3.17,
+    "yaw": 0.894885,
+    "z": -512.693024
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 153,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.8712,
+    "y": 7.17,
+    "yaw": 2.264885,
+    "z": 806.5
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 154,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.19253,
+    "y": 7.17,
+    "yaw": 3.634885,
+    "z": 807.743585
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 155,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 417.431439,
+    "y": 7.17,
+    "yaw": 5.004885,
+    "z": 806.997611
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 156,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 418.526524,
+    "y": 7.17,
+    "yaw": 0.0917,
+    "z": 805.54626
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 157,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 420.186462,
+    "y": 7.17,
+    "yaw": 1.4617,
+    "z": 805.662974
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 158,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.605217,
+    "y": 7.17,
+    "yaw": 2.8317,
+    "z": 807.126659
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 159,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.8712,
+    "y": 7.17,
+    "yaw": 4.2017,
+    "z": 833.5
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 160,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.19253,
+    "y": 7.17,
+    "yaw": 5.5717,
+    "z": 834.743585
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 161,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 417.431439,
+    "y": 7.17,
+    "yaw": 0.658514,
+    "z": 833.997611
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 162,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 418.526524,
+    "y": 7.17,
+    "yaw": 2.028514,
+    "z": 832.54626
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 163,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 420.186462,
+    "y": 7.17,
+    "yaw": 3.398514,
+    "z": 832.662974
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 164,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.605217,
+    "y": 7.17,
+    "yaw": 4.768514,
+    "z": 834.126659
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 165,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.891,
+    "y": 4.07,
+    "yaw": 6.138514,
+    "z": 874
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 166,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.196905,
+    "y": 4.07,
+    "yaw": 1.225329,
+    "z": 875.271848
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 167,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 430.39579,
+    "y": 4.07,
+    "yaw": 2.595329,
+    "z": 874.50892
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 168,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 431.515764,
+    "y": 4.07,
+    "yaw": 3.965329,
+    "z": 873.024584
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 169,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 433.213427,
+    "y": 4.07,
+    "yaw": 5.335329,
+    "z": 873.14395
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 170,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.618972,
+    "y": 4.07,
+    "yaw": 0.422144,
+    "z": 874.640901
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 171,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.708,
+    "y": 30.62,
+    "yaw": 1.792144,
+    "z": -785
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 172,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -422.324973,
+    "y": 30.62,
+    "yaw": 3.162144,
+    "z": -783.869468
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 173,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -423.925964,
+    "y": 30.62,
+    "yaw": 4.532144,
+    "z": -784.547627
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 174,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -422.930432,
+    "y": 30.62,
+    "yaw": 5.902144,
+    "z": -785.867036
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 175,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.421399,
+    "y": 30.62,
+    "yaw": 0.988958,
+    "z": -785.760933
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 176,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.949803,
+    "y": 30.62,
+    "yaw": 2.358958,
+    "z": -784.43031
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 177,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.708,
+    "y": 30.62,
+    "yaw": 3.728958,
+    "z": -785
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 178,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -397.324973,
+    "y": 30.62,
+    "yaw": 5.098958,
+    "z": -783.869468
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 179,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -398.925964,
+    "y": 30.62,
+    "yaw": 0.185773,
+    "z": -784.547627
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 180,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -397.930432,
+    "y": 30.62,
+    "yaw": 1.555773,
+    "z": -785.867036
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 181,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.421399,
+    "y": 30.62,
+    "yaw": 2.925773,
+    "z": -785.760933
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 182,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.949803,
+    "y": 30.62,
+    "yaw": 4.295773,
+    "z": -784.43031
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 183,
+    "isDead": false,
+    "species": "skeleton_dragon",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 1538,
+    "y": 121.773869,
+    "yaw": 1.319469,
+    "z": -18
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 184,
+    "isDead": false,
     "species": "hydra_dragon",
     "vx": 0,
     "vz": 0,
     "wakeMeter": 0,
-    "x": 1621,
-    "y": 121.8,
-    "yaw": -1.319469,
-    "z": -12
+    "x": 1856,
+    "y": 121.888493,
+    "yaw": -1.413717,
+    "z": -18
    }
   ],
   "birds": [
    {
-    "x": 6.193144,
-    "y": 5.691628,
-    "z": 18.00196
+    "x": 19.646669,
+    "y": 13.481223,
+    "z": 20.62285
    },
    {
-    "x": 7.389959,
-    "y": 6.296258,
-    "z": 29.202128
+    "x": 21.084506,
+    "y": 14.796271,
+    "z": 31.707935
    },
    {
-    "x": 1.293118,
-    "y": 6.179668,
-    "z": 41.037632
+    "x": 15.855297,
+    "y": 14.169968,
+    "z": 42.396617
    },
    {
-    "x": -12,
-    "y": 5.778881,
-    "z": 36.2
+    "x": 8.49258,
+    "y": 15.343854,
+    "z": 38.075891
    },
    {
-    "x": -23.2,
-    "y": 5.776635,
-    "z": 37.398969
+    "x": 0.43415,
+    "y": 17.179471,
+    "z": 37.92453
    },
    {
-    "x": -35.036276,
-    "y": 5.786508,
-    "z": 31.3
+    "x": -5.786198,
+    "y": 20.047245,
+    "z": 29.855592
    },
    {
-    "x": -30.2,
-    "y": 5.335629,
-    "z": 18
+    "x": -8.661577,
+    "y": 15.958006,
+    "z": 18.079405
    },
    {
     "x": -31.398969,
@@ -9005,54 +11133,54 @@
     "z": 6.8
    },
    {
-    "x": 5.165356,
-    "y": 32.845356,
-    "z": 31.070503
+    "x": -25.3,
+    "y": 5.50116,
+    "z": -5.036276
    },
    {
-    "x": 16.620255,
-    "y": 23.627089,
-    "z": 20.426062
+    "x": -12,
+    "y": 2,
+    "z": -0.2
    },
    {
-    "x": 23.558384,
-    "y": 19.872917,
-    "z": 16.496285
+    "x": -0.8,
+    "y": 2,
+    "z": -1.398969
    },
    {
-    "x": 28.449831,
-    "y": 15.414373,
-    "z": 17.22086
+    "x": 11.036276,
+    "y": 2.708906,
+    "z": 4.7
    },
    {
     "x": 70.1,
-    "y": 2,
+    "y": 2.00003,
     "z": -24
    },
    {
     "x": 71.555891,
-    "y": 5.5555,
+    "y": 5.555524,
     "z": -10.4
    },
    {
     "x": 64.15,
-    "y": 5.653284,
+    "y": 5.653298,
     "z": 3.972621
    },
    {
     "x": 48,
-    "y": 5.743448,
+    "y": 5.743451,
     "z": -1.9
    },
    {
-    "x": 50.156387,
-    "y": 12.530324,
-    "z": -0.750403
+    "x": 34.4,
+    "y": 5.57237,
+    "z": -0.444109
    },
    {
-    "x": 40.350652,
-    "y": 14.107529,
-    "z": -6.500748
+    "x": 20.027379,
+    "y": 5.916322,
+    "z": -7.85
    },
    {
     "x": 25.9,
@@ -9066,22 +11194,22 @@
    },
    {
     "x": 31.85,
-    "y": 7.064068,
+    "y": 7.064072,
     "z": -51.972621
    },
    {
     "x": 48,
-    "y": 6.173823,
+    "y": 6.173837,
     "z": -46.1
    },
    {
     "x": 61.6,
-    "y": 5.844395,
+    "y": 5.844428,
     "z": -47.555891
    },
    {
     "x": 75.972621,
-    "y": 3.483002,
+    "y": 3.48306,
     "z": -40.15
    },
    {
@@ -9090,34 +11218,34 @@
     "z": -38
    },
    {
-    "x": 19.14227,
-    "y": 32.781977,
-    "z": -34.843409
+    "x": -23.82975,
+    "y": 6.00343,
+    "z": -25.2
    },
    {
-    "x": -1.818084,
-    "y": 31.655553,
-    "z": 23.967012
+    "x": -30.8,
+    "y": 6.85,
+    "z": -11.672828
    },
    {
-    "x": -45.901623,
-    "y": 33.304773,
-    "z": 26.783852
+    "x": -46,
+    "y": 7.552446,
+    "z": -17.2
    },
    {
-    "x": -54.583416,
-    "y": 32.370892,
-    "z": 24.540908
+    "x": -58.8,
+    "y": 9.589012,
+    "z": -15.82975
    },
    {
-    "x": -97.741052,
-    "y": 32.863286,
-    "z": -3.713973
+    "x": -72.327172,
+    "y": 13.652858,
+    "z": -22.8
    },
    {
-    "x": -81.948608,
-    "y": 39.838251,
-    "z": -64.041389
+    "x": -66.8,
+    "y": 35.818148,
+    "z": -38
    },
    {
     "x": -68.17025,
@@ -9197,8 +11325,8 @@
   ],
   "frame": 599,
   "result": {
-   "nearestBirdDist": 18.941582,
-   "nearestCritterDist": 10.884536,
+   "nearestBirdDist": 87.676384,
+   "nearestCritterDist": 4.746912,
    "scamperedCritterCount": 0,
    "startledFlockCount": 0
   }
@@ -9206,18 +11334,18 @@
  {
   "animals": [
    {
-    "aiBehavior": "seeking_shelter",
-    "alertLevel": "grazing",
+    "aiBehavior": "fleeing",
+    "alertLevel": "fleeing",
     "id": 0,
     "isDead": false,
     "species": "rabbit",
-    "vx": -3.188986,
-    "vz": -1.67044,
+    "vx": -2.177968,
+    "vz": 6.441774,
     "wakeMeter": 1,
-    "x": 79.988529,
-    "y": 1.390644,
-    "yaw": -2.053314,
-    "z": 30.579794
+    "x": 86.933521,
+    "y": 2.479837,
+    "yaw": -0.326035,
+    "z": 27.123878
    },
    {
     "aiBehavior": "sleeping",
@@ -9248,18 +11376,18 @@
     "z": -22
    },
    {
-    "aiBehavior": "fleeing",
-    "alertLevel": "fleeing",
+    "aiBehavior": "sleeping",
+    "alertLevel": "grazing",
     "id": 3,
     "isDead": false,
     "species": "rabbit",
-    "vx": 2.541604,
-    "vz": 6.307159,
-    "wakeMeter": 1,
-    "x": -60.354227,
-    "y": 3.829627,
-    "yaw": 0.383065,
-    "z": -13.615722
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -64,
+    "y": 12.986558,
+    "yaw": 4.11,
+    "z": -24
    },
    {
     "aiBehavior": "sleeping",
@@ -9290,18 +11418,18 @@
     "z": 58
    },
    {
-    "aiBehavior": "sleeping",
-    "alertLevel": "grazing",
+    "aiBehavior": "fleeing",
+    "alertLevel": "fleeing",
     "id": 6,
     "isDead": false,
     "species": "rabbit",
-    "vx": 0,
-    "vz": 0,
+    "vx": -2.047752,
+    "vz": 6.484344,
     "wakeMeter": 0,
-    "x": 84,
-    "y": 1.640281,
-    "yaw": 1.936815,
-    "z": 48
+    "x": 83.477976,
+    "y": 1.647073,
+    "yaw": 1.136815,
+    "z": 48.314527
    },
    {
     "aiBehavior": "sleeping",
@@ -9500,7 +11628,7 @@
     "z": 24
    },
    {
-    "aiBehavior": "grazing",
+    "aiBehavior": "sleeping",
     "alertLevel": "grazing",
     "id": 21,
     "isDead": false,
@@ -9514,7 +11642,7 @@
     "z": 192
    },
    {
-    "aiBehavior": "grazing",
+    "aiBehavior": "sleeping",
     "alertLevel": "grazing",
     "id": 22,
     "isDead": false,
@@ -9648,10 +11776,10 @@
     "vx": 0.408771,
     "vz": -1.701589,
     "wakeMeter": 0,
-    "x": -84.509475,
+    "x": -84.502662,
     "y": 2.2,
     "yaw": 2.905831,
-    "z": -73.558574
+    "z": -73.586934
    },
    {
     "aiBehavior": "sleeping",
@@ -9690,7 +11818,7 @@
     "vx": -1.75,
     "vz": 0,
     "wakeMeter": 0,
-    "x": -172.020833,
+    "x": -172.254167,
     "y": 2.25,
     "yaw": -1.570796,
     "z": -45
@@ -9704,10 +11832,10 @@
     "vx": -0.656627,
     "vz": -1.622141,
     "wakeMeter": 0,
-    "x": -196.530007,
+    "x": -196.748883,
     "y": 2.25,
     "yaw": -2.756964,
-    "z": -43.098089
+    "z": -43.638803
    },
    {
     "aiBehavior": "grazing",
@@ -10222,24 +12350,24 @@
     "vx": 0,
     "vz": 0,
     "wakeMeter": 0,
-    "x": -74,
+    "x": -73.869415,
     "y": 1.878513,
     "yaw": 4.39222,
-    "z": 34
+    "z": 33.565929
    },
    {
-    "aiBehavior": "fleeing",
-    "alertLevel": "fleeing",
+    "aiBehavior": "sleeping",
+    "alertLevel": "grazing",
     "id": 73,
     "isDead": false,
     "species": "rabbit",
-    "vx": 1.202041,
-    "vz": 6.692914,
-    "wakeMeter": 0.90551,
-    "x": -77.696895,
-    "y": 16.52819,
-    "yaw": -1.307754,
-    "z": -35.62643
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -68,
+    "y": 22.000904,
+    "yaw": 5.76222,
+    "z": -32
    },
    {
     "aiBehavior": "sleeping",
@@ -10494,18 +12622,18 @@
     "z": 46
    },
    {
-    "aiBehavior": "sleeping",
-    "alertLevel": "grazing",
+    "aiBehavior": "fleeing",
+    "alertLevel": "fleeing",
     "id": 92,
     "isDead": false,
     "species": "koifish",
-    "vx": 0,
-    "vz": 0,
+    "vx": 4.054008,
+    "vz": 2.570024,
     "wakeMeter": 0,
-    "x": -136,
-    "y": -0.65,
-    "yaw": 0.376294,
-    "z": 38
+    "x": -139.860163,
+    "y": -0.404905,
+    "yaw": -5.277396,
+    "z": 37.503425
    },
    {
     "aiBehavior": "sleeping",
@@ -10564,18 +12692,18 @@
     "z": 36
    },
    {
-    "aiBehavior": "sleeping",
-    "alertLevel": "grazing",
+    "aiBehavior": "fleeing",
+    "alertLevel": "fleeing",
     "id": 97,
     "isDead": false,
     "species": "koifish",
-    "vx": 0,
-    "vz": 0,
+    "vx": -4.263455,
+    "vz": -2.20521,
     "wakeMeter": 0,
-    "x": -124,
-    "y": -0.65,
-    "yaw": 0.943109,
-    "z": 35
+    "x": -119.810267,
+    "y": -0.301836,
+    "yaw": -2.048137,
+    "z": 33.806192
    },
    {
     "aiBehavior": "sleeping",
@@ -10592,32 +12720,32 @@
     "z": 52
    },
    {
-    "aiBehavior": "fleeing",
-    "alertLevel": "fleeing",
+    "aiBehavior": "sleeping",
+    "alertLevel": "grazing",
     "id": 99,
     "isDead": false,
     "species": "koifish",
-    "vx": -2.817774,
-    "vz": 0.585359,
+    "vx": 0,
+    "vz": 0,
     "wakeMeter": 0,
-    "x": -41.452161,
-    "y": -0.356446,
-    "yaw": -1.365972,
-    "z": -31.739972
+    "x": -45,
+    "y": -0.65,
+    "yaw": 3.683109,
+    "z": -30
    },
    {
-    "aiBehavior": "fleeing",
-    "alertLevel": "fleeing",
+    "aiBehavior": "sleeping",
+    "alertLevel": "grazing",
     "id": 100,
     "isDead": false,
     "species": "koifish",
-    "vx": -4.79732,
-    "vz": -0.160376,
+    "vx": 0,
+    "vz": 0,
     "wakeMeter": 0,
-    "x": -36.477593,
-    "y": -0.365625,
-    "yaw": -1.604214,
-    "z": -33.987526
+    "x": -36,
+    "y": -0.65,
+    "yaw": 5.053109,
+    "z": -34
    },
    {
     "aiBehavior": "sleeping",
@@ -10634,32 +12762,32 @@
     "z": -35
    },
    {
-    "aiBehavior": "fleeing",
-    "alertLevel": "fleeing",
+    "aiBehavior": "sleeping",
+    "alertLevel": "grazing",
     "id": 102,
     "isDead": false,
     "species": "koifish",
-    "vx": -2.850689,
-    "vz": -0.337086,
+    "vx": 0,
+    "vz": 0,
     "wakeMeter": 0,
-    "x": -38.654554,
-    "y": -0.402862,
-    "yaw": -1.688497,
-    "z": -26.994583
+    "x": -42,
+    "y": -0.65,
+    "yaw": 1.509923,
+    "z": -28
    },
    {
-    "aiBehavior": "fleeing",
-    "alertLevel": "fleeing",
+    "aiBehavior": "sleeping",
+    "alertLevel": "grazing",
     "id": 103,
     "isDead": false,
     "species": "koifish",
-    "vx": -2.251931,
-    "vz": -4.238963,
+    "vx": 0,
+    "vz": 0,
     "wakeMeter": 0,
-    "x": -38.082064,
-    "y": -0.376368,
-    "yaw": 3.629923,
-    "z": -32.461901
+    "x": -38,
+    "y": -0.65,
+    "yaw": 2.879923,
+    "z": -32
    },
    {
     "aiBehavior": "grazing",
@@ -10923,7 +13051,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": 785.035,
-    "y": 67.321952,
+    "y": 67.348834,
     "yaw": 3.777182,
     "z": -61.5
    },
@@ -10937,7 +13065,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": 784.446369,
-    "y": 67.321952,
+    "y": 67.348834,
     "yaw": 5.147182,
     "z": -60.073192
    },
@@ -10951,7 +13079,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": 782.393563,
-    "y": 67.321952,
+    "y": 67.355089,
     "yaw": 0.233997,
     "z": -60.385825
    },
@@ -10965,7 +13093,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": 783.001592,
-    "y": 67.321952,
+    "y": 67.355089,
     "yaw": 1.603997,
     "z": -62.276793
    },
@@ -10979,7 +13107,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": 784.604447,
-    "y": 67.321952,
+    "y": 67.355089,
     "yaw": 2.973997,
     "z": -63.115633
    },
@@ -10993,7 +13121,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": 785.033446,
-    "y": 67.321952,
+    "y": 67.348834,
     "yaw": 4.343997,
     "z": -61.443306
    },
@@ -11007,7 +13135,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": 784.367542,
-    "y": 67.321952,
+    "y": 67.348834,
     "yaw": 5.713997,
     "z": -60.050884
    },
@@ -11240,65 +13368,597 @@
     "alertLevel": "grazing",
     "id": 145,
     "isDead": false,
-    "species": "skeleton_dragon",
+    "species": "koifish",
     "vx": 0,
     "vz": 0,
     "wakeMeter": 0,
-    "x": 1579,
-    "y": 121.8,
-    "yaw": 1.475845,
-    "z": -12
+    "x": 327.2555,
+    "y": 3.17,
+    "yaw": 3.871255,
+    "z": -515
    },
    {
     "aiBehavior": "grazing",
     "alertLevel": "grazing",
     "id": 146,
     "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 326.731846,
+    "y": 3.17,
+    "yaw": 5.241255,
+    "z": -513.340728
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 147,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 324.400926,
+    "y": 3.17,
+    "yaw": 0.32807,
+    "z": -513.248722
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 148,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 324.545635,
+    "y": 3.17,
+    "yaw": 1.69807,
+    "z": -515.4894
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 149,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 325.81027,
+    "y": 3.17,
+    "yaw": 3.06807,
+    "z": -517.083881
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 150,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 327.098055,
+    "y": 3.17,
+    "yaw": 4.43807,
+    "z": -515.608732
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 151,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 327.444571,
+    "y": 3.17,
+    "yaw": 5.80807,
+    "z": -513.903644
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 152,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 325.450568,
+    "y": 3.17,
+    "yaw": 0.894885,
+    "z": -512.693024
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 153,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.8712,
+    "y": 7.17,
+    "yaw": 2.264885,
+    "z": 806.5
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 154,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.19253,
+    "y": 7.17,
+    "yaw": 3.634885,
+    "z": 807.743585
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 155,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 417.431439,
+    "y": 7.17,
+    "yaw": 5.004885,
+    "z": 806.997611
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 156,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 418.526524,
+    "y": 7.17,
+    "yaw": 0.0917,
+    "z": 805.54626
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 157,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 420.186462,
+    "y": 7.17,
+    "yaw": 1.4617,
+    "z": 805.662974
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 158,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.605217,
+    "y": 7.17,
+    "yaw": 2.8317,
+    "z": 807.126659
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 159,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.8712,
+    "y": 7.17,
+    "yaw": 4.2017,
+    "z": 833.5
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 160,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.19253,
+    "y": 7.17,
+    "yaw": 5.5717,
+    "z": 834.743585
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 161,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 417.431439,
+    "y": 7.17,
+    "yaw": 0.658514,
+    "z": 833.997611
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 162,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 418.526524,
+    "y": 7.17,
+    "yaw": 2.028514,
+    "z": 832.54626
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 163,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 420.186462,
+    "y": 7.17,
+    "yaw": 3.398514,
+    "z": 832.662974
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 164,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.605217,
+    "y": 7.17,
+    "yaw": 4.768514,
+    "z": 834.126659
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 165,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.891,
+    "y": 4.07,
+    "yaw": 6.138514,
+    "z": 874
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 166,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.196905,
+    "y": 4.07,
+    "yaw": 1.225329,
+    "z": 875.271848
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 167,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 430.39579,
+    "y": 4.07,
+    "yaw": 2.595329,
+    "z": 874.50892
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 168,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 431.515764,
+    "y": 4.07,
+    "yaw": 3.965329,
+    "z": 873.024584
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 169,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 433.213427,
+    "y": 4.07,
+    "yaw": 5.335329,
+    "z": 873.14395
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 170,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.618972,
+    "y": 4.07,
+    "yaw": 0.422144,
+    "z": 874.640901
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 171,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.708,
+    "y": 30.62,
+    "yaw": 1.792144,
+    "z": -785
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 172,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -422.324973,
+    "y": 30.62,
+    "yaw": 3.162144,
+    "z": -783.869468
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 173,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -423.925964,
+    "y": 30.62,
+    "yaw": 4.532144,
+    "z": -784.547627
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 174,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -422.930432,
+    "y": 30.62,
+    "yaw": 5.902144,
+    "z": -785.867036
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 175,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.421399,
+    "y": 30.62,
+    "yaw": 0.988958,
+    "z": -785.760933
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 176,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.949803,
+    "y": 30.62,
+    "yaw": 2.358958,
+    "z": -784.43031
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 177,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.708,
+    "y": 30.62,
+    "yaw": 3.728958,
+    "z": -785
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 178,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -397.324973,
+    "y": 30.62,
+    "yaw": 5.098958,
+    "z": -783.869468
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 179,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -398.925964,
+    "y": 30.62,
+    "yaw": 0.185773,
+    "z": -784.547627
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 180,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -397.930432,
+    "y": 30.62,
+    "yaw": 1.555773,
+    "z": -785.867036
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 181,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.421399,
+    "y": 30.62,
+    "yaw": 2.925773,
+    "z": -785.760933
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 182,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.949803,
+    "y": 30.62,
+    "yaw": 4.295773,
+    "z": -784.43031
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 183,
+    "isDead": false,
+    "species": "skeleton_dragon",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 1538,
+    "y": 121.773869,
+    "yaw": 1.288241,
+    "z": -18
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 184,
+    "isDead": false,
     "species": "hydra_dragon",
     "vx": 0,
     "vz": 0,
     "wakeMeter": 0,
-    "x": 1621,
-    "y": 121.8,
-    "yaw": -1.475845,
-    "z": -12
+    "x": 1856,
+    "y": 121.888493,
+    "yaw": -1.500599,
+    "z": -18
    }
   ],
   "birds": [
    {
-    "x": 6.194258,
-    "y": 5.69159,
-    "z": 18.001642
+    "x": 18.588298,
+    "y": 12.925795,
+    "z": 19.915861
    },
    {
-    "x": 7.391423,
-    "y": 6.296209,
-    "z": 29.201782
+    "x": 20.119793,
+    "y": 14.151266,
+    "z": 31.011177
    },
    {
-    "x": 1.294236,
-    "y": 6.179632,
-    "z": 41.037411
+    "x": 14.580854,
+    "y": 13.793826,
+    "z": 42.469368
    },
    {
-    "x": -12,
-    "y": 5.778881,
-    "z": 36.2
+    "x": 6.626486,
+    "y": 14.724105,
+    "z": 38.033906
    },
    {
-    "x": -23.2,
-    "y": 5.776635,
-    "z": 37.398969
+    "x": -3.899129,
+    "y": 14.470779,
+    "z": 37.828169
    },
    {
-    "x": -35.036276,
-    "y": 5.786508,
-    "z": 31.3
+    "x": -6.706475,
+    "y": 19.22269,
+    "z": 29.805383
    },
    {
-    "x": -30.2,
-    "y": 5.335629,
-    "z": 18
+    "x": -12.610608,
+    "y": 13.434708,
+    "z": 18.064846
    },
    {
     "x": -31.398969,
@@ -11306,119 +13966,119 @@
     "z": 6.8
    },
    {
-    "x": 3.615844,
-    "y": 30.134635,
-    "z": 29.004746
+    "x": -25.3,
+    "y": 5.50116,
+    "z": -5.036276
    },
    {
-    "x": 11.372783,
-    "y": 18.489672,
-    "z": 16.644311
+    "x": -12,
+    "y": 2,
+    "z": -0.2
    },
    {
-    "x": 19.092318,
-    "y": 15.627286,
-    "z": 13.215222
+    "x": -0.8,
+    "y": 2,
+    "z": -1.398969
    },
    {
-    "x": 25.257087,
-    "y": 12.396247,
-    "z": 14.925183
+    "x": 11.036276,
+    "y": 2.708906,
+    "z": 4.7
    },
    {
-    "x": 70.197796,
-    "y": 2.790549,
-    "z": -23.797213
+    "x": 70.1,
+    "y": 2.000021,
+    "z": -24
    },
    {
     "x": 71.555891,
-    "y": 5.5555,
+    "y": 5.555517,
     "z": -10.4
    },
    {
     "x": 64.15,
-    "y": 5.653284,
+    "y": 5.653294,
     "z": 3.972621
    },
    {
     "x": 48,
-    "y": 5.743448,
+    "y": 5.74345,
     "z": -1.9
    },
    {
-    "x": 46.945795,
-    "y": 10.700656,
-    "z": -0.687991
+    "x": 34.4,
+    "y": 5.57237,
+    "z": -0.444109
    },
    {
-    "x": 36.209491,
-    "y": 11.953564,
-    "z": -6.775678
+    "x": 20.027379,
+    "y": 5.916322,
+    "z": -7.85
    },
    {
-    "x": 25.619377,
-    "y": 11.455221,
-    "z": -23.796443
+    "x": 25.9,
+    "y": 10.9,
+    "z": -24
    },
    {
-    "x": 24.144828,
-    "y": 6.909101,
-    "z": -37.614676
+    "x": 24.444109,
+    "y": 6.299001,
+    "z": -37.6
    },
    {
     "x": 31.85,
-    "y": 7.064068,
+    "y": 7.064071,
     "z": -51.972621
    },
    {
     "x": 48,
-    "y": 6.173823,
+    "y": 6.173834,
     "z": -46.1
    },
    {
     "x": 61.6,
-    "y": 5.844395,
+    "y": 5.84442,
     "z": -47.555891
    },
    {
     "x": 75.972621,
-    "y": 3.483002,
+    "y": 3.483045,
     "z": -40.15
    },
    {
-    "x": -25.024986,
-    "y": 9.551692,
-    "z": -38.198327
+    "x": -25.2,
+    "y": 8.992817,
+    "z": -38
    },
    {
-    "x": 20.937002,
-    "y": 32.52291,
-    "z": -34.8804
+    "x": -23.82975,
+    "y": 6.00343,
+    "z": -25.2
    },
    {
-    "x": -0.593327,
-    "y": 31.620544,
-    "z": 25.104764
+    "x": -30.8,
+    "y": 6.85,
+    "z": -11.672828
    },
    {
-    "x": -45.643974,
-    "y": 33.220318,
-    "z": 27.96045
+    "x": -46,
+    "y": 7.552446,
+    "z": -17.2
    },
    {
-    "x": -54.229704,
-    "y": 32.412242,
-    "z": 25.695145
+    "x": -58.8,
+    "y": 9.589012,
+    "z": -15.82975
    },
    {
-    "x": -98.442038,
-    "y": 33.115263,
-    "z": -3.098002
+    "x": -72.327172,
+    "y": 13.652858,
+    "z": -22.8
    },
    {
-    "x": -82.164098,
-    "y": 38.991816,
-    "z": -64.455287
+    "x": -66.8,
+    "y": 35.818148,
+    "z": -38
    },
    {
     "x": -68.17025,
@@ -11498,8 +14158,8 @@
   ],
   "frame": 749,
   "result": {
-   "nearestBirdDist": 1275.760954,
-   "nearestCritterDist": 39.56831,
+   "nearestBirdDist": 1492.448734,
+   "nearestCritterDist": 96.220691,
    "scamperedCritterCount": 0,
    "startledFlockCount": 0
   }
@@ -11507,18 +14167,18 @@
  {
   "animals": [
    {
-    "aiBehavior": "seeking_shelter",
-    "alertLevel": "grazing",
+    "aiBehavior": "fleeing",
+    "alertLevel": "fleeing",
     "id": 0,
     "isDead": false,
     "species": "rabbit",
-    "vx": -3.188986,
-    "vz": -1.67044,
+    "vx": -2.177968,
+    "vz": 6.441774,
     "wakeMeter": 1,
-    "x": 79.988529,
-    "y": 1.390644,
-    "yaw": -2.053314,
-    "z": 30.579794
+    "x": 86.933521,
+    "y": 2.479837,
+    "yaw": -0.326035,
+    "z": 27.123878
    },
    {
     "aiBehavior": "sleeping",
@@ -11549,18 +14209,18 @@
     "z": -22
    },
    {
-    "aiBehavior": "fleeing",
-    "alertLevel": "fleeing",
+    "aiBehavior": "sleeping",
+    "alertLevel": "grazing",
     "id": 3,
     "isDead": false,
     "species": "rabbit",
-    "vx": 2.541604,
-    "vz": 6.307159,
-    "wakeMeter": 1,
-    "x": -60.354227,
-    "y": 3.829627,
-    "yaw": 0.383065,
-    "z": -13.615722
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -64,
+    "y": 12.986558,
+    "yaw": 4.11,
+    "z": -24
    },
    {
     "aiBehavior": "sleeping",
@@ -11591,18 +14251,18 @@
     "z": 58
    },
    {
-    "aiBehavior": "sleeping",
-    "alertLevel": "grazing",
+    "aiBehavior": "fleeing",
+    "alertLevel": "fleeing",
     "id": 6,
     "isDead": false,
     "species": "rabbit",
-    "vx": 0,
-    "vz": 0,
+    "vx": -2.047752,
+    "vz": 6.484344,
     "wakeMeter": 0,
-    "x": 84,
-    "y": 1.640281,
-    "yaw": 1.936815,
-    "z": 48
+    "x": 83.477976,
+    "y": 1.647073,
+    "yaw": 1.136815,
+    "z": 48.314527
    },
    {
     "aiBehavior": "sleeping",
@@ -11801,7 +14461,7 @@
     "z": 24
    },
    {
-    "aiBehavior": "grazing",
+    "aiBehavior": "sleeping",
     "alertLevel": "grazing",
     "id": 21,
     "isDead": false,
@@ -11815,7 +14475,7 @@
     "z": 192
    },
    {
-    "aiBehavior": "grazing",
+    "aiBehavior": "sleeping",
     "alertLevel": "grazing",
     "id": 22,
     "isDead": false,
@@ -11949,10 +14609,10 @@
     "vx": 0.408771,
     "vz": -1.701589,
     "wakeMeter": 0,
-    "x": -84.509475,
+    "x": -84.502662,
     "y": 2.2,
     "yaw": 2.905831,
-    "z": -73.558574
+    "z": -73.586934
    },
    {
     "aiBehavior": "sleeping",
@@ -11991,7 +14651,7 @@
     "vx": -1.75,
     "vz": 0,
     "wakeMeter": 0,
-    "x": -172.020833,
+    "x": -172.254167,
     "y": 2.25,
     "yaw": -1.570796,
     "z": -45
@@ -12005,10 +14665,10 @@
     "vx": -0.656627,
     "vz": -1.622141,
     "wakeMeter": 0,
-    "x": -196.530007,
+    "x": -196.748883,
     "y": 2.25,
     "yaw": -2.756964,
-    "z": -43.098089
+    "z": -43.638803
    },
    {
     "aiBehavior": "grazing",
@@ -12523,24 +15183,24 @@
     "vx": 0,
     "vz": 0,
     "wakeMeter": 0,
-    "x": -74,
+    "x": -73.869415,
     "y": 1.878513,
     "yaw": 4.39222,
-    "z": 34
+    "z": 33.565929
    },
    {
-    "aiBehavior": "fleeing",
-    "alertLevel": "fleeing",
+    "aiBehavior": "sleeping",
+    "alertLevel": "grazing",
     "id": 73,
     "isDead": false,
     "species": "rabbit",
-    "vx": 1.202041,
-    "vz": 6.692914,
-    "wakeMeter": 0.90551,
-    "x": -77.696895,
-    "y": 16.52819,
-    "yaw": -1.307754,
-    "z": -35.62643
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -68,
+    "y": 22.000904,
+    "yaw": 5.76222,
+    "z": -32
    },
    {
     "aiBehavior": "sleeping",
@@ -12795,18 +15455,18 @@
     "z": 46
    },
    {
-    "aiBehavior": "sleeping",
-    "alertLevel": "grazing",
+    "aiBehavior": "fleeing",
+    "alertLevel": "fleeing",
     "id": 92,
     "isDead": false,
     "species": "koifish",
-    "vx": 0,
-    "vz": 0,
+    "vx": 4.054008,
+    "vz": 2.570024,
     "wakeMeter": 0,
-    "x": -136,
-    "y": -0.65,
-    "yaw": 0.376294,
-    "z": 38
+    "x": -139.860163,
+    "y": -0.404905,
+    "yaw": -5.277396,
+    "z": 37.503425
    },
    {
     "aiBehavior": "sleeping",
@@ -12865,18 +15525,18 @@
     "z": 36
    },
    {
-    "aiBehavior": "sleeping",
-    "alertLevel": "grazing",
+    "aiBehavior": "fleeing",
+    "alertLevel": "fleeing",
     "id": 97,
     "isDead": false,
     "species": "koifish",
-    "vx": 0,
-    "vz": 0,
+    "vx": -4.263455,
+    "vz": -2.20521,
     "wakeMeter": 0,
-    "x": -124,
-    "y": -0.65,
-    "yaw": 0.943109,
-    "z": 35
+    "x": -119.810267,
+    "y": -0.301836,
+    "yaw": -2.048137,
+    "z": 33.806192
    },
    {
     "aiBehavior": "sleeping",
@@ -12893,32 +15553,32 @@
     "z": 52
    },
    {
-    "aiBehavior": "fleeing",
-    "alertLevel": "fleeing",
+    "aiBehavior": "sleeping",
+    "alertLevel": "grazing",
     "id": 99,
     "isDead": false,
     "species": "koifish",
-    "vx": -2.817774,
-    "vz": 0.585359,
+    "vx": 0,
+    "vz": 0,
     "wakeMeter": 0,
-    "x": -41.452161,
-    "y": -0.356446,
-    "yaw": -1.365972,
-    "z": -31.739972
+    "x": -45,
+    "y": -0.65,
+    "yaw": 3.683109,
+    "z": -30
    },
    {
-    "aiBehavior": "fleeing",
-    "alertLevel": "fleeing",
+    "aiBehavior": "sleeping",
+    "alertLevel": "grazing",
     "id": 100,
     "isDead": false,
     "species": "koifish",
-    "vx": -4.79732,
-    "vz": -0.160376,
+    "vx": 0,
+    "vz": 0,
     "wakeMeter": 0,
-    "x": -36.477593,
-    "y": -0.365625,
-    "yaw": -1.604214,
-    "z": -33.987526
+    "x": -36,
+    "y": -0.65,
+    "yaw": 5.053109,
+    "z": -34
    },
    {
     "aiBehavior": "sleeping",
@@ -12935,32 +15595,32 @@
     "z": -35
    },
    {
-    "aiBehavior": "fleeing",
-    "alertLevel": "fleeing",
+    "aiBehavior": "sleeping",
+    "alertLevel": "grazing",
     "id": 102,
     "isDead": false,
     "species": "koifish",
-    "vx": -2.850689,
-    "vz": -0.337086,
+    "vx": 0,
+    "vz": 0,
     "wakeMeter": 0,
-    "x": -38.654554,
-    "y": -0.402862,
-    "yaw": -1.688497,
-    "z": -26.994583
+    "x": -42,
+    "y": -0.65,
+    "yaw": 1.509923,
+    "z": -28
    },
    {
-    "aiBehavior": "fleeing",
-    "alertLevel": "fleeing",
+    "aiBehavior": "sleeping",
+    "alertLevel": "grazing",
     "id": 103,
     "isDead": false,
     "species": "koifish",
-    "vx": -2.251931,
-    "vz": -4.238963,
+    "vx": 0,
+    "vz": 0,
     "wakeMeter": 0,
-    "x": -38.082064,
-    "y": -0.376368,
-    "yaw": 3.629923,
-    "z": -32.461901
+    "x": -38,
+    "y": -0.65,
+    "yaw": 2.879923,
+    "z": -32
    },
    {
     "aiBehavior": "grazing",
@@ -13224,7 +15884,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": 785.035,
-    "y": 67.321952,
+    "y": 67.348834,
     "yaw": 3.777182,
     "z": -61.5
    },
@@ -13238,7 +15898,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": 784.446369,
-    "y": 67.321952,
+    "y": 67.348834,
     "yaw": 5.147182,
     "z": -60.073192
    },
@@ -13252,7 +15912,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": 782.393563,
-    "y": 67.321952,
+    "y": 67.355089,
     "yaw": 0.233997,
     "z": -60.385825
    },
@@ -13266,7 +15926,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": 783.001592,
-    "y": 67.321952,
+    "y": 67.355089,
     "yaw": 1.603997,
     "z": -62.276793
    },
@@ -13280,7 +15940,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": 784.604447,
-    "y": 67.321952,
+    "y": 67.355089,
     "yaw": 2.973997,
     "z": -63.115633
    },
@@ -13294,7 +15954,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": 785.033446,
-    "y": 67.321952,
+    "y": 67.348834,
     "yaw": 4.343997,
     "z": -61.443306
    },
@@ -13308,7 +15968,7 @@
     "vz": 0,
     "wakeMeter": 0,
     "x": 784.367542,
-    "y": 67.321952,
+    "y": 67.348834,
     "yaw": 5.713997,
     "z": -60.050884
    },
@@ -13541,65 +16201,597 @@
     "alertLevel": "grazing",
     "id": 145,
     "isDead": false,
-    "species": "skeleton_dragon",
+    "species": "koifish",
     "vx": 0,
     "vz": 0,
     "wakeMeter": 0,
-    "x": 1579,
-    "y": 121.8,
-    "yaw": 1.475845,
-    "z": -12
+    "x": 327.2555,
+    "y": 3.17,
+    "yaw": 3.871255,
+    "z": -515
    },
    {
     "aiBehavior": "grazing",
     "alertLevel": "grazing",
     "id": 146,
     "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 326.731846,
+    "y": 3.17,
+    "yaw": 5.241255,
+    "z": -513.340728
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 147,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 324.400926,
+    "y": 3.17,
+    "yaw": 0.32807,
+    "z": -513.248722
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 148,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 324.545635,
+    "y": 3.17,
+    "yaw": 1.69807,
+    "z": -515.4894
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 149,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 325.81027,
+    "y": 3.17,
+    "yaw": 3.06807,
+    "z": -517.083881
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 150,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 327.098055,
+    "y": 3.17,
+    "yaw": 4.43807,
+    "z": -515.608732
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 151,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 327.444571,
+    "y": 3.17,
+    "yaw": 5.80807,
+    "z": -513.903644
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 152,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 325.450568,
+    "y": 3.17,
+    "yaw": 0.894885,
+    "z": -512.693024
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 153,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.8712,
+    "y": 7.17,
+    "yaw": 2.264885,
+    "z": 806.5
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 154,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.19253,
+    "y": 7.17,
+    "yaw": 3.634885,
+    "z": 807.743585
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 155,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 417.431439,
+    "y": 7.17,
+    "yaw": 5.004885,
+    "z": 806.997611
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 156,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 418.526524,
+    "y": 7.17,
+    "yaw": 0.0917,
+    "z": 805.54626
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 157,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 420.186462,
+    "y": 7.17,
+    "yaw": 1.4617,
+    "z": 805.662974
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 158,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.605217,
+    "y": 7.17,
+    "yaw": 2.8317,
+    "z": 807.126659
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 159,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.8712,
+    "y": 7.17,
+    "yaw": 4.2017,
+    "z": 833.5
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 160,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.19253,
+    "y": 7.17,
+    "yaw": 5.5717,
+    "z": 834.743585
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 161,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 417.431439,
+    "y": 7.17,
+    "yaw": 0.658514,
+    "z": 833.997611
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 162,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 418.526524,
+    "y": 7.17,
+    "yaw": 2.028514,
+    "z": 832.54626
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 163,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 420.186462,
+    "y": 7.17,
+    "yaw": 3.398514,
+    "z": 832.662974
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 164,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 419.605217,
+    "y": 7.17,
+    "yaw": 4.768514,
+    "z": 834.126659
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 165,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.891,
+    "y": 4.07,
+    "yaw": 6.138514,
+    "z": 874
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 166,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.196905,
+    "y": 4.07,
+    "yaw": 1.225329,
+    "z": 875.271848
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 167,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 430.39579,
+    "y": 4.07,
+    "yaw": 2.595329,
+    "z": 874.50892
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 168,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 431.515764,
+    "y": 4.07,
+    "yaw": 3.965329,
+    "z": 873.024584
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 169,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 433.213427,
+    "y": 4.07,
+    "yaw": 5.335329,
+    "z": 873.14395
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 170,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 432.618972,
+    "y": 4.07,
+    "yaw": 0.422144,
+    "z": 874.640901
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 171,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.708,
+    "y": 30.62,
+    "yaw": 1.792144,
+    "z": -785
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 172,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -422.324973,
+    "y": 30.62,
+    "yaw": 3.162144,
+    "z": -783.869468
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 173,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -423.925964,
+    "y": 30.62,
+    "yaw": 4.532144,
+    "z": -784.547627
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 174,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -422.930432,
+    "y": 30.62,
+    "yaw": 5.902144,
+    "z": -785.867036
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 175,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.421399,
+    "y": 30.62,
+    "yaw": 0.988958,
+    "z": -785.760933
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 176,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -421.949803,
+    "y": 30.62,
+    "yaw": 2.358958,
+    "z": -784.43031
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 177,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.708,
+    "y": 30.62,
+    "yaw": 3.728958,
+    "z": -785
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 178,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -397.324973,
+    "y": 30.62,
+    "yaw": 5.098958,
+    "z": -783.869468
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 179,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -398.925964,
+    "y": 30.62,
+    "yaw": 0.185773,
+    "z": -784.547627
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 180,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -397.930432,
+    "y": 30.62,
+    "yaw": 1.555773,
+    "z": -785.867036
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 181,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.421399,
+    "y": 30.62,
+    "yaw": 2.925773,
+    "z": -785.760933
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 182,
+    "isDead": false,
+    "species": "koifish",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": -396.949803,
+    "y": 30.62,
+    "yaw": 4.295773,
+    "z": -784.43031
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 183,
+    "isDead": false,
+    "species": "skeleton_dragon",
+    "vx": 0,
+    "vz": 0,
+    "wakeMeter": 0,
+    "x": 1538,
+    "y": 121.773869,
+    "yaw": 1.288241,
+    "z": -18
+   },
+   {
+    "aiBehavior": "grazing",
+    "alertLevel": "grazing",
+    "id": 184,
+    "isDead": false,
     "species": "hydra_dragon",
     "vx": 0,
     "vz": 0,
     "wakeMeter": 0,
-    "x": 1621,
-    "y": 121.8,
-    "yaw": -1.475845,
-    "z": -12
+    "x": 1856,
+    "y": 121.888493,
+    "yaw": -1.500599,
+    "z": -18
    }
   ],
   "birds": [
    {
-    "x": 6.194258,
-    "y": 5.69159,
-    "z": 18.001642
+    "x": 18.588298,
+    "y": 12.925795,
+    "z": 19.915861
    },
    {
-    "x": 7.391423,
-    "y": 6.296209,
-    "z": 29.201782
+    "x": 20.119793,
+    "y": 14.151266,
+    "z": 31.011177
    },
    {
-    "x": 1.294236,
-    "y": 6.179632,
-    "z": 41.037411
+    "x": 14.580854,
+    "y": 13.793826,
+    "z": 42.469368
    },
    {
-    "x": -12,
-    "y": 5.778881,
-    "z": 36.2
+    "x": 6.626486,
+    "y": 14.724105,
+    "z": 38.033906
    },
    {
-    "x": -23.2,
-    "y": 5.776635,
-    "z": 37.398969
+    "x": -3.899129,
+    "y": 14.470779,
+    "z": 37.828169
    },
    {
-    "x": -35.036276,
-    "y": 5.786508,
-    "z": 31.3
+    "x": -6.706475,
+    "y": 19.22269,
+    "z": 29.805383
    },
    {
-    "x": -30.2,
-    "y": 5.335629,
-    "z": 18
+    "x": -12.610608,
+    "y": 13.434708,
+    "z": 18.064846
    },
    {
     "x": -31.398969,
@@ -13607,119 +16799,119 @@
     "z": 6.8
    },
    {
-    "x": 3.615844,
-    "y": 30.134635,
-    "z": 29.004746
+    "x": -25.3,
+    "y": 5.50116,
+    "z": -5.036276
    },
    {
-    "x": 11.372783,
-    "y": 18.489672,
-    "z": 16.644311
+    "x": -12,
+    "y": 2,
+    "z": -0.2
    },
    {
-    "x": 19.092318,
-    "y": 15.627286,
-    "z": 13.215222
+    "x": -0.8,
+    "y": 2,
+    "z": -1.398969
    },
    {
-    "x": 25.257087,
-    "y": 12.396247,
-    "z": 14.925183
+    "x": 11.036276,
+    "y": 2.708906,
+    "z": 4.7
    },
    {
-    "x": 70.197796,
-    "y": 2.790549,
-    "z": -23.797213
+    "x": 70.1,
+    "y": 2.000021,
+    "z": -24
    },
    {
     "x": 71.555891,
-    "y": 5.5555,
+    "y": 5.555517,
     "z": -10.4
    },
    {
     "x": 64.15,
-    "y": 5.653284,
+    "y": 5.653294,
     "z": 3.972621
    },
    {
     "x": 48,
-    "y": 5.743448,
+    "y": 5.74345,
     "z": -1.9
    },
    {
-    "x": 46.945795,
-    "y": 10.700656,
-    "z": -0.687991
+    "x": 34.4,
+    "y": 5.57237,
+    "z": -0.444109
    },
    {
-    "x": 36.209491,
-    "y": 11.953564,
-    "z": -6.775678
+    "x": 20.027379,
+    "y": 5.916322,
+    "z": -7.85
    },
    {
-    "x": 25.619377,
-    "y": 11.455221,
-    "z": -23.796443
+    "x": 25.9,
+    "y": 10.9,
+    "z": -24
    },
    {
-    "x": 24.144828,
-    "y": 6.909101,
-    "z": -37.614676
+    "x": 24.444109,
+    "y": 6.299001,
+    "z": -37.6
    },
    {
     "x": 31.85,
-    "y": 7.064068,
+    "y": 7.064071,
     "z": -51.972621
    },
    {
     "x": 48,
-    "y": 6.173823,
+    "y": 6.173834,
     "z": -46.1
    },
    {
     "x": 61.6,
-    "y": 5.844395,
+    "y": 5.84442,
     "z": -47.555891
    },
    {
     "x": 75.972621,
-    "y": 3.483002,
+    "y": 3.483045,
     "z": -40.15
    },
    {
-    "x": -25.024986,
-    "y": 9.551692,
-    "z": -38.198327
+    "x": -25.2,
+    "y": 8.992817,
+    "z": -38
    },
    {
-    "x": 20.937002,
-    "y": 32.52291,
-    "z": -34.8804
+    "x": -23.82975,
+    "y": 6.00343,
+    "z": -25.2
    },
    {
-    "x": -0.593327,
-    "y": 31.620544,
-    "z": 25.104764
+    "x": -30.8,
+    "y": 6.85,
+    "z": -11.672828
    },
    {
-    "x": -45.643974,
-    "y": 33.220318,
-    "z": 27.96045
+    "x": -46,
+    "y": 7.552446,
+    "z": -17.2
    },
    {
-    "x": -54.229704,
-    "y": 32.412242,
-    "z": 25.695145
+    "x": -58.8,
+    "y": 9.589012,
+    "z": -15.82975
    },
    {
-    "x": -98.442038,
-    "y": 33.115263,
-    "z": -3.098002
+    "x": -72.327172,
+    "y": 13.652858,
+    "z": -22.8
    },
    {
-    "x": -82.164098,
-    "y": 38.991816,
-    "z": -64.455287
+    "x": -66.8,
+    "y": 35.818148,
+    "z": -38
    },
    {
     "x": -68.17025,
@@ -13799,8 +16991,8 @@
   ],
   "frame": 899,
   "result": {
-   "nearestBirdDist": 1351.603786,
-   "nearestCritterDist": 3.939136,
+   "nearestBirdDist": 1583.0276,
+   "nearestCritterDist": 4.647077,
    "scamperedCritterCount": 0,
    "startledFlockCount": 0
   }

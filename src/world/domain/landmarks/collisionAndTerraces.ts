@@ -67,9 +67,20 @@ import { ASTRAL_CITADEL_POS, HOTSPRING_TO_CITADEL_WAYPOINTS } from './astralCita
 import { ASTRAL_CITADEL_SOLID_BOXES } from './astralCitadel/astralCitadelColliders';
 import { AURELIAN_ABBEY_POS, HILL_TO_ABBEY_WAYPOINTS } from './aurelianAbbey/aurelianAbbeyLayout';
 import { AURELIAN_ABBEY_SOLID_BOXES } from './aurelianAbbey/aurelianAbbeyColliders';
+import {
+  QASR_MIRAJ_POS,
+  MIRAJ_APPROACH_WAYPOINTS,
+  MIRAJ_HEADLAND_WAYPOINTS,
+} from './qasrMiraj/qasrMirajLayout';
+import { QASR_MIRAJ_SOLID_BOXES } from './qasrMiraj/qasrMirajColliders';
 import { DRAGON_PORTAL_SHRINE_POS } from './dragonRealm/dragonRealmLayout';
 import { DRAGON_REALM_COLLIDER_BOXES } from './dragonRealm/dragonRealmWorld';
 import { ATLANTIS_SOLID_BOXES } from './atlantis/atlantisColliders';
+import {
+  HRAFNSGORGE_POS,
+  HRAFNSGORGE_APPROACH_WAYPOINTS,
+} from './hrafnsgorge/hrafnsgorgeLayout';
+import { HRAFNSGORGE_SOLID_BOXES } from './hrafnsgorge/hrafnsgorgeColliders';
 // #endregion
 
 // ======================== CONSTANTS & TYPES ======================== \\
@@ -1852,6 +1863,8 @@ export const SOLID_BUILDING_BOXES: ISolidBuildingBox[] = [
   ...DRAGON_REALM_COLLIDER_BOXES,
   ...ASTRAL_CITADEL_SOLID_BOXES,
   ...AURELIAN_ABBEY_SOLID_BOXES,
+  ...QASR_MIRAJ_SOLID_BOXES,
+  ...HRAFNSGORGE_SOLID_BOXES,
 ];
 // #endregion
 
@@ -2004,6 +2017,13 @@ export const CLEAR_ZONES = [
   { x: AURELIAN_ABBEY_POS.x, z: AURELIAN_ABBEY_POS.z, r: AURELIAN_ABBEY_POS.zoneRadius },
   { x: 253.0, z: AURELIAN_ABBEY_POS.z, r: 22.0 },
   ...HILL_TO_ABBEY_WAYPOINTS.map((wp) => ({ x: wp.x, z: wp.z, r: 10.5 })),
+  { x: QASR_MIRAJ_POS.x, z: QASR_MIRAJ_POS.z, r: QASR_MIRAJ_POS.zoneRadius },
+  { x: 321.0, z: QASR_MIRAJ_POS.z, r: 22.0 },
+  { x: 224.0, z: QASR_MIRAJ_POS.estuaryBridgeZ, r: 30.0 },
+  ...MIRAJ_APPROACH_WAYPOINTS.map((wp) => ({ x: wp.x, z: wp.z, r: 11.0 })),
+  ...MIRAJ_HEADLAND_WAYPOINTS.map((wp) => ({ x: wp.x, z: wp.z, r: 12.0 })),
+  { x: HRAFNSGORGE_POS.x, z: HRAFNSGORGE_POS.z, r: HRAFNSGORGE_POS.zoneRadius },
+  ...HRAFNSGORGE_APPROACH_WAYPOINTS.map((wp) => ({ x: wp.x, z: wp.z, r: 11.0 })),
 ];
 // #endregion
 
@@ -2308,6 +2328,18 @@ export const COLLIDABLE_WORLD_ENTITY_REGISTRY: readonly ICollidableWorldEntity[]
     category: 'building',
     collidable: true,
     solidBoxIds: AURELIAN_ABBEY_SOLID_BOXES.map((b) => b.id),
+  },
+  {
+    entityId: 'qasr-miraj-palace-complex',
+    category: 'building',
+    collidable: true,
+    solidBoxIds: QASR_MIRAJ_SOLID_BOXES.map((b) => b.id),
+  },
+  {
+    entityId: 'hrafnsgorge-sanctuary-complex',
+    category: 'building',
+    collidable: true,
+    solidBoxIds: HRAFNSGORGE_SOLID_BOXES.map((b) => b.id),
   },
 ] as const;
 

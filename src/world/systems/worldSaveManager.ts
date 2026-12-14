@@ -46,6 +46,14 @@ import {
   importAbbeySanctumPuzzleState,
   resetAbbeySanctumPuzzles,
   type IAbbeySanctumPuzzleState,
+  exportMirajSanctumPuzzleState,
+  importMirajSanctumPuzzleState,
+  resetMirajSanctumPuzzles,
+  type IMirajSanctumPuzzleState,
+  exportHrafnSanctumPuzzleState,
+  importHrafnSanctumPuzzleState,
+  resetHrafnSanctumPuzzles,
+  type IHrafnSanctumPuzzleState,
 } from '../domain/landmarksRegistry';
 import { walkableHeightAt, walkableHeightValueAt } from './terrainAndBiomeSystem';
 import { applyGameModeToPlayerState } from './playerPhysicsSystem';
@@ -157,6 +165,10 @@ export interface IWorldSaveSnapshot {
   astralCitadelPuzzle?: IAstralCitadelPuzzleState;
   /** Aurelian Sea-Abbey Tidal Carillon puzzle state. Absent in older saves. */
   abbeySanctumPuzzle?: IAbbeySanctumPuzzleState;
+  /** Qasr Al-Miraj Celestial Astrolabe puzzle state. Absent in older saves. */
+  mirajSanctumPuzzle?: IMirajSanctumPuzzleState;
+  /** Hrafnsgorge Basalt Sanctuary Runestone puzzle state. Absent in older saves. */
+  hrafnSanctumPuzzle?: IHrafnSanctumPuzzleState;
 }
 
 const STORAGE_KEY_PREFIX = 'THE_MAN_WORLD_SAVE_';
@@ -455,7 +467,9 @@ export function captureCurrentWorldSnapshot(
     skyPickups: exportSkyPickupState(),
     stormFruitBushes: exportStormFruitState(),
     astralCitadelPuzzle: exportAstralCitadelPuzzleState(),
-    abbeySanctumPuzzle: exportAbbeySanctumPuzzleState()
+    abbeySanctumPuzzle: exportAbbeySanctumPuzzleState(),
+    mirajSanctumPuzzle: exportMirajSanctumPuzzleState(),
+    hrafnSanctumPuzzle: exportHrafnSanctumPuzzleState()
   };
 }
 
@@ -706,6 +720,8 @@ export function applyWorldSnapshotToLiveSystems(
   importStormFruitState(snapshot.stormFruitBushes);
   importAstralCitadelPuzzleState(snapshot.astralCitadelPuzzle);
   importAbbeySanctumPuzzleState(snapshot.abbeySanctumPuzzle);
+  importMirajSanctumPuzzleState(snapshot.mirajSanctumPuzzle);
+  importHrafnSanctumPuzzleState(snapshot.hrafnSanctumPuzzle);
 }
 
 /**
@@ -799,6 +815,8 @@ export function resetLiveWorldToFreshBaseline(
   resetDragonPortalDebugOverride();
   resetAstralCitadelPuzzles();
   resetAbbeySanctumPuzzles();
+  resetMirajSanctumPuzzles();
+  resetHrafnSanctumPuzzles();
   resetAtlantisBossState();
 
   openDoorIds.clear();

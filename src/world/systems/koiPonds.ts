@@ -18,6 +18,8 @@ import {
   toSurfaceShrineLocal,
 } from '../domain/landmarks/dragonRealm/dragonRealmWorld';
 import { AURELIAN_ABBEY_POS } from '../domain/landmarks/aurelianAbbey/aurelianAbbeyLayout';
+import { QASR_MIRAJ_POS } from '../domain/landmarks/qasrMiraj/qasrMirajLayout';
+import { HRAFNSGORGE_POS } from '../domain/landmarks/hrafnsgorge/hrafnsgorgeLayout';
 // #endregion
 
 // ======================== CONTRACTS ======================== \\
@@ -125,12 +127,141 @@ export const ABBEY_NYMPHAEUM_KOI_POND: IKoiPond = {
   },
 };
 
+/** Summary: Qasr Al-Miraj Courtyard North Mirror Koi Basin. */
+export const MIRAJ_NORTH_GARDEN_KOI_POND: IKoiPond = {
+  id: 'miraj-north-garden-pond',
+  centerX: QASR_MIRAJ_POS.northPondX,
+  centerZ: QASR_MIRAJ_POS.northPondZ,
+  patrolRadiusX: QASR_MIRAJ_POS.gardenPondR * 0.44,
+  patrolRadiusZ: QASR_MIRAJ_POS.gardenPondR * 0.44,
+  maxRadius: QASR_MIRAJ_POS.gardenPondR * 0.72,
+  surfaceY: QASR_MIRAJ_POS.gardenPondWaterY,
+  fishCount: 6,
+  columnAt: (x, z, currentY) => {
+    const d = Math.hypot(x - QASR_MIRAJ_POS.northPondX, z - QASR_MIRAJ_POS.northPondZ);
+    if (d > QASR_MIRAJ_POS.gardenPondR * 0.9) return null;
+    if (
+      currentY > QASR_MIRAJ_POS.gardenPondWaterY + 3.0 ||
+      currentY < QASR_MIRAJ_POS.gardenPondBedY - 1.0
+    ) {
+      return null;
+    }
+    return {
+      surfaceY: QASR_MIRAJ_POS.gardenPondWaterY,
+      bedY: QASR_MIRAJ_POS.gardenPondBedY,
+    };
+  },
+};
+
+/** Summary: Qasr Al-Miraj Courtyard South Mirror Koi Basin. */
+export const MIRAJ_SOUTH_GARDEN_KOI_POND: IKoiPond = {
+  id: 'miraj-south-garden-pond',
+  centerX: QASR_MIRAJ_POS.southPondX,
+  centerZ: QASR_MIRAJ_POS.southPondZ,
+  patrolRadiusX: QASR_MIRAJ_POS.gardenPondR * 0.44,
+  patrolRadiusZ: QASR_MIRAJ_POS.gardenPondR * 0.44,
+  maxRadius: QASR_MIRAJ_POS.gardenPondR * 0.72,
+  surfaceY: QASR_MIRAJ_POS.gardenPondWaterY,
+  fishCount: 6,
+  columnAt: (x, z, currentY) => {
+    const d = Math.hypot(x - QASR_MIRAJ_POS.southPondX, z - QASR_MIRAJ_POS.southPondZ);
+    if (d > QASR_MIRAJ_POS.gardenPondR * 0.9) return null;
+    if (
+      currentY > QASR_MIRAJ_POS.gardenPondWaterY + 3.0 ||
+      currentY < QASR_MIRAJ_POS.gardenPondBedY - 1.0
+    ) {
+      return null;
+    }
+    return {
+      surfaceY: QASR_MIRAJ_POS.gardenPondWaterY,
+      bedY: QASR_MIRAJ_POS.gardenPondBedY,
+    };
+  },
+};
+
+/** Summary: Qasr Al-Miraj Sunken Paradeisos Turquoise Plunge Koi Pool. */
+export const MIRAJ_PARADEISOS_KOI_POND: IKoiPond = {
+  id: 'miraj-paradeisos-pond',
+  centerX: QASR_MIRAJ_POS.plungePoolX,
+  centerZ: QASR_MIRAJ_POS.plungePoolZ,
+  patrolRadiusX: QASR_MIRAJ_POS.plungePoolR * 0.44,
+  patrolRadiusZ: QASR_MIRAJ_POS.plungePoolR * 0.44,
+  maxRadius: QASR_MIRAJ_POS.plungePoolR * 0.72,
+  surfaceY: QASR_MIRAJ_POS.plungePoolWaterY,
+  fishCount: 6,
+  columnAt: (x, z, currentY) => {
+    const d = Math.hypot(x - QASR_MIRAJ_POS.plungePoolX, z - QASR_MIRAJ_POS.plungePoolZ);
+    if (d > QASR_MIRAJ_POS.plungePoolR * 0.9) return null;
+    if (
+      currentY > QASR_MIRAJ_POS.plungePoolWaterY + 2.6 ||
+      currentY < QASR_MIRAJ_POS.plungePoolBedY - 1.0
+    ) {
+      return null;
+    }
+    return {
+      surfaceY: QASR_MIRAJ_POS.plungePoolWaterY,
+      bedY: QASR_MIRAJ_POS.plungePoolBedY,
+    };
+  },
+};
+
+/** Summary: Hrafnsgorge West Plaza Heated Geothermal Koi Pool. */
+export const HRAFN_WEST_GEOTHERMAL_KOI_POND: IKoiPond = {
+  id: 'hrafn-west-geothermal-pond',
+  centerX: HRAFNSGORGE_POS.westPondX,
+  centerZ: HRAFNSGORGE_POS.westPondZ,
+  patrolRadiusX: HRAFNSGORGE_POS.pondR * 0.44,
+  patrolRadiusZ: HRAFNSGORGE_POS.pondR * 0.44,
+  maxRadius: HRAFNSGORGE_POS.pondR * 0.72,
+  surfaceY: HRAFNSGORGE_POS.pondWaterY,
+  fishCount: 6,
+  columnAt: (x, z, currentY) => {
+    const d = Math.hypot(x - HRAFNSGORGE_POS.westPondX, z - HRAFNSGORGE_POS.westPondZ);
+    if (d > HRAFNSGORGE_POS.pondR * 0.9) return null;
+    if (currentY > HRAFNSGORGE_POS.pondWaterY + 3.0 || currentY < HRAFNSGORGE_POS.pondBedY - 1.0) {
+      return null;
+    }
+    return {
+      surfaceY: HRAFNSGORGE_POS.pondWaterY,
+      bedY: HRAFNSGORGE_POS.pondBedY,
+    };
+  },
+};
+
+/** Summary: Hrafnsgorge East Plaza Heated Geothermal Koi Pool. */
+export const HRAFN_EAST_GEOTHERMAL_KOI_POND: IKoiPond = {
+  id: 'hrafn-east-geothermal-pond',
+  centerX: HRAFNSGORGE_POS.eastPondX,
+  centerZ: HRAFNSGORGE_POS.eastPondZ,
+  patrolRadiusX: HRAFNSGORGE_POS.pondR * 0.44,
+  patrolRadiusZ: HRAFNSGORGE_POS.pondR * 0.44,
+  maxRadius: HRAFNSGORGE_POS.pondR * 0.72,
+  surfaceY: HRAFNSGORGE_POS.pondWaterY,
+  fishCount: 6,
+  columnAt: (x, z, currentY) => {
+    const d = Math.hypot(x - HRAFNSGORGE_POS.eastPondX, z - HRAFNSGORGE_POS.eastPondZ);
+    if (d > HRAFNSGORGE_POS.pondR * 0.9) return null;
+    if (currentY > HRAFNSGORGE_POS.pondWaterY + 3.0 || currentY < HRAFNSGORGE_POS.pondBedY - 1.0) {
+      return null;
+    }
+    return {
+      surfaceY: HRAFNSGORGE_POS.pondWaterY,
+      bedY: HRAFNSGORGE_POS.pondBedY,
+    };
+  },
+};
+
 /** Summary: Every enclosed koi pond. */
 export const ENCLOSED_KOI_PONDS: readonly IKoiPond[] = [
   MINE_LAGOON_POND,
   SKY_HARBOR_KOI_POND,
   ...DRAGON_SHRINE_KOI_PONDS,
   ABBEY_NYMPHAEUM_KOI_POND,
+  MIRAJ_NORTH_GARDEN_KOI_POND,
+  MIRAJ_SOUTH_GARDEN_KOI_POND,
+  MIRAJ_PARADEISOS_KOI_POND,
+  HRAFN_WEST_GEOTHERMAL_KOI_POND,
+  HRAFN_EAST_GEOTHERMAL_KOI_POND,
 ];
 
 /** Summary: Finds a pond by id, or undefined. */

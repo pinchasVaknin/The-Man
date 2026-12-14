@@ -49,6 +49,8 @@ import {
   isInsideDragonRealm,
   ASTRAL_CITADEL_POS,
   AURELIAN_ABBEY_POS,
+  QASR_MIRAJ_POS,
+  HRAFNSGORGE_POS,
 } from '../world/domain/landmarksRegistry';
 
 /**
@@ -126,6 +128,8 @@ const WORLD_MAP_LANDMARKS: readonly IWorldMapLandmarkPin[] = [
   { id: 'dragon_mirror_shrine', label: 'Dragon Mirror Gate', x: DRAGON_PORTAL_SHRINE_POS.x, z: DRAGON_PORTAL_SHRINE_POS.z, color: '#a855f7' },
   { id: 'astral_citadel', label: 'Aetherwatch Citadel & Observatory', x: ASTRAL_CITADEL_POS.x, z: ASTRAL_CITADEL_POS.z, color: '#38bdf8' },
   { id: 'aurelian_abbey', label: 'Aurelian Sea-Abbey & Nymphaeum', x: AURELIAN_ABBEY_POS.x, z: AURELIAN_ABBEY_POS.z, color: '#f59e0b' },
+  { id: 'qasr_miraj', label: 'Qasr Al-Miraj — Rose-Canyon Palace', x: QASR_MIRAJ_POS.x, z: QASR_MIRAJ_POS.z, color: '#fb7185' },
+  { id: 'hrafnsgorge', label: 'Hrafnsgorge — Obsidian Basalt Sanctuary', x: HRAFNSGORGE_POS.x, z: HRAFNSGORGE_POS.z, color: '#2dd4bf' },
 ];
 
 const UNDERGROUND_MINE_LANDMARKS: readonly IWorldMapLandmarkPin[] = [

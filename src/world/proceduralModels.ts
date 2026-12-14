@@ -51,6 +51,8 @@ import { buildDragonRealmModels } from './models/structures/dragonRealmBuilder';
 import { preloadDragonRealmModels } from './models/structures/dragonRealmAssets';
 import { buildAstralCitadelModel } from './models/structures/astralCitadelBuilder';
 import { buildAurelianAbbeyModel } from './models/structures/aurelianAbbeyBuilder';
+import { buildQasrMirajModel } from './models/structures/qasrMirajBuilder';
+import { buildHrafnsgorgeModel } from './models/structures/hrafnsgorgeBuilder';
 import { buildAtlantisCityModels } from './models/structures/atlantisCityBuilder';
 import { buildEnvironmentAtmosphereModels } from './models/structures/environmentAtmosphereModels';
 import { createArchitecturalSharedAssets } from './models/structures/architecturalHelpers';
@@ -211,6 +213,10 @@ export async function buildRealisticWorld(
   await yieldToBrowser();
   const { updateAurelianAbbey } = buildAurelianAbbeyModel(ctx);
   await yieldToBrowser();
+  const { updateQasrMiraj } = buildQasrMirajModel(ctx);
+  await yieldToBrowser();
+  const { updateHrafnsgorge } = buildHrafnsgorgeModel(ctx);
+  await yieldToBrowser();
   const { updateAtlantisCity } = buildAtlantisCityModels(ctx);
 
   await stage('sky and weather');
@@ -347,6 +353,8 @@ export async function buildRealisticWorld(
     updateDragonRealm(elapsedTime, playerX, playerState?.y ?? 2.15, playerZ);
     updateAstralCitadel(elapsedTime, playerX, playerZ, openDoorIds, playerState?.openedChestIds);
     updateAurelianAbbey(elapsedTime, playerX, playerZ, openDoorIds, playerState?.openedChestIds);
+    updateQasrMiraj(elapsedTime, playerX, playerZ, openDoorIds, playerState?.openedChestIds);
+    updateHrafnsgorge(elapsedTime, playerX, playerZ, openDoorIds, playerState?.openedChestIds);
     updateAtlantisCity(
       elapsedTime,
       playerX,
