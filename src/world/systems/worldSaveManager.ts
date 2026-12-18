@@ -58,6 +58,10 @@ import {
   importSuryavanaSanctumPuzzleState,
   resetSuryavanaSanctumPuzzles,
   type ISuryavanaPuzzleState,
+  exportSelaPetraSanctumPuzzleState,
+  importSelaPetraSanctumPuzzleState,
+  resetSelaPetraSanctumPuzzles,
+  type ISelaPetraPuzzleState,
 } from '../domain/landmarksRegistry';
 import { walkableHeightAt, walkableHeightValueAt } from './terrainAndBiomeSystem';
 import { applyGameModeToPlayerState } from './playerPhysicsSystem';
@@ -175,6 +179,8 @@ export interface IWorldSaveSnapshot {
   hrafnSanctumPuzzle?: IHrafnSanctumPuzzleState;
   /** Suryavana Solar Astrolabe puzzle state. Absent in older saves. */
   suryavanaSanctumPuzzle?: ISuryavanaPuzzleState;
+  /** Sela-Petra Hydraulic Conduit Seal puzzle state. Absent in older saves. */
+  selaPetraSanctumPuzzle?: ISelaPetraPuzzleState;
 }
 
 const STORAGE_KEY_PREFIX = 'THE_MAN_WORLD_SAVE_';
@@ -476,7 +482,8 @@ export function captureCurrentWorldSnapshot(
     abbeySanctumPuzzle: exportAbbeySanctumPuzzleState(),
     mirajSanctumPuzzle: exportMirajSanctumPuzzleState(),
     hrafnSanctumPuzzle: exportHrafnSanctumPuzzleState(),
-    suryavanaSanctumPuzzle: exportSuryavanaSanctumPuzzleState()
+    suryavanaSanctumPuzzle: exportSuryavanaSanctumPuzzleState(),
+    selaPetraSanctumPuzzle: exportSelaPetraSanctumPuzzleState()
   };
 }
 
@@ -730,6 +737,7 @@ export function applyWorldSnapshotToLiveSystems(
   importMirajSanctumPuzzleState(snapshot.mirajSanctumPuzzle);
   importHrafnSanctumPuzzleState(snapshot.hrafnSanctumPuzzle);
   importSuryavanaSanctumPuzzleState(snapshot.suryavanaSanctumPuzzle);
+  importSelaPetraSanctumPuzzleState(snapshot.selaPetraSanctumPuzzle);
 }
 
 /**
@@ -826,6 +834,7 @@ export function resetLiveWorldToFreshBaseline(
   resetMirajSanctumPuzzles();
   resetHrafnSanctumPuzzles();
   resetSuryavanaSanctumPuzzles();
+  resetSelaPetraSanctumPuzzles();
   resetAtlantisBossState();
 
   openDoorIds.clear();

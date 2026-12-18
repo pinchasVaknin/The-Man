@@ -54,7 +54,10 @@ import { buildAurelianAbbeyModel } from './models/structures/aurelianAbbeyBuilde
 import { buildQasrMirajModel } from './models/structures/qasrMirajBuilder';
 import { buildHrafnsgorgeModel } from './models/structures/hrafnsgorgeBuilder';
 import { buildSuryavanaStructure } from './models/structures/suryavanaBuilder';
+import { buildSelaPetraModel } from './models/structures/selaPetraBuilder';
 import { buildAtlantisCityModels } from './models/structures/atlantisCityBuilder';
+import { buildDesertPyramidModel } from './models/structures/desertPyramidBuilder';
+import { buildKukulkanTempleModel } from './models/structures/kukulkanTempleBuilder';
 import { buildEnvironmentAtmosphereModels } from './models/structures/environmentAtmosphereModels';
 import { createArchitecturalSharedAssets } from './models/structures/architecturalHelpers';
 import { createBirchBarkTexture } from './builders/shaderAndMaterialBuilders';
@@ -220,7 +223,13 @@ export async function buildRealisticWorld(
   await yieldToBrowser();
   const { updateSuryavana } = buildSuryavanaStructure(ctx);
   await yieldToBrowser();
+  const { updateSelaPetra } = buildSelaPetraModel(ctx);
+  await yieldToBrowser();
   const { updateAtlantisCity } = buildAtlantisCityModels(ctx);
+  await yieldToBrowser();
+  const { updateDesertPyramid } = buildDesertPyramidModel(ctx);
+  await yieldToBrowser();
+  const { updateKukulkanTemple } = buildKukulkanTempleModel(ctx);
 
   await stage('sky and weather');
   const { pollenPoints, starsMaterial, cloudMesh, updateEnvironment } =
@@ -359,6 +368,7 @@ export async function buildRealisticWorld(
     updateQasrMiraj(elapsedTime, playerX, playerZ, openDoorIds, playerState?.openedChestIds);
     updateHrafnsgorge(elapsedTime, playerX, playerZ, openDoorIds, playerState?.openedChestIds);
     updateSuryavana(elapsedTime, playerX, playerZ, openDoorIds, playerState?.openedChestIds);
+    updateSelaPetra(elapsedTime, playerX, playerZ, openDoorIds, playerState?.openedChestIds);
     updateAtlantisCity(
       elapsedTime,
       playerX,
@@ -367,6 +377,8 @@ export async function buildRealisticWorld(
       playerState?.openedChestIds,
       playerState
     );
+    updateDesertPyramid(elapsedTime, playerState?.openedChestIds);
+    updateKukulkanTemple(elapsedTime, playerState?.openedChestIds);
     updateEnvironment(
       elapsedTime,
       playerX,

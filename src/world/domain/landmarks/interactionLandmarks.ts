@@ -53,6 +53,14 @@ import {
   isMirajVaultUnlocked,
 } from './qasrMiraj/qasrMirajPuzzles';
 import { ATLANTIS_CHESTS } from './atlantis/atlantisLayout';
+import {
+  DESERT_PYRAMID_BEDS,
+  DESERT_PYRAMID_CHESTS,
+} from './desertPyramid/desertPyramidLayout';
+import {
+  KUKULKAN_BEDS,
+  KUKULKAN_CHESTS,
+} from './kukulkanTemple/kukulkanLayout';
 import { isAtlantisBossDefeated } from './atlantis/atlantisProgress';
 import {
   HRAFNSGORGE_BEDS,
@@ -76,6 +84,17 @@ import {
   findNearestSuryavanaAstrolabe,
   isSuryavanaVaultUnlocked,
 } from './suryavana/suryavanaPuzzles';
+import {
+  SELA_PETRA_BEDS,
+  SELA_PETRA_CHESTS,
+  SELA_PETRA_DOORS,
+  SELA_PETRA_LADDER,
+  type ISelaConduitSealDef,
+} from './selaPetra/selaPetraLayout';
+import {
+  findNearestSelaConduitSeal,
+  isSelaVaultUnlocked,
+} from './selaPetra/selaPetraPuzzles';
 // #endregion
 
 // ======================== CONSTANTS & TYPES ======================== \\
@@ -272,6 +291,23 @@ export function getLadderById(id: string | null | undefined): IClimbableLadderIn
       floors: [SURYAVANA_LADDER.minY, SURYAVANA_LADDER.maxY],
     };
   }
+  if (id === SELA_PETRA_LADDER.id) {
+    return {
+      id: SELA_PETRA_LADDER.id,
+      name: SELA_PETRA_LADDER.name,
+      ladderX: SELA_PETRA_LADDER.ladderX,
+      ladderZ: SELA_PETRA_LADDER.ladderZ,
+      standX: SELA_PETRA_LADDER.standX,
+      standZ: SELA_PETRA_LADDER.standZ,
+      topDismountX: SELA_PETRA_LADDER.topDismountX,
+      topDismountZ: SELA_PETRA_LADDER.topDismountZ,
+      isWest: false,
+      isSouth: true,
+      minY: SELA_PETRA_LADDER.minY,
+      maxY: SELA_PETRA_LADDER.maxY,
+      floors: [SELA_PETRA_LADDER.minY, SELA_PETRA_LADDER.maxY],
+    };
+  }
   return null;
 }
 
@@ -337,6 +373,9 @@ export function findWatchtowerLadderAt(x: number, z: number): IClimbableLadderIn
   }
   if (Math.hypot(x - SURYAVANA_LADDER.ladderX, z - SURYAVANA_LADDER.ladderZ) <= 1.8) {
     return getLadderById(SURYAVANA_LADDER.id);
+  }
+  if (Math.hypot(x - SELA_PETRA_LADDER.ladderX, z - SELA_PETRA_LADDER.ladderZ) <= 1.8) {
+    return getLadderById(SELA_PETRA_LADDER.id);
   }
   return null;
 }
@@ -484,6 +523,14 @@ export function findLookedAtWatchtowerLadder(
     const dist = Math.hypot(dx, dz);
     if (dist <= 4.5 && (dist < 0.75 || (dx * fwdX + dz * fwdZ) / dist >= 0.42)) {
       return getLadderById(SURYAVANA_LADDER.id);
+    }
+  }
+  if (y >= SELA_PETRA_LADDER.minY - 0.8 && y <= SELA_PETRA_LADDER.maxY + 1.8) {
+    const dx = SELA_PETRA_LADDER.ladderX - x;
+    const dz = SELA_PETRA_LADDER.ladderZ - z;
+    const dist = Math.hypot(dx, dz);
+    if (dist <= 4.5 && (dist < 0.75 || (dx * fwdX + dz * fwdZ) / dist >= 0.42)) {
+      return getLadderById(SELA_PETRA_LADDER.id);
     }
   }
   return null;
@@ -727,6 +774,7 @@ export const FORTRESS_DOORS: readonly IFortressDoorDef[] = [
   ...QASR_MIRAJ_DOORS,
   ...HRAFNSGORGE_DOORS,
   ...SURYAVANA_DOORS,
+  ...SELA_PETRA_DOORS,
 ] as const;
 
 /**
@@ -919,6 +967,9 @@ export const WORLD_BEDS: readonly IWorldBedDef[] = [
   ...QASR_MIRAJ_BEDS,
   ...HRAFNSGORGE_BEDS,
   ...SURYAVANA_BEDS,
+  ...SELA_PETRA_BEDS,
+  ...DESERT_PYRAMID_BEDS,
+  ...KUKULKAN_BEDS,
 ] as const;
 
 /**
@@ -1275,6 +1326,9 @@ export const WORLD_CHESTS: readonly IWorldChest[] = [
   ...ATLANTIS_CHESTS,
   ...HRAFNSGORGE_CHESTS,
   ...SURYAVANA_CHESTS,
+  ...SELA_PETRA_CHESTS,
+  ...DESERT_PYRAMID_CHESTS,
+  ...KUKULKAN_CHESTS,
 ] as const;
 
 /**
@@ -1308,6 +1362,7 @@ export function findNearestWorldChest(
     if (c.requiresMirajVault && !isMirajVaultUnlocked()) continue;
     if (c.requiresHrafnVault && !isHrafnVaultUnlocked()) continue;
     if (c.requiresSuryavanaVault && !isSuryavanaVaultUnlocked()) continue;
+    if (c.requiresSelaVault && !isSelaVaultUnlocked()) continue;
     if (c.requiresAtlantisBoss && !isAtlantisBossDefeated()) continue;
     if (Math.abs(y - c.y) > 2.25) continue;
     const maxR = hasGaze
@@ -1449,7 +1504,7 @@ export function resolveBestLookedAtInteraction(
   yaw: number,
   pitch = 0
 ): {
-  kind: 'chest' | 'bed' | 'door' | 'trap_workbench' | 'telescope' | 'sky_mechanism' | 'astral_dial' | 'abbey_carillon' | 'miraj_astrolabe' | 'hrafn_runestone' | 'suryavana_astrolabe' | 'none';
+  kind: 'chest' | 'bed' | 'door' | 'trap_workbench' | 'telescope' | 'sky_mechanism' | 'astral_dial' | 'abbey_carillon' | 'miraj_astrolabe' | 'hrafn_runestone' | 'suryavana_astrolabe' | 'sela_conduit_seal' | 'none';
   chest: IWorldChest | null;
   bed: IWorldBedDef | null;
   door: IFortressDoorDef | null;
@@ -1461,6 +1516,7 @@ export function resolveBestLookedAtInteraction(
   mirajAstrolabe: IMirajAstrolabeDef | null;
   hrafnRunestone: IHrafnRunestoneDef | null;
   suryavanaAstrolabe: ISuryavanaAstrolabeDef | null;
+  selaConduitSeal: ISelaConduitSealDef | null;
 } {
   const chest = findNearestWorldChest(x, y, z, undefined, undefined, yaw, pitch);
   const bed = findNearestBed(x, y, z, undefined, yaw, pitch);
@@ -1473,6 +1529,7 @@ export function resolveBestLookedAtInteraction(
   const mirajAstrolabe = findNearestMirajAstrolabe(x, y, z);
   const hrafnRunestone = findNearestHrafnRunestone(x, y, z);
   const suryavanaAstrolabe = findNearestSuryavanaAstrolabe(x, y, z);
+  const selaConduitSeal = findNearestSelaConduitSeal(x, y, z);
 
   const chestScore = chest
     ? computeInteractableGazeScore(x, y, z, yaw, pitch, chest.x, chest.y, chest.z, 2.8)
@@ -1512,6 +1569,10 @@ export function resolveBestLookedAtInteraction(
     ? computeInteractableGazeScore(x, y, z, yaw, pitch, suryavanaAstrolabe.x, suryavanaAstrolabe.y + 1.2, suryavanaAstrolabe.z, suryavanaAstrolabe.interactRadius)
     : -Infinity;
 
+  const selaConduitSealScore = selaConduitSeal
+    ? computeInteractableGazeScore(x, y, z, yaw, pitch, selaConduitSeal.x, selaConduitSeal.y + 1.2, selaConduitSeal.z, selaConduitSeal.interactRadius)
+    : -Infinity;
+
   let doorScore = -Infinity;
   if (door) {
     const fwdX = -Math.sin(yaw);
@@ -1538,45 +1599,49 @@ export function resolveBestLookedAtInteraction(
     abbeyCarillonScore,
     mirajAstrolabeScore,
     hrafnRunestoneScore,
-    suryavanaAstrolabeScore
+    suryavanaAstrolabeScore,
+    selaConduitSealScore
   );
   if (maxScore === -Infinity) {
-    return { kind: 'none', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null };
+    return { kind: 'none', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null, selaConduitSeal: null };
+  }
+  if (maxScore === selaConduitSealScore && selaConduitSeal) {
+    return { kind: 'sela_conduit_seal', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null, selaConduitSeal };
   }
   if (maxScore === suryavanaAstrolabeScore && suryavanaAstrolabe) {
-    return { kind: 'suryavana_astrolabe', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe };
+    return { kind: 'suryavana_astrolabe', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe, selaConduitSeal: null };
   }
   if (maxScore === hrafnRunestoneScore && hrafnRunestone) {
-    return { kind: 'hrafn_runestone', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone, suryavanaAstrolabe: null };
+    return { kind: 'hrafn_runestone', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone, suryavanaAstrolabe: null, selaConduitSeal: null };
   }
   if (maxScore === mirajAstrolabeScore && mirajAstrolabe) {
-    return { kind: 'miraj_astrolabe', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe, hrafnRunestone: null, suryavanaAstrolabe: null };
+    return { kind: 'miraj_astrolabe', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe, hrafnRunestone: null, suryavanaAstrolabe: null, selaConduitSeal: null };
   }
   if (maxScore === abbeyCarillonScore && abbeyCarillon) {
-    return { kind: 'abbey_carillon', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null };
+    return { kind: 'abbey_carillon', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null, selaConduitSeal: null };
   }
   if (maxScore === astralDialScore && astralDial) {
-    return { kind: 'astral_dial', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null };
+    return { kind: 'astral_dial', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null, selaConduitSeal: null };
   }
   if (maxScore === mechanismScore && mechanism) {
-    return { kind: 'sky_mechanism', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null };
+    return { kind: 'sky_mechanism', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null, selaConduitSeal: null };
   }
   if (maxScore === telescopeScore && telescope) {
-    return { kind: 'telescope', chest: null, bed: null, door: null, trapWorkbench: null, telescope, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null };
+    return { kind: 'telescope', chest: null, bed: null, door: null, trapWorkbench: null, telescope, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null, selaConduitSeal: null };
   }
   if (maxScore === doorScore && door) {
-    return { kind: 'door', chest: null, bed: null, door, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null };
+    return { kind: 'door', chest: null, bed: null, door, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null, selaConduitSeal: null };
   }
   if (maxScore === trapWorkbenchScore && trapWorkbench) {
-    return { kind: 'trap_workbench', chest: null, bed: null, door: null, trapWorkbench, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null };
+    return { kind: 'trap_workbench', chest: null, bed: null, door: null, trapWorkbench, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null, selaConduitSeal: null };
   }
   if (maxScore === chestScore && chest) {
-    return { kind: 'chest', chest, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null };
+    return { kind: 'chest', chest, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null, selaConduitSeal: null };
   }
   if (bed) {
-    return { kind: 'bed', chest: null, bed, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null };
+    return { kind: 'bed', chest: null, bed, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null, selaConduitSeal: null };
   }
-  return { kind: 'none', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null };
+  return { kind: 'none', chest: null, bed: null, door: null, trapWorkbench: null, telescope: null, mechanism: null, astralDial: null, abbeyCarillon: null, mirajAstrolabe: null, hrafnRunestone: null, suryavanaAstrolabe: null, selaConduitSeal: null };
 }
 // #endregion
 

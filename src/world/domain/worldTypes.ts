@@ -195,6 +195,8 @@ export interface IWorldChest {
   readonly requiresHrafnVault?: boolean;
   /** When set, the chest cannot be opened until the Suryavana Garbhagriha Solar Vault is unlocked. */
   readonly requiresSuryavanaVault?: boolean;
+  /** When set, the chest cannot be opened until the Sela-Petra Al-Khazneh Betyl Vault is unlocked. */
+  readonly requiresSelaVault?: boolean;
   /** When set, the chest cannot be opened until the Atlantis Arena Boss is defeated. */
   readonly requiresAtlantisBoss?: boolean;
 }

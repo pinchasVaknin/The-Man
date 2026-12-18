@@ -14,7 +14,6 @@ import {
   RUINED_ATLANTIS_POS,
   SAILABLE_SHIP_INITIAL_POS,
   NORDIC_FROST_SHRINE_POS,
-  DESERT_PYRAMID_SANCTUARY_POS,
   SMUGGLER_ISLAND_POS,
   VIEW_DISTANCE,
   isWithinViewDistance,
@@ -1525,86 +1524,7 @@ export function buildAtlantisAndShipModels(ctx: IWorldModelBuildContext): IAtlan
     radius: 56.0,
   });
 
-  // ============================================================================
-  // 5. ANCIENT PHARAOH STEPPED SUN PYRAMID, TWIN OBELISKS & SPHINX (-475, 295)
-  // ============================================================================
-  const desertPyramidGroup = new THREE.Group();
-  const pyX = DESERT_PYRAMID_SANCTUARY_POS.x;
-  const pyZ = DESERT_PYRAMID_SANCTUARY_POS.z;
-  const pyBaseY = DESERT_PYRAMID_SANCTUARY_POS.baseY;
-
-  // 5 Stepped Sandstone Tiers rising from halfBase = 22.0m to topHalf = 5.5m (each tier 2.8m high)
-  for (let tier = 0; tier < 5; tier++) {
-    const tierHalf = DESERT_PYRAMID_SANCTUARY_POS.halfBase - tier * 3.3;
-    const tierGeo = new THREE.BoxGeometry(tierHalf * 2, 2.8, tierHalf * 2);
-    disposableGeometries.push(tierGeo);
-    const tierMesh = new THREE.Mesh(
-      tierGeo,
-      tier === 4 ? orichalcumGoldMat : goldenSandstoneMat
-    );
-    tierMesh.position.set(pyX, pyBaseY + tier * 2.8 + 1.4, pyZ);
-    desertPyramidGroup.add(tierMesh);
-  }
-
-  // Walkable Eastern Ceremonial Staircase Ramp (dx: +5.5..+26.0, width 7.2m)
-  const rampLen = Math.hypot(20.5, 14.0);
-  const rampPitch = Math.atan2(14.0, 20.5);
-  const pyramidRampGeo = new THREE.BoxGeometry(rampLen, 0.9, DESERT_PYRAMID_SANCTUARY_POS.rampHalfWidthZ * 2);
-  const obeliskShaftGeo = new THREE.CylinderGeometry(0.65, 1.25, 13.5, 4);
-  obeliskShaftGeo.rotateY(Math.PI / 4);
-  const obeliskCapGeo = new THREE.ConeGeometry(0.92, 1.85, 4);
-  obeliskCapGeo.rotateY(Math.PI / 4);
-  const sunDiscGeo = new THREE.TorusGeometry(1.85, 0.32, 10, 24);
-  const sphinxBodyGeo = new THREE.BoxGeometry(7.6, 3.4, 3.2);
-  const sphinxHeadGeo = new THREE.BoxGeometry(2.4, 2.6, 2.6);
-  disposableGeometries.push(
-    pyramidRampGeo,
-    obeliskShaftGeo,
-    obeliskCapGeo,
-    sunDiscGeo,
-    sphinxBodyGeo,
-    sphinxHeadGeo
-  );
-
-  const pyramidRampMesh = new THREE.Mesh(pyramidRampGeo, goldenSandstoneMat);
-  pyramidRampMesh.position.set(pyX + 15.75, pyBaseY + 7.0 - 0.35, pyZ);
-  pyramidRampMesh.rotation.z = rampPitch;
-  desertPyramidGroup.add(pyramidRampMesh);
-
-  // Summit Golden Sun-Disc Altar at topY (16.35m)
-  const pyramidSunDisc = new THREE.Mesh(sunDiscGeo, orichalcumGoldMat);
-  pyramidSunDisc.position.set(pyX, DESERT_PYRAMID_SANCTUARY_POS.topY + 2.5, pyZ);
-  pyramidSunDisc.rotation.y = Math.PI / 2;
-  const sunCoreGem = new THREE.Mesh(sternLampSphereGeo, warmLanternMat);
-  sunCoreGem.scale.setScalar(2.4);
-  sunCoreGem.position.set(pyX, DESERT_PYRAMID_SANCTUARY_POS.topY + 2.5, pyZ);
-  desertPyramidGroup.add(pyramidSunDisc, sunCoreGem);
-
-  // Twin Hieroglyphic Obelisks flanking the Ceremonial Staircase Foot (x = pyX + 28, z = pyZ ± 10.5)
-  for (const sideZ of [-10.5, 10.5]) {
-    const obShaft = new THREE.Mesh(obeliskShaftGeo, goldenSandstoneMat);
-    obShaft.position.set(pyX + 28.0, pyBaseY + 6.75, pyZ + sideZ);
-    const obCap = new THREE.Mesh(obeliskCapGeo, orichalcumGoldMat);
-    obCap.position.set(pyX + 28.0, pyBaseY + 14.4, pyZ + sideZ);
-    desertPyramidGroup.add(obShaft, obCap);
-  }
-
-  // Guardian Desert Sphinx Statue at (sphinxX: -436, sphinxZ - 14.0) facing East (+X)
-  const spX = DESERT_PYRAMID_SANCTUARY_POS.sphinxX;
-  const spZ = DESERT_PYRAMID_SANCTUARY_POS.sphinxZ - 14.0;
-  const sphinxBody = new THREE.Mesh(sphinxBodyGeo, goldenSandstoneMat);
-  sphinxBody.position.set(spX, pyBaseY + 1.7, spZ);
-  const sphinxHead = new THREE.Mesh(sphinxHeadGeo, orichalcumGoldMat);
-  sphinxHead.position.set(spX + 2.6, pyBaseY + 4.4, spZ);
-  desertPyramidGroup.add(sphinxBody, sphinxHead);
-
-  scene.add(desertPyramidGroup);
-  distanceCulledObjects.push({
-    obj: desertPyramidGroup,
-    cx: pyX,
-    cz: pyZ,
-    radius: 58.0,
-  });
+  // (Desert Pyramid & Grand Bazaar rebuilt in dedicated desertPyramidBuilder.ts)
 
   // ============================================================================
   // 6. MID-OCEAN CORSAIR SMUGGLER COVE & BEACON WATCHTOWER ISLAND (540, 185)
@@ -1737,9 +1657,6 @@ export function buildAtlantisAndShipModels(ctx: IWorldModelBuildContext): IAtlan
           mesh.scale.set(pulse, 1.0, pulse);
         }
       }
-    }
-    if (desertPyramidGroup.visible) {
-      pyramidSunDisc.rotation.y = elapsedTime * 0.75;
     }
   };
 

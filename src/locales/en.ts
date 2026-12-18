@@ -680,7 +680,9 @@ export const en = {
     "suryavana_torana_gate_door": "Suraj Torana Sun-Gate",
     "suryavana_mahal_south_door": "Hawa Mahal South Lattice Portal",
     "suryavana_mahal_west_door": "Hawa Mahal Observatory Portal",
-    "suryavana_vault_ante_door": "Garbhagriha Solar Vault Antechamber"
+    "suryavana_vault_ante_door": "Garbhagriha Solar Vault Antechamber",
+    "sela_treasury_door": "Al-Khazneh Treasury Bronze Gate",
+    "sela_monastery_door": "Ad Deir Cliff Monastery Portal"
   },
   "weather": {
     "clear_clouds": "Clear Sky",
@@ -737,6 +739,10 @@ export const en = {
     "market_mine_weapons": "Dwarven Armory Stall — Hammer, Axe, Shield & Helmet (Armorer Gimli)",
     "market_mine_gems": "Dwarven Bullion & Gems Stall — Gold, Diamonds & Gems (Jeweler Bombur)",
     "market_mine_tools": "Dwarven Mining Tools Stall — Pickaxes & Excavation Gear (Engineer Dain)",
+    "market_pyramid_weapons": "Sun-Forge Armory Stall — Blades, Bows & Elemental Arrows (Merchant Khenti)",
+    "market_pyramid_relics": "Scarab Gems & Bullion Stall — Gold, Diamonds & Relics (Jeweler Neferu)",
+    "market_pyramid_outfitter": "Caravan Silks & Gear Stall — Cloaks, Armor & Hides (Tailor Meret)",
+    "market_pyramid_provisions": "Nile Spices & Provisions Stall — Food, Timber & Traps (Merchant Amun)",
     "horse_royal": "Chestnut Horse",
     "horse_hunter": "Black Horse (Hunter's Stable)",
     "horse_farm": "White Horse (Wheat Farm)",
@@ -764,7 +770,12 @@ export const en = {
     "hrafn_spire_deck": "Raven Bell-Spire Watchtower",
     "hrafn_telescope_vista": "Aetherwatch & Northwest Highlands",
     "suryavana_minaret_deck": "Nakshatra Minaret Observatory Deck",
-    "suryavana_telescope_vista": "Chand-Baori Stepwell & Sun-Mesa Desert"
+    "suryavana_telescope_vista": "Chand-Baori Stepwell & Sun-Mesa Desert",
+    "sela_obelisk_deck": "Obelisk Cliff-Rim Watchtower",
+    "sela_telescope_vista": "Rose-Siq Canyon & Western Mesa",
+    "market_kukulkan_armory": "Jaguar Armory & Feather-Blade Bazaar — Swords & Bows (Master Itzam)",
+    "market_kukulkan_jade": "Mount Meru Jade & Relic Lapidary — Gems & Stone (Master Suryavar)",
+    "market_kukulkan_spices": "Cenote Canopy Kitchen & Caravan Provisions — Food & Gear (Merchant Citlali)"
   },
   "interactions": {
     "equipped_label": "[Equipped]",
@@ -1166,6 +1177,11 @@ export const en = {
     "suryavana_astrolabe_sundial": "Align Samrat Yantra Zenith Astrolabe",
     "suryavana_astrolabe_turned": "Solar Astrolabe aligned to dial notch {notch}/3",
     "suryavana_vault_unlocked": "All three Solar Astrolabes blaze — the Garbhagriha Sun-Seal Gate sinks into the stone!",
+    "sela_seal_siq": "Attune Siq Sanctuary Conduit Seal",
+    "sela_seal_spring": "Attune Ain Musa Spring Conduit Seal",
+    "sela_seal_deir": "Attune Ad Deir Terrace Conduit Seal",
+    "sela_seal_turned": "Hydraulic Conduit Seal aligned to channel {notch}/3",
+    "sela_vault_unlocked": "All three Hydraulic Conduits align — the Betyl Monolith Gate inside Al-Khazneh slides open!",
     "toggle_on": "On (F3)",
     "toggle_off": "Off (F3)"
   },
@@ -1240,7 +1256,11 @@ export const en = {
     "abbey_scriptorium": "Abbey Archivist's Bed",
     "miraj_diwan": "Diwan Silk Scholar's Divan",
     "hrafn_skaldhall": "Skaldhall Chieftain Fur Bed",
-    "suryavana_mahal": "Hawa Mahal Saffron Silk Divan"
+    "suryavana_mahal": "Hawa Mahal Saffron Silk Divan",
+    "sela_triclinium": "Triclinium Nabataean Silk Divan",
+    "pyramid_royal": "Pharaoh's Sanctuary Carved Divan",
+    "kukulkan_priest": "Jade-King Sanctum Sacred Hammock Bed",
+    "kukulkan_warrior": "Jaguar Warrior Pavilion Cedar Cot"
   },
   "lab": {
     "categories": {

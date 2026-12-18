@@ -771,5 +771,109 @@ export {
 } from './landmarks/suryavana/suryavanaSurface';
 // #endregion
 
+// ======================== SELA-PETRA — ROSE-SIQ CANYON & AL-KHAZNEH TREASURY ======================== \\
+// #region Sela-Petra
+export {
+  SELA_PETRA_POS,
+  SELA_SIQ_SEGMENTS,
+  SELA_APPROACH_WAYPOINTS,
+  SELA_TRAIL_CAIRNS,
+  SELA_PETRA_DOORS,
+  SELA_PETRA_LADDER,
+  SELA_CONDUIT_SEALS,
+  SELA_SUMMIT_TELESCOPE,
+  SELA_PETRA_BEDS,
+  SELA_PETRA_CHESTS,
+  SELA_ARCHERY_TARGETS,
+  SELA_PETRA_STATUES,
+  SELA_PETRA_TREES,
+  SELA_LANTERN_PYLONS,
+  type ISelaSiqSegment,
+  type ISelaConduitSealDef,
+  type ISelaStatueSpot,
+} from './landmarks/selaPetra/selaPetraLayout';
+export {
+  SELA_PETRA_SOLID_BOXES,
+  SELA_VAULT_GATE_BOX,
+} from './landmarks/selaPetra/selaPetraColliders';
+export {
+  SELA_SEAL_NOTCHES,
+  SELA_SEAL_SOLUTION,
+  createInitialSelaPetraPuzzleState,
+  getSelaPetraSanctumPuzzleState,
+  resetSelaPetraSanctumPuzzles,
+  isSelaVaultUnlocked,
+  exportSelaPetraSanctumPuzzleState,
+  importSelaPetraSanctumPuzzleState,
+  findNearestSelaConduitSeal,
+  activateSelaConduitSeal,
+  closedSelaVaultGates,
+  type ISelaPetraPuzzleState,
+  type ISelaSealActivationResult,
+} from './landmarks/selaPetra/selaPetraPuzzles';
+export {
+  selaPetraTrailInfoAt,
+  selaSiqCorridorDistAt,
+  selaPetraTerrainHeightAt,
+  selaPetraWaterSurfaceAt,
+  selaPetraWalkableHeightAt,
+  selaPetraRoofHeightAt,
+  isInsideSelaPetraNoSnowZone,
+  selaPetraMinimapColorAt,
+} from './landmarks/selaPetra/selaPetraSurface';
+// #endregion
+
+// ======================== GRAND DESERT PYRAMID & CARAVAN BAZAAR ======================== \\
+// #region Grand Desert Pyramid
+export {
+  DESERT_PYRAMID_MERCHANT_STALLS,
+  DESERT_PYRAMID_BEDS,
+  DESERT_PYRAMID_CHESTS,
+  DESERT_PYRAMID_PALMS,
+  type IPyramidBazaarStallDef,
+} from './landmarks/desertPyramid/desertPyramidLayout';
+export { DESERT_PYRAMID_SOLID_BOXES } from './landmarks/desertPyramid/desertPyramidColliders';
+export {
+  isInsideDesertPyramidInterior,
+  isInsideDesertPyramidCompound,
+  desertPyramidGalleryRampHeightAt,
+  desertPyramidBridgeHeightAt,
+  desertPyramidTerrainHeightAt,
+  desertPyramidWaterSurfaceAt,
+  desertPyramidCeilingAt,
+  desertPyramidWalkableHeightAt,
+  desertPyramidMinimapColorAt,
+  type DesertPyramidWalkSurface,
+} from './landmarks/desertPyramid/desertPyramidSurface';
+// #endregion
+
+// ======================== KUKULKAN-ANGKOR JUNGLE TEMPLE CITADEL ======================== \\
+// #region Kukulkan-Angkor Jungle Temple Citadel
+export {
+  KUKULKAN_TEMPLE_POS,
+  KUKULKAN_APPROACH_WAYPOINTS,
+  KUKULKAN_MERCHANT_STALLS,
+  KUKULKAN_BEDS,
+  KUKULKAN_CHESTS,
+  KUKULKAN_JUNGLE_PALMS,
+  type IKukulkanWaypoint,
+  type IKukulkanBazaarStallDef,
+} from './landmarks/kukulkanTemple/kukulkanLayout';
+export { KUKULKAN_TEMPLE_SOLID_BOXES } from './landmarks/kukulkanTemple/kukulkanColliders';
+export {
+  kukulkanJungleFactorAt,
+  kukulkanTrailInfoAt,
+  isInsideKukulkanCompound,
+  isInsideKukulkanInnerSanctum,
+  kukulkanTerrainHeightAt,
+  kukulkanWaterSurfaceAt,
+  kukulkanCeilingAt,
+  kukulkanWalkableHeightAt,
+  kukulkanHeightAt,
+  kukulkanMinimapColorAt,
+  type KukulkanWalkSurface,
+} from './landmarks/kukulkanTemple/kukulkanSurface';
+// #endregion
+
 
 

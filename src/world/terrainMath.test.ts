@@ -2378,26 +2378,23 @@ test('expandedRegionalLandmarksAndSmartWildlifeAI_WhenEvaluated_ShouldVerifyNord
     `Expected rapid stamina regeneration in Nordic Geothermal Hot Spring (>40 after 0.5s from 20), got ${bather.stamina}`
   );
 
-  // 2) Ancient Pharaoh Stepped Sun Pyramid & Walkable Eastern Ceremonial Ramp at (-475, 295)
-  const pyTop = walkableHeightAt(DESERT_PYRAMID_SANCTUARY_POS.x, DESERT_PYRAMID_SANCTUARY_POS.z);
-  assert.equal(pyTop.surface, 'bridge');
-  assert.ok(Math.abs(pyTop.height - DESERT_PYRAMID_SANCTUARY_POS.topY) < 0.05);
+  // 2) Grand Desert Pyramid, Interior Arched Nile Bridge, Grand Gallery Ramp & Caravan Bazaar at (-475, 295)
+  const pyBridge = walkableHeightAt(DESERT_PYRAMID_SANCTUARY_POS.x, DESERT_PYRAMID_SANCTUARY_POS.z);
+  assert.equal(pyBridge.surface, 'bridge');
+  assert.ok(Math.abs(pyBridge.height - DESERT_PYRAMID_SANCTUARY_POS.bridgeDeckY) < 0.05);
 
-  const rampMidY = desertPyramidHeightAt(
-    DESERT_PYRAMID_SANCTUARY_POS.x + 15.75,
-    DESERT_PYRAMID_SANCTUARY_POS.z
+  const galleryMidY = desertPyramidHeightAt(-472.0, 278.25, 6.0);
+  assert.ok(
+    galleryMidY !== null && Math.abs(galleryMidY - 6.05) < 0.15,
+    `Expected North Grand Gallery stair ramp midpoint around 6.05m, got ${galleryMidY}`
   );
   assert.ok(
-    rampMidY !== null && Math.abs(rampMidY - 9.35) < 0.15,
-    `Expected ceremonial stair ramp midpoint around 9.35m, got ${rampMidY}`
-  );
-  assert.ok(
-    trailFactorAt(DESERT_PYRAMID_SANCTUARY_POS.rampMaxX + 4.0, DESERT_PYRAMID_SANCTUARY_POS.z) > 0.75,
-    'Expected desert caravan trail to connect directly to the Sun Pyramid eastern plaza'
+    trailFactorAt(DESERT_PYRAMID_SANCTUARY_POS.eastTrailJoinX, DESERT_PYRAMID_SANCTUARY_POS.z) > 0.75,
+    'Expected desert caravan trail to connect directly to the Grand Pyramid Bazaar eastern plaza'
   );
   assert.deepEqual(
     sampleMinimapColorAt(DESERT_PYRAMID_SANCTUARY_POS.x, DESERT_PYRAMID_SANCTUARY_POS.z),
-    [252, 216, 62]
+    [252, 214, 64]
   );
 
   // 3) Mid-Ocean Corsair Smuggler Cove & Sea Watchtower Island at (540, 185)

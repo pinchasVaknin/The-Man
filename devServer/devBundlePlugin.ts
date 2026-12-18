@@ -49,7 +49,7 @@ export function devBundlePlugin(projectRoot: string): Plugin {
         platform: 'browser',
         target: 'es2022',
         jsx: 'automatic',
-        sourcemap: 'inline',
+        sourcemap: false,
         write: false,
         outdir: virtualOutDir,
         publicPath: DEV_BUNDLE_PREFIX,

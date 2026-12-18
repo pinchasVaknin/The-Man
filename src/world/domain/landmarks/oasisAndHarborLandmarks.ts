@@ -6,6 +6,8 @@
 // ============================================================================
 
 import { t } from '../../../locales';
+import { DESERT_PYRAMID_MERCHANT_STALLS } from './desertPyramid/desertPyramidLayout';
+import { KUKULKAN_MERCHANT_STALLS } from './kukulkanTemple/kukulkanLayout';
 
 // ======================== SOUTHWEST OASIS ======================== \\
 // #region Southwest Oasis
@@ -468,6 +470,8 @@ export const MARKET_STALL_LOCATIONS = [
     radius: 4.5,
     allowedItemIds: [] as readonly InventoryItemId[],
   },
+  ...DESERT_PYRAMID_MERCHANT_STALLS,
+  ...KUKULKAN_MERCHANT_STALLS,
 ] as const;
 
 /**

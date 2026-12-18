@@ -27,6 +27,7 @@ import {
   PLAYABLE_RADIUS,
   toSurfaceShrineLocal,
   fbm2D,
+  kukulkanJungleFactorAt,
 } from '../../terrainMath';
 import {
   volcanicBadlandsFactorAt,
@@ -333,6 +334,7 @@ export function buildTerrainAndWaterModel(ctx: IWorldModelBuildContext): ITerrai
   const cSwampPeatMud = new THREE.Color(0x2d271c);
   const cSwampMoss = new THREE.Color(0x334d24);
   const cSwampBogBed = new THREE.Color(0x1c2b1e);
+  const cJungleFloor = new THREE.Color(0x265e22);
   const tmpColor = new THREE.Color();
   const tmpDesertColor = new THREE.Color();
 
@@ -417,6 +419,11 @@ export function buildTerrainAndWaterModel(ctx: IWorldModelBuildContext): ITerrai
         if (tundraFactor > 0.04) {
           tmpColor.lerp(cPeak, tundraFactor * 0.55);
           tmpColor.lerp(cSnow, Math.max(0, tundraFactor - 0.35) * 0.48);
+        }
+        // Deep Emerald Rainforest halo around the Kukulkan-Angkor Sanctuary
+        const jungleF = kukulkanJungleFactorAt(wx, wz);
+        if (jungleF > 0.02) {
+          tmpColor.lerp(cJungleFloor, Math.min(0.92, jungleF * 0.94));
         }
       }
 

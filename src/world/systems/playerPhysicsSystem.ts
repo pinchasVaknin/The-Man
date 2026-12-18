@@ -55,6 +55,9 @@ import {
   VOLCANO_SANCTUM_POS,
   NORDIC_FROST_SHRINE_POS,
   DESERT_PYRAMID_SANCTUARY_POS,
+  desertPyramidCeilingAt,
+  KUKULKAN_TEMPLE_POS,
+  kukulkanCeilingAt,
   ASTRAL_CITADEL_POS,
   closedAstralVaultGates,
   AURELIAN_ABBEY_POS,
@@ -68,6 +71,8 @@ import {
   closedHrafnVaultGates,
   SURYAVANA_POS,
   closedSuryavanaVaultGates,
+  SELA_PETRA_POS,
+  closedSelaVaultGates,
   getLadderById,
   findWatchtowerLadderAt,
   findLookedAtWatchtowerLadder,
@@ -2024,6 +2029,22 @@ export function stepPlayerPhysics(
     }
   }
 
+  // Sela-Petra Betyl Monolith Gate: blocks until the 3 Hydraulic Conduit Seals align to [1, 3, 2].
+  if (Math.hypot(nextX - SELA_PETRA_POS.x, nextZ - SELA_PETRA_POS.z) <= SELA_PETRA_POS.zoneRadius) {
+    const selaGates = closedSelaVaultGates();
+    for (let i = 0; i < selaGates.length; i++) {
+      const gate = selaGates[i];
+      if ((gate.maxY !== undefined && state.y >= gate.maxY) || (gate.minY !== undefined && state.y + 1.6 < gate.minY)) {
+        continue;
+      }
+      const resolved = resolveHorizontalBoxCollision(nextX, nextZ, playerRadius, gate);
+      if (resolved.collided) {
+        nextX = resolved.x;
+        nextZ = resolved.z;
+      }
+    }
+  }
+
   const inStaircaseOrLandingCorridor = isChineseFortressWalkableZone(nextX, nextZ);
   const alreadyOnUpperCitadel = state.y >= CHINESE_FORTRESS_POS.summitHeight - 1.5;
 
@@ -2262,6 +2283,17 @@ export function stepPlayerPhysics(
         state.y = domeCeilY - 1.85;
         if (state.vy > 0) state.vy = 0;
       }
+    } else {
+      const pyramidCeilY = desertPyramidCeilingAt(state.x, state.z, prevWalkY);
+      if (pyramidCeilY !== null && state.y > pyramidCeilY - 1.85) {
+        state.y = pyramidCeilY - 1.85;
+        if (state.vy > 0) state.vy = 0;
+      }
+      const kukulkanCeilY = kukulkanCeilingAt(state.x, state.z, prevWalkY);
+      if (kukulkanCeilY !== null && state.y > kukulkanCeilY - 1.85) {
+        state.y = kukulkanCeilY - 1.85;
+        if (state.vy > 0) state.vy = 0;
+      }
     }
 
     if (state.y <= effectiveFloorY || (wasGrounded && prevVy <= 0 && state.y - effectiveFloorY <= 0.85)) {
@@ -2425,10 +2457,28 @@ export function stepPlayerPhysics(
       Math.hypot(state.x - NORDIC_FROST_SHRINE_POS.x, state.z - NORDIC_FROST_SHRINE_POS.z) <=
         NORDIC_FROST_SHRINE_POS.poolRadius + 2.5 &&
       state.y >= NORDIC_FROST_SHRINE_POS.poolFloorY - 1.5;
-    const onSunPyramidAltar =
+    const inPyramidSanctuary =
+      state.x >= DESERT_PYRAMID_SANCTUARY_POS.daisMinX &&
+      state.x <= DESERT_PYRAMID_SANCTUARY_POS.daisMaxX &&
+      state.z >= DESERT_PYRAMID_SANCTUARY_POS.daisMinZ &&
+      state.z <= DESERT_PYRAMID_SANCTUARY_POS.daisMaxZ &&
+      state.y >= DESERT_PYRAMID_SANCTUARY_POS.daisY - 0.5;
+    const onSunPyramidSummit =
       Math.hypot(state.x - DESERT_PYRAMID_SANCTUARY_POS.x, state.z - DESERT_PYRAMID_SANCTUARY_POS.z) <=
-        6.5 && state.y >= DESERT_PYRAMID_SANCTUARY_POS.topY - 0.5;
-    const sanctuaryBonusRegen = inNordicHotSpring || onSunPyramidAltar ? 28.0 : 0.0;
+        6.5 && state.y >= DESERT_PYRAMID_SANCTUARY_POS.apexCapBaseY - 0.5;
+    const inKukulkanCenoteOrDais =
+      (Math.hypot(state.x - KUKULKAN_TEMPLE_POS.cenoteX, state.z - KUKULKAN_TEMPLE_POS.cenoteZ) <=
+        KUKULKAN_TEMPLE_POS.cenoteRadius + 2.0 &&
+        state.y >= KUKULKAN_TEMPLE_POS.cenoteBedY - 0.5) ||
+      (state.x >= KUKULKAN_TEMPLE_POS.daisMinX - 1.5 &&
+        state.x <= KUKULKAN_TEMPLE_POS.daisMaxX + 1.5 &&
+        state.z >= KUKULKAN_TEMPLE_POS.daisMinZ - 1.5 &&
+        state.z <= KUKULKAN_TEMPLE_POS.daisMaxZ + 1.5 &&
+        state.y <= KUKULKAN_TEMPLE_POS.hallCeilingY);
+    const sanctuaryBonusRegen =
+      inNordicHotSpring || inPyramidSanctuary || onSunPyramidSummit || inKukulkanCenoteOrDais
+        ? 28.0
+        : 0.0;
     const regenRate =
       (!isMountedOnHorse && input.sprint && !state.staminaExhausted ? 3.5 : 16.0) +
       sanctuaryBonusRegen;

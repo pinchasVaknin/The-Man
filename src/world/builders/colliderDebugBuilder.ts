@@ -37,6 +37,9 @@ import {
   SURYAVANA_POS,
   SURYAVANA_VAULT_GATE_BOX,
   isSuryavanaVaultUnlocked,
+  SELA_PETRA_POS,
+  SELA_VAULT_GATE_BOX,
+  isSelaVaultUnlocked,
   getObstacleColliderMetrics,
   groundHeightAt,
 } from '../terrainMath';
@@ -251,6 +254,23 @@ export function buildColliderDebugWireframes(
   );
   suryavanaVaultGateMesh.scale.set(suryavanaVaultW, suryavanaVaultH, suryavanaVaultD);
   group.add(suryavanaVaultGateMesh);
+
+  // 2g. Sela-Petra dynamic Betyl Vault Gate (Cyan while locked)
+  const selaVaultW = Math.max(0.12, SELA_VAULT_GATE_BOX.maxX - SELA_VAULT_GATE_BOX.minX);
+  const selaVaultH = Math.max(
+    0.2,
+    (SELA_VAULT_GATE_BOX.maxY ?? SELA_PETRA_POS.vaultRoofY - 1.0) -
+      (SELA_VAULT_GATE_BOX.minY ?? SELA_PETRA_POS.vaultFloorY)
+  );
+  const selaVaultD = Math.max(0.12, SELA_VAULT_GATE_BOX.maxZ - SELA_VAULT_GATE_BOX.minZ);
+  const selaVaultGateMesh = new THREE.Mesh(unitBoxGeo, doorWireMat);
+  selaVaultGateMesh.position.set(
+    (SELA_VAULT_GATE_BOX.minX + SELA_VAULT_GATE_BOX.maxX) * 0.5,
+    (SELA_VAULT_GATE_BOX.minY ?? SELA_PETRA_POS.vaultFloorY) + selaVaultH * 0.5,
+    (SELA_VAULT_GATE_BOX.minZ + SELA_VAULT_GATE_BOX.maxZ) * 0.5
+  );
+  selaVaultGateMesh.scale.set(selaVaultW, selaVaultH, selaVaultD);
+  group.add(selaVaultGateMesh);
 
   // 3. HILL_WATCHTOWERS walls: the same local walls the physics blocks on (lower deck, and upper deck)
   for (const tw of HILL_WATCHTOWERS) {
@@ -469,6 +489,7 @@ export function buildColliderDebugWireframes(
     mirajVaultGateMesh.visible = !isMirajVaultUnlocked();
     hrafnVaultGateMesh.visible = !isHrafnVaultUnlocked();
     suryavanaVaultGateMesh.visible = !isSuryavanaVaultUnlocked();
+    selaVaultGateMesh.visible = !isSelaVaultUnlocked();
     const activeShip = getActiveSailableShip();
     sailableShipDebugGroup.visible = activeShip.spawned;
     if (activeShip.spawned) {
@@ -699,6 +720,39 @@ export function buildColliderDebugWireframes(
     sunMesh.position.set((P.sundialTopX + P.sundialStartX) * 0.5, (P.plazaY + P.sundialSummitY) * 0.5, P.z);
     sunMesh.rotation.z = Math.atan2(P.plazaY - P.sundialSummitY, P.sundialStartX - P.sundialTopX);
     group.add(sunMesh);
+  }
+
+  // Sela-Petra Al-Khazneh Stylobate Steps & North Cliff Switchback Stairs
+  {
+    const P = SELA_PETRA_POS;
+    const styLen = Math.hypot(P.stylobateStartX - P.stylobateEndX, P.hallFloorY - P.plazaY);
+    const styGeo = new THREE.BoxGeometry(styLen, 0.14, P.stylobateMaxZ - P.stylobateMinZ);
+    disposableGeometries.push(styGeo);
+    const styMesh = new THREE.Mesh(styGeo, walkableRampWireMat);
+    styMesh.position.set((P.stylobateEndX + P.stylobateStartX) * 0.5, (P.plazaY + P.hallFloorY) * 0.5, (P.stylobateMinZ + P.stylobateMaxZ) * 0.5);
+    styMesh.rotation.z = Math.atan2(P.plazaY - P.hallFloorY, P.stylobateStartX - P.stylobateEndX);
+    group.add(styMesh);
+
+    addSlopeRampWireframe(
+      P.stair1MinX,
+      P.stair1MaxX,
+      P.stair1TopZ,
+      P.stair1FootZ,
+      P.midLandingY,
+      P.plazaY
+    );
+
+    const stair2Len = Math.hypot(P.stair2StartX - P.stair2EndX, P.deirY - P.midLandingY);
+    const stair2Geo = new THREE.BoxGeometry(stair2Len, 0.14, P.stair2MaxZ - P.stair2MinZ);
+    disposableGeometries.push(stair2Geo);
+    const stair2Mesh = new THREE.Mesh(stair2Geo, walkableRampWireMat);
+    stair2Mesh.position.set(
+      (P.stair2EndX + P.stair2StartX) * 0.5,
+      (P.midLandingY + P.deirY) * 0.5,
+      (P.stair2MinZ + P.stair2MaxZ) * 0.5
+    );
+    stair2Mesh.rotation.z = Math.atan2(P.midLandingY - P.deirY, P.stair2StartX - P.stair2EndX);
+    group.add(stair2Mesh);
   }
 
   scene.add(group);

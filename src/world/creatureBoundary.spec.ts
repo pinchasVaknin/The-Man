@@ -34,6 +34,8 @@ const PROCEDURAL_ALLOWED: Readonly<Record<string, string>> = {
   'world/models/structures/harborModels.ts#npcGroup': 'harbor merchant, bound to a market stall (trade interaction)',
   'world/models/structures/harborModels.ts#swNpcGroup': 'south-west harbor merchant, bound to a market stall (trade interaction)',
   'world/models/structures/skyHarborDockBuilder.ts#merchantNpc': 'sky harbor merchant, bound to the market-sky-hoverbike stall',
+  'world/models/structures/desertPyramidBuilder.ts#merchantNpcGroup': 'desert pyramid bazaar merchants, bound to MARKET_STALL_LOCATIONS',
+  'world/models/structures/kukulkanTempleBuilder.ts#merchantNpcGroup': 'kukulkan jungle bazaar merchants, bound to MARKET_STALL_LOCATIONS',
   'world/models/structures/placedTrapModels.ts#doveGroup': 'caught critter shown inside a trap (the trap system owns its state and loot)',
   'world/models/structures/placedTrapModels.ts#fish': 'caught fish shown inside a trap (the trap system owns its state and loot)',
 };

@@ -125,6 +125,24 @@ import {
   suryavanaWalkableHeightAt,
   suryavanaRoofHeightAt,
   suryavanaMinimapColorAt,
+  selaPetraTrailInfoAt,
+  selaPetraTerrainHeightAt,
+  selaPetraWaterSurfaceAt,
+  selaPetraWalkableHeightAt,
+  selaPetraRoofHeightAt,
+  isInsideSelaPetraNoSnowZone,
+  selaPetraMinimapColorAt,
+  desertPyramidTerrainHeightAt,
+  desertPyramidWaterSurfaceAt,
+  desertPyramidWalkableHeightAt,
+  desertPyramidMinimapColorAt,
+  kukulkanJungleFactorAt,
+  kukulkanTrailInfoAt,
+  kukulkanTerrainHeightAt,
+  kukulkanWaterSurfaceAt,
+  kukulkanCeilingAt,
+  kukulkanWalkableHeightAt,
+  kukulkanMinimapColorAt,
 } from '../domain/landmarksRegistry';
 import {
   southernMineCeilingHeightAt,
@@ -242,6 +260,7 @@ export function southwestOasisBiomeFactorAt(x: number, z: number): number {
   const pyramidDesertCore = 1.0 - smoothstep(105.0, 210.0, pyramidDist);
 
   const swampSuppress = murkySwampBiomeFactorAt(x, z);
+  const kukulkanJungleSuppress = kukulkanJungleFactorAt(x, z);
 
   return Math.max(
     0,
@@ -249,7 +268,8 @@ export function southwestOasisBiomeFactorAt(x: number, z: number): number {
       1,
       Math.max(regionalExpanse, oasisCore, dragonDesertCore, pyramidDesertCore) *
         (1.0 - farmProtect) *
-        (1.0 - swampSuppress * 0.96)
+        (1.0 - swampSuppress * 0.96) *
+        (1.0 - kukulkanJungleSuppress)
     )
   );
 }
@@ -319,7 +339,7 @@ export function volcanicBadlandsFactorAt(x: number, z: number): number {
  * @returns 0 in temperate meadows, rising smoothly to 1 in sub-alpine northern tundra.
  */
 export function northernTundraFactorAt(x: number, z: number): number {
-  if (z > -38.0 || isChineseFortressWalkableZone(x, z) || isInsideSacredCloudMountainNoSnowZone(x, z) || isInsideAurelianAbbeyNoSnowZone(x, z)) return 0;
+  if (z > -38.0 || isChineseFortressWalkableZone(x, z) || isInsideSacredCloudMountainNoSnowZone(x, z) || isInsideAurelianAbbeyNoSnowZone(x, z) || isInsideSelaPetraNoSnowZone(x, z)) return 0;
   const warp = fbm2D(x * 0.015 - 2.1, z * 0.015 + 4.3, 2) * 24.0;
   const latFactor = smoothstep(-45.0, -155.0, z + warp);
   const h = groundHeightAt(x, z);
@@ -392,6 +412,7 @@ export function regionalForestDensityAt(x: number, z: number): number {
     openValleySuppress = Math.max(openValleySuppress, Math.min(1.0, volBadlands * 1.25));
   }
 
+  const kukulkanRainforest = kukulkanJungleFactorAt(x, z) * 0.94;
   const macroPatch = fbm2D(x * 0.012 + 3.1, z * 0.012 - 5.2, 2) * 0.5 + 0.5;
   const baseRegional = Math.max(
     westDense,
@@ -400,6 +421,7 @@ export function regionalForestDensityAt(x: number, z: number): number {
     deepSouthDense,
     eastBirch,
     northBelt,
+    kukulkanRainforest,
     macroPatch * 0.45
   );
   return Math.max(0, Math.min(1, baseRegional * (1.0 - openValleySuppress * 0.98)));
@@ -715,6 +737,14 @@ export function getRoofHeightAt(x: number, z: number): number | null {
   if (suryavanaRoofH !== null) {
     return suryavanaRoofH;
   }
+  const selaRoofH = selaPetraRoofHeightAt(x, z);
+  if (selaRoofH !== null) {
+    return selaRoofH;
+  }
+  const kukulkanRoofH = kukulkanCeilingAt(x, z);
+  if (kukulkanRoofH !== null) {
+    return kukulkanRoofH;
+  }
   return null;
 }
 
@@ -855,19 +885,19 @@ export function trailFactorAt(x: number, z: number): number {
       SOUTHERN_DRAGON_RUINS_POS.x,
       SOUTHERN_DRAGON_RUINS_POS.z - 36.0
     ),
-    // Western Desert Caravan Trail connecting Desert Oasis (-310, 300) -> Ancient Sun Pyramid Plaza (-445, 295) -> Dragon Canyon Pass (-405, 405)
+    // Western Desert Caravan Trail connecting Desert Oasis (-310, 300) -> Grand Pyramid Bazaar Plaza (-396, 295) -> Dragon Canyon Pass (-405, 405)
     distToSegment(
       x,
       z,
       SOUTHWEST_OASIS_POS.fountainX,
       SOUTHWEST_OASIS_POS.fountainZ,
-      DESERT_PYRAMID_SANCTUARY_POS.rampMaxX + 4.0,
+      DESERT_PYRAMID_SANCTUARY_POS.eastTrailJoinX,
       DESERT_PYRAMID_SANCTUARY_POS.z
     ),
     distToSegment(
       x,
       z,
-      DESERT_PYRAMID_SANCTUARY_POS.rampMaxX + 4.0,
+      DESERT_PYRAMID_SANCTUARY_POS.eastTrailJoinX,
       DESERT_PYRAMID_SANCTUARY_POS.z,
       DESERT_DRAGON_PASS_POS.entryX,
       DESERT_DRAGON_PASS_POS.entryZ
@@ -986,6 +1016,8 @@ export function trailFactorAt(x: number, z: number): number {
   const mirajTrailDist = mirajTrailInfoAt(x, z).dist;
   const hrafnTrailDist = hrafnsgorgeTrailInfoAt(x, z).dist;
   const suryavanaTrailDist = suryavanaTrailInfoAt(x, z).dist;
+  const selaTrailDist = selaPetraTrailInfoAt(x, z).dist;
+  const kukulkanTrailDist = kukulkanTrailInfoAt(x, z).dist;
 
   const minDist = Math.min(
     ringDist,
@@ -1001,7 +1033,9 @@ export function trailFactorAt(x: number, z: number): number {
     abbeyTrailDist,
     mirajTrailDist,
     hrafnTrailDist,
-    suryavanaTrailDist
+    suryavanaTrailDist,
+    selaTrailDist,
+    kukulkanTrailDist
   );
   return 1.0 - smoothstep(1.3, 3.2, minDist);
 }
@@ -1493,7 +1527,7 @@ export function groundHeightAt(x: number, z: number): number {
       z - SOUTHERN_DRAGON_RUINS_POS.z
     );
     const pyramidDist = Math.hypot(
-      x - (DESERT_PYRAMID_SANCTUARY_POS.x + 8.0),
+      x - (DESERT_PYRAMID_SANCTUARY_POS.x + 19.0),
       z - DESERT_PYRAMID_SANCTUARY_POS.z
     );
     const passDist = Math.min(
@@ -1514,14 +1548,14 @@ export function groundHeightAt(x: number, z: number): number {
         DESERT_DRAGON_PASS_POS.exitZ
       )
     );
-    if (oasisDist > 58.0 && dragonDist > 68.0 && pyramidDist > 48.0 && passDist > 14.0) {
+    if (oasisDist > 58.0 && dragonDist > 68.0 && pyramidDist > 66.0 && passDist > 14.0) {
       const duneWave =
         Math.sin(x * 0.045 + z * 0.032) * 1.15 +
         fbm2D(x * 0.025 - 3.4, z * 0.025 + 6.1, 2) * 1.65;
       const duneMask =
         smoothstep(58.0, 92.0, oasisDist) *
         smoothstep(68.0, 96.0, dragonDist) *
-        smoothstep(48.0, 72.0, pyramidDist) *
+        smoothstep(66.0, 90.0, pyramidDist) *
         smoothstep(14.0, 26.0, passDist) *
         swFactor;
       h += Math.max(-0.4, duneWave) * duneMask;
@@ -1854,6 +1888,9 @@ export function groundHeightAt(x: number, z: number): number {
   h = qasrMirajTerrainHeightAt(x, z, h);
   h = hrafnsgorgeTerrainHeightAt(x, z, h);
   h = suryavanaTerrainHeightAt(x, z, h);
+  h = selaPetraTerrainHeightAt(x, z, h);
+  h = desertPyramidTerrainHeightAt(x, z, h);
+  h = kukulkanTerrainHeightAt(x, z, h);
 
   return h;
 }
@@ -1996,6 +2033,18 @@ export function getWaterSurfaceHeightAt(x: number, z: number, currentY?: number)
   if (suryavanaWaterY !== null) {
     return suryavanaWaterY;
   }
+  const selaWaterY = selaPetraWaterSurfaceAt(x, z, currentY);
+  if (selaWaterY !== null) {
+    return selaWaterY;
+  }
+  const pyramidWaterY = desertPyramidWaterSurfaceAt(x, z, currentY);
+  if (pyramidWaterY !== null) {
+    return pyramidWaterY;
+  }
+  const kukulkanWaterY = kukulkanWaterSurfaceAt(x, z, currentY);
+  if (kukulkanWaterY !== null) {
+    return kukulkanWaterY;
+  }
   const atlantisDryCheck = atlantisWaterSurfaceAt(x, z, currentY);
   if (atlantisDryCheck !== undefined) {
     return atlantisDryCheck;
@@ -2030,6 +2079,7 @@ export function northernSnowZoneFactorAt(x: number, z: number): number {
     isInsideSacredCloudMountainNoSnowZone(x, z) ||
     isInsideAurelianAbbeyNoSnowZone(x, z) ||
     isInsideHrafnsgorgeNoSnowZone(x, z) ||
+    isInsideSelaPetraNoSnowZone(x, z) ||
     insideAstralCompound
   ) {
     return 0;
@@ -2410,6 +2460,10 @@ export function walkableHeightAt(
   if (suryavanaWalk !== null) {
     return writeWalkableSample(out, suryavanaWalk.height, suryavanaWalk.surface);
   }
+  const selaWalk = selaPetraWalkableHeightAt(x, z, currentY);
+  if (selaWalk !== null) {
+    return writeWalkableSample(out, selaWalk.height, selaWalk.surface);
+  }
 
   const groundH = groundHeightAt(x, z);
 
@@ -2637,10 +2691,16 @@ export function walkableHeightAt(
     return writeWalkableSample(out, atlantisWalk.height, atlantisWalk.surface);
   }
 
-  // Ancient Pharaoh Stepped Sun Pyramid & Walkable Eastern Ceremonial Ramp (-475, 295)
-  const pyramidY = desertPyramidHeightAt(x, z, currentY);
-  if (pyramidY !== null) {
-    return writeWalkableSample(out, pyramidY, 'bridge');
+  // Grand Desert Pyramid, Interior Halls, Sacred Nile Canal, Dais & Caravan Bazaar (-475, 295)
+  const pyramidWalk = desertPyramidWalkableHeightAt(x, z, currentY);
+  if (pyramidWalk !== null) {
+    return writeWalkableSample(out, pyramidWalk.height, pyramidWalk.surface);
+  }
+
+  // Kukulkan-Angkor Jungle Step-Temple Citadel, Cosmic Lotus Moat, Sacred Cenote & Pok-ta-Pok Ballcourt (-560, 880)
+  const kukulkanWalk = kukulkanWalkableHeightAt(x, z, currentY);
+  if (kukulkanWalk !== null) {
+    return writeWalkableSample(out, kukulkanWalk.height, kukulkanWalk.surface);
   }
 
   // Mid-Ocean Corsair Smuggler Cove Western Timber Docking Pier & Beacon Watchtower (540, 185)
@@ -2884,6 +2944,10 @@ export function sampleMinimapColorAt(x: number, z: number): [number, number, num
   if (suryavanaColor !== null) {
     return suryavanaColor;
   }
+  const selaColor = selaPetraMinimapColorAt(x, z);
+  if (selaColor !== null) {
+    return selaColor;
+  }
 
   // Ancient Dragon Citadel Ruins at SOUTHERN_DRAGON_RUINS_POS (-540, 540)
   const drDx = Math.abs(x - SOUTHERN_DRAGON_RUINS_POS.x);
@@ -3048,23 +3112,16 @@ export function sampleMinimapColorAt(x: number, z: number): [number, number, num
     return [192, 204, 214]; // Carved Nordic Stone Sanctuary Plaza
   }
 
-  // Ancient Pharaoh Stepped Sun Pyramid, Twin Obelisks & Sphinx at (-475, 295)
-  const pyMapDx = x - DESERT_PYRAMID_SANCTUARY_POS.x;
-  const pyMapDz = z - DESERT_PYRAMID_SANCTUARY_POS.z;
-  const pyMaxC = Math.max(Math.abs(pyMapDx), Math.abs(pyMapDz));
-  if (pyMaxC <= DESERT_PYRAMID_SANCTUARY_POS.halfBase) {
-    if (pyMaxC <= DESERT_PYRAMID_SANCTUARY_POS.topHalf) {
-      return [252, 216, 62]; // Golden Sun-Disc Summit Altar
-    }
-    const tierStripe = Math.floor(((DESERT_PYRAMID_SANCTUARY_POS.halfBase - pyMaxC) / 16.5) * 5) % 2;
-    return tierStripe === 0 ? [232, 184, 78] : [208, 158, 62];
+  // Grand Desert Pyramid, Caravan Bazaar, Twin Obelisks & Great Sphinx at (-475, 295)
+  const pyramidMapColor = desertPyramidMinimapColorAt(x, z);
+  if (pyramidMapColor !== null) {
+    return pyramidMapColor;
   }
-  if (
-    pyMapDx >= DESERT_PYRAMID_SANCTUARY_POS.topHalf &&
-    pyMapDx <= DESERT_PYRAMID_SANCTUARY_POS.rampMaxX - DESERT_PYRAMID_SANCTUARY_POS.x &&
-    Math.abs(pyMapDz) <= DESERT_PYRAMID_SANCTUARY_POS.rampHalfWidthZ
-  ) {
-    return [218, 174, 92]; // Eastern Ceremonial Stair Ramp
+
+  // Kukulkan-Angkor Emerald Step-Temple Citadel, Cosmic Lotus Moat & Sacred Cenote at (-560, 880)
+  const kukulkanMapColor = kukulkanMinimapColorAt(x, z);
+  if (kukulkanMapColor !== null) {
+    return kukulkanMapColor;
   }
 
   // Mid-Ocean Corsair Smuggler Cove & Beacon Watchtower at (540, 185)

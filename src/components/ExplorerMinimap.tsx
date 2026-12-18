@@ -52,6 +52,8 @@ import {
   QASR_MIRAJ_POS,
   HRAFNSGORGE_POS,
   SURYAVANA_POS,
+  SELA_PETRA_POS,
+  KUKULKAN_TEMPLE_POS,
 } from '../world/domain/landmarksRegistry';
 
 /**
@@ -118,7 +120,7 @@ const WORLD_MAP_LANDMARKS: readonly IWorldMapLandmarkPin[] = [
   { id: 'smuggler_cove', label: 'Corsair Smuggler Cove', x: SMUGGLER_ISLAND_POS.x, z: SMUGGLER_ISLAND_POS.z, color: '#fb7185' },
   { id: 'atlantis', label: 'Ruined Atlantis', x: RUINED_ATLANTIS_POS.x, z: RUINED_ATLANTIS_POS.z, color: '#06b6d4' },
   { id: 'oasis', label: 'Desert Oasis', x: SOUTHWEST_OASIS_POS.x, z: SOUTHWEST_OASIS_POS.z, color: '#facc15' },
-  { id: 'sun_pyramid', label: 'Ancient Sun Pyramid & Sphinx', x: DESERT_PYRAMID_SANCTUARY_POS.x, z: DESERT_PYRAMID_SANCTUARY_POS.z, color: '#eab308' },
+  { id: 'sun_pyramid', label: 'Grand Desert Pyramid & Bazaar', x: DESERT_PYRAMID_SANCTUARY_POS.x, z: DESERT_PYRAMID_SANCTUARY_POS.z, color: '#eab308' },
   { id: 'volcano', label: 'Volcano Sanctum (King Lion)', x: VOLCANO_SANCTUM_POS.x, z: VOLCANO_SANCTUM_POS.z, color: '#f97316' },
   { id: 'sky_islands', label: 'Floating Sky Islands', x: SKY_HARBOR.x, z: SKY_HARBOR.z, color: '#e879f9' },
   { id: 'dwarven_entrance', label: 'Dwarven Mine Entrance', x: SOUTHERN_MINE_POS.x, z: SOUTHERN_MINE_POS.entranceZ, color: '#cbd5e1' },
@@ -132,6 +134,8 @@ const WORLD_MAP_LANDMARKS: readonly IWorldMapLandmarkPin[] = [
   { id: 'qasr_miraj', label: 'Qasr Al-Miraj — Rose-Canyon Palace', x: QASR_MIRAJ_POS.x, z: QASR_MIRAJ_POS.z, color: '#fb7185' },
   { id: 'hrafnsgorge', label: 'Hrafnsgorge — Obsidian Basalt Sanctuary', x: HRAFNSGORGE_POS.x, z: HRAFNSGORGE_POS.z, color: '#2dd4bf' },
   { id: 'suryavana', label: 'Suryavana — Crimson Sun-Stepwell & Observatory', x: SURYAVANA_POS.x, z: SURYAVANA_POS.z, color: '#ea580c' },
+  { id: 'sela_petra', label: 'Sela-Petra — Rose-Siq & Al-Khazneh', x: SELA_PETRA_POS.x, z: SELA_PETRA_POS.z, color: '#fb923c' },
+  { id: 'kukulkan_angkor', label: 'Kukulkan-Angkor Jungle Temple & Cenote', x: KUKULKAN_TEMPLE_POS.x, z: KUKULKAN_TEMPLE_POS.z, color: '#10b981' },
 ];
 
 const UNDERGROUND_MINE_LANDMARKS: readonly IWorldMapLandmarkPin[] = [

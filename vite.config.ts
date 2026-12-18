@@ -58,6 +58,12 @@ export default defineConfig(() => {
       },
       chunkSizeWarningLimit: 800,
     },
+    optimizeDeps: {
+      // devBundlePlugin bundles src/ and dependencies via /@dev-bundle/ in serve mode;
+      // skipping redundant Rolldown pre-bundling avoids CPU/RAM spikes during startup.
+      noDiscovery: true,
+      include: [],
+    },
     server: {
       port: 3000,
       host: '0.0.0.0',

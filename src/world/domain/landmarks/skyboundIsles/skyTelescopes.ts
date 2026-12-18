@@ -18,6 +18,7 @@ import { ABBEY_SUMMIT_TELESCOPE } from '../aurelianAbbey/aurelianAbbeyLayout';
 import { MIRAJ_SUMMIT_TELESCOPE } from '../qasrMiraj/qasrMirajLayout';
 import { HRAFNSGORGE_SUMMIT_TELESCOPE } from '../hrafnsgorge/hrafnsgorgeLayout';
 import { SURYAVANA_SUMMIT_TELESCOPE } from '../suryavana/suryavanaLayout';
+import { SELA_SUMMIT_TELESCOPE } from '../selaPetra/selaPetraLayout';
 // #endregion
 
 // ======================== CONSTANTS & TYPES ======================== \\
@@ -99,6 +100,7 @@ const ALL_TELESCOPES: readonly ISkyTelescope[] = [
   MIRAJ_SUMMIT_TELESCOPE,
   HRAFNSGORGE_SUMMIT_TELESCOPE,
   SURYAVANA_SUMMIT_TELESCOPE,
+  SELA_SUMMIT_TELESCOPE,
 ];
 // #endregion
 

@@ -19,11 +19,21 @@ import {
   SOUTHERN_DRAGON_RUINS_POS,
   DESERT_DRAGON_PASS_POS,
   NORDIC_FROST_SHRINE_POS,
-  DESERT_PYRAMID_SANCTUARY_POS,
   SMUGGLER_ISLAND_POS,
   SAILABLE_SHIP_INITIAL_POS,
   ATLANTIS_DEAD_KING_STATUE_POS,
 } from './coreLandmarks';
+import {
+  DESERT_PYRAMID_MERCHANT_STALLS,
+  DESERT_PYRAMID_SANCTUARY_POS,
+} from './desertPyramid/desertPyramidLayout';
+import { DESERT_PYRAMID_SOLID_BOXES } from './desertPyramid/desertPyramidColliders';
+import {
+  KUKULKAN_APPROACH_WAYPOINTS,
+  KUKULKAN_MERCHANT_STALLS,
+  KUKULKAN_TEMPLE_POS,
+} from './kukulkanTemple/kukulkanLayout';
+import { KUKULKAN_TEMPLE_SOLID_BOXES } from './kukulkanTemple/kukulkanColliders';
 import { SKYBOUND_SOLID_BOXES } from './skyboundIsles/skyboundSurface';
 import {
   HUNTER_LODGE_POS,
@@ -86,6 +96,11 @@ import {
   SURYAVANA_APPROACH_WAYPOINTS,
 } from './suryavana/suryavanaLayout';
 import { SURYAVANA_SOLID_BOXES } from './suryavana/suryavanaColliders';
+import {
+  SELA_PETRA_POS,
+  SELA_APPROACH_WAYPOINTS,
+} from './selaPetra/selaPetraLayout';
+import { SELA_PETRA_SOLID_BOXES } from './selaPetra/selaPetraColliders';
 // #endregion
 
 // ======================== CONSTANTS & TYPES ======================== \\
@@ -1536,10 +1551,7 @@ export const SOLID_BUILDING_BOXES: ISolidBuildingBox[] = [
     ];
   }).flat(),
 
-  // 6) Desert Sun Pyramid Twin Obelisks & Guardian Sphinx Pedestal
-  { id: 'desert-pyramid-obelisk-north', minX: DESERT_PYRAMID_SANCTUARY_POS.x + 28.0 - 1.4, maxX: DESERT_PYRAMID_SANCTUARY_POS.x + 28.0 + 1.4, minZ: DESERT_PYRAMID_SANCTUARY_POS.z - 10.5 - 1.4, maxZ: DESERT_PYRAMID_SANCTUARY_POS.z - 10.5 + 1.4, maxY: 18.5 },
-  { id: 'desert-pyramid-obelisk-south', minX: DESERT_PYRAMID_SANCTUARY_POS.x + 28.0 - 1.4, maxX: DESERT_PYRAMID_SANCTUARY_POS.x + 28.0 + 1.4, minZ: DESERT_PYRAMID_SANCTUARY_POS.z + 10.5 - 1.4, maxZ: DESERT_PYRAMID_SANCTUARY_POS.z + 10.5 + 1.4, maxY: 18.5 },
-  { id: 'desert-pyramid-sphinx', minX: DESERT_PYRAMID_SANCTUARY_POS.sphinxX - 5.2, maxX: DESERT_PYRAMID_SANCTUARY_POS.sphinxX + 5.2, minZ: DESERT_PYRAMID_SANCTUARY_POS.sphinxZ - 14.0 - 2.4, maxZ: DESERT_PYRAMID_SANCTUARY_POS.sphinxZ - 14.0 + 2.4, maxY: 10.5 },
+  // 6) Desert Pyramid & Caravan Bazaar colliders loaded via DESERT_PYRAMID_SOLID_BOXES below
 
   // 7) Southwest Oasis Sandstone Adobe Village Houses, Low Stone Courtyard Walls, and Date Palm Trunks (oasisModels.ts)
   ...SOUTHWEST_OASIS_VILLAGE_HOUSES.flatMap((h) => {
@@ -1871,6 +1883,9 @@ export const SOLID_BUILDING_BOXES: ISolidBuildingBox[] = [
   ...QASR_MIRAJ_SOLID_BOXES,
   ...HRAFNSGORGE_SOLID_BOXES,
   ...SURYAVANA_SOLID_BOXES,
+  ...SELA_PETRA_SOLID_BOXES,
+  ...DESERT_PYRAMID_SOLID_BOXES,
+  ...KUKULKAN_TEMPLE_SOLID_BOXES,
 ];
 // #endregion
 
@@ -1911,7 +1926,7 @@ export const FLAT_BUILDING_TERRACES = [
   { x: FLOATING_ISLAND_STAIR_POS.waterfallX - 5.0, z: FLOATING_ISLAND_STAIR_POS.z, innerR: 22.0, outerR: 34.0, targetH: 3.25 },
   { x: -322.0, z: -294.0, innerR: 22.0, outerR: 33.0, targetH: NORDIC_FROST_SHRINE_POS.floorY },
   { x: -296.0, z: -294.0, innerR: 22.0, outerR: 33.0, targetH: NORDIC_FROST_SHRINE_POS.floorY },
-  { x: DESERT_PYRAMID_SANCTUARY_POS.x + 8.0, z: DESERT_PYRAMID_SANCTUARY_POS.z, innerR: 42.0, outerR: 58.0, targetH: DESERT_PYRAMID_SANCTUARY_POS.baseY },
+  { x: DESERT_PYRAMID_SANCTUARY_POS.x + 19.0, z: DESERT_PYRAMID_SANCTUARY_POS.z, innerR: 60.0, outerR: 78.0, targetH: DESERT_PYRAMID_SANCTUARY_POS.baseY },
 ] as const;
 // #endregion
 
@@ -1997,7 +2012,7 @@ export const CLEAR_ZONES = [
   { x: -236.0, z: -218.0, r: 9.0 },
   { x: -272.0, z: -238.0, r: 9.0 },
   { x: -304.0, z: -250.0, r: 9.0 },
-  { x: DESERT_PYRAMID_SANCTUARY_POS.x + 8.0, z: DESERT_PYRAMID_SANCTUARY_POS.z, r: 48.0 },
+  { x: DESERT_PYRAMID_SANCTUARY_POS.x + 19.0, z: DESERT_PYRAMID_SANCTUARY_POS.z, r: 66.0 },
   { x: SMUGGLER_ISLAND_POS.x, z: SMUGGLER_ISLAND_POS.z, r: 34.0 },
   { x: CHINESE_BAGUA_PLATFORM_POS.x, z: CHINESE_BAGUA_PLATFORM_POS.z, r: 12.5 },
   { x: SACRED_CLOUD_MOUNTAIN_POS.x, z: SACRED_CLOUD_MOUNTAIN_POS.z, r: SACRED_CLOUD_MOUNTAIN_POS.zoneRadius },
@@ -2032,6 +2047,13 @@ export const CLEAR_ZONES = [
   ...HRAFNSGORGE_APPROACH_WAYPOINTS.map((wp) => ({ x: wp.x, z: wp.z, r: 11.0 })),
   { x: SURYAVANA_POS.x, z: SURYAVANA_POS.z, r: SURYAVANA_POS.zoneRadius },
   ...SURYAVANA_APPROACH_WAYPOINTS.map((wp) => ({ x: wp.x, z: wp.z, r: 11.0 })),
+  { x: SELA_PETRA_POS.x, z: SELA_PETRA_POS.z, r: SELA_PETRA_POS.zoneRadius },
+  ...SELA_APPROACH_WAYPOINTS.map((wp) => ({ x: wp.x, z: wp.z, r: 11.0 })),
+  { x: KUKULKAN_TEMPLE_POS.x, z: KUKULKAN_TEMPLE_POS.z, r: 68.0 },
+  { x: -492.0, z: KUKULKAN_TEMPLE_POS.z, r: 30.0 },
+  { x: KUKULKAN_TEMPLE_POS.x, z: 808.0, r: 34.0 },
+  { x: KUKULKAN_TEMPLE_POS.x, z: 956.0, r: 36.0 },
+  ...KUKULKAN_APPROACH_WAYPOINTS.map((wp) => ({ x: wp.x, z: wp.z, r: 10.5 })),
 ];
 // #endregion
 
@@ -2354,6 +2376,36 @@ export const COLLIDABLE_WORLD_ENTITY_REGISTRY: readonly ICollidableWorldEntity[]
     category: 'building',
     collidable: true,
     solidBoxIds: SURYAVANA_SOLID_BOXES.map((b) => b.id),
+  },
+  {
+    entityId: 'sela-petra-sanctuary-complex',
+    category: 'building',
+    collidable: true,
+    solidBoxIds: SELA_PETRA_SOLID_BOXES.map((b) => b.id),
+  },
+  {
+    entityId: 'desert-pyramid-sanctuary',
+    category: 'building',
+    collidable: true,
+    solidBoxIds: DESERT_PYRAMID_SOLID_BOXES.filter((b) => !b.id.startsWith('counter-')).map((b) => b.id),
+  },
+  {
+    entityId: 'desert-pyramid-bazaar-stalls',
+    category: 'stall',
+    collidable: true,
+    solidBoxIds: DESERT_PYRAMID_MERCHANT_STALLS.map((st) => `counter-${st.id}`),
+  },
+  {
+    entityId: 'kukulkan-angkor-citadel',
+    category: 'building',
+    collidable: true,
+    solidBoxIds: KUKULKAN_TEMPLE_SOLID_BOXES.filter((b) => !b.id.startsWith('counter-')).map((b) => b.id),
+  },
+  {
+    entityId: 'kukulkan-jungle-bazaar-stalls',
+    category: 'stall',
+    collidable: true,
+    solidBoxIds: KUKULKAN_MERCHANT_STALLS.map((st) => `counter-${st.id}`),
   },
 ] as const;
 
